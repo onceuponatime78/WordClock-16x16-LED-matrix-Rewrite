@@ -187,7 +187,7 @@ Mask temperatureDigits(int celsius, int top) {
     std::vector<uint16_t> columns;
     if (celsius < 0) columns.assign({1 << 3, 1 << 3, 0});
     for (uint16_t column : textColumns(std::to_string(abs(celsius)))) columns.push_back(column >> TOP);
-    if (columns.size() + 3 <= SIZE) columns.insert(columns.end(), {0b010, 0b101, 0b010});
+    if (columns.size() + 3 <= SIZE) columns.insert(columns.end(), {0b111, 0b101, 0b111});
     else columns.pop_back();  // the gap
     Mask mask;
     const int left = (SIZE - int(columns.size())) / 2;

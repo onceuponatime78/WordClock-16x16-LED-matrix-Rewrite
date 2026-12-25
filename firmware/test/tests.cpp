@@ -667,6 +667,9 @@ static void testWeather() {
         check(celsius <= -10 || !digits.test(9, 15), "room at the side " + std::to_string(celsius));
     }
 
+    const Mask mild = temperatureDigits(16, 8);  // on the English plate of 2025 the ring has C, T, G and T in its corners
+    check((mild.rows[8] >> 11 & 7) == 7 && (mild.rows[9] >> 11 & 7) == 5 && (mild.rows[10] >> 11 & 7) == 7, "degree sign");
+
     for (int plate = 0; plate < PLATE_COUNT; plate++) {
         Renderer r;
         Settings s = defaultSettings();

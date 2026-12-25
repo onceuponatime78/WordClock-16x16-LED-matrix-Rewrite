@@ -4,6 +4,10 @@ This firmware has its own version numbers. They have nothing to do with the V1 t
 The last number stands for corrections, the middle one for new functions, the first one for changes after which the
 clock has to be set up again.
 
+## 1.4.1
+
+- The degree sign of the outside temperature is a closed ring
+
 ## 1.4.0
 
 - Outside temperature: shown every few minutes together with the word TEMPERATURE, coloured by temperature. Data by Open-Meteo, off by default
