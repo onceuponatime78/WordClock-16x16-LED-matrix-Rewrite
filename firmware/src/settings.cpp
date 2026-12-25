@@ -127,6 +127,7 @@ const Field fields[] = {
     TEXT(apPassword, Secret, "", nullptr),
     TEXT(password, Secret, "", nullptr),
     TEXT(token, Secret, "", nullptr),
+    TEXT(sessions, Secret, "", nullptr),
 };
 const int fieldCount = sizeof(fields) / sizeof(fields[0]);
 

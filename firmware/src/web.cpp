@@ -202,12 +202,22 @@ std::string sessionId(Request *request) {
 }
 
 std::string sessionCookie(const std::string &id) {
-    return std::string(COOKIE) + id + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=" + (id.empty() ? "0" : "2592000");
+    return std::string(COOKIE) + id + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=" + (id.empty() ? "0" : "34560000");  // 400 days, more is not allowed
 }
 
 std::string storedPassword() {
     Lock lock(shared.mutex);
     return shared.settings.password;
+}
+
+bool validSession(const std::string &id) {
+    if (id.empty()) return false;
+    std::string sessions;
+    {
+        Lock lock(shared.mutex);
+        sessions = shared.settings.sessions;
+    }
+    return hasSession(sessions, hashSession(id));
 }
 
 bool checkPassword(Request *request, const std::string &password, const std::string &stored) {
@@ -222,7 +232,9 @@ void login(Request *request, const Params &params) {
     const std::string *password = findParam(params, "password");
     const std::string stored = storedPassword();
     if (!stored.empty() && !checkPassword(request, password ? *password : "", stored)) return;
-    sendJson(request, Json(), sessionCookie(auth.newSession()));
+    const std::string id = randomHex(24), session = hashSession(id);
+    change([&](Settings &s) { copyText(s.sessions, addSession(s.sessions, session)); });
+    sendJson(request, Json(), sessionCookie(id));
 }
 
 void setPassword(Request *request, const Params &params) {
@@ -231,12 +243,13 @@ void setPassword(Request *request, const Params &params) {
     if (!password || (!password->empty() && password->size() < 8) || password->size() > 64) return sendError(request, 400, "length");
     if (!stored.empty() && !checkPassword(request, old ? *old : "", stored)) return;
     const std::string hash = password->empty() ? "" : hashPassword(*password);
+    const std::string id = hash.empty() ? "" : randomHex(24), session = id.empty() ? "" : hashSession(id);
     change([&](Settings &s) {
         copyText(s.password, hash);
+        copyText(s.sessions, session);  // all others have to sign in again
         if (!*s.token) copyText(s.token, randomHex(16));
     });
-    auth.endAll();
-    sendJson(request, Json(), sessionCookie(hash.empty() ? "" : auth.newSession()));
+    sendJson(request, Json(), sessionCookie(id));
 }
 
 void sendDone(Request *request, bool accepted) {
@@ -397,7 +410,7 @@ void endUpload() {
 void receiveFirmware(Request *request, uint8_t *data, size_t length, size_t index, size_t total) {
     if (!index) {
         const std::string stored = storedPassword();
-        if (stored.empty() || !auth.validSession(sessionId(request)) || !request->hasHeader("X-WordClock") || upload.request) return request->abort();
+        if (stored.empty() || !validSession(sessionId(request)) || !request->hasHeader("X-WordClock") || upload.request) return request->abort();
         upload.request = request;
         upload.error.clear();
         request->onDisconnect([request]() {
@@ -477,10 +490,11 @@ private:
         const Params params = parseForm(post && body ? body : "");
         if (post && url == "/api/login") return login(request, params);
         const std::string session = sessionId(request);
-        if (!storedPassword().empty() && !auth.validSession(session)) return sendError(request, 401, "login");
+        if (!storedPassword().empty() && !validSession(session)) return sendError(request, 401, "login");
 
         if (post && url == "/api/logout") {
-            auth.endSession(session);
+            const std::string ended = hashSession(session);
+            change([&](Settings &s) { copyText(s.sessions, removeSession(s.sessions, ended)); });
             return sendJson(request, Json(), sessionCookie(""));
         }
         if (post && url == FIRMWARE_URL) return finishFirmware(request);

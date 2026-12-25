@@ -62,6 +62,7 @@ struct Settings {
     char ssid[33], wifiPassword[65], apPassword[65];
     char password[120];  // salted hash
     char token[33];
+    char sessions[193];  // browsers that are signed in, see addSession()
 };
 
 struct Field {

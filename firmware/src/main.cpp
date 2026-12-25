@@ -138,6 +138,7 @@ static int watchButton(uint32_t now) {
         Lock lock(shared.mutex);
         shared.settings.password[0] = 0;
         shared.settings.token[0] = 0;
+        shared.settings.sessions[0] = 0;
         shared.changed();
     }
     return held < 1000 ? -1 : min<uint32_t>(held * 100 / BUTTON_MS, 100);

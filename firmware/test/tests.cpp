@@ -224,7 +224,7 @@ static void testSettings() {
     check(s.wordDay == 0xff8000 && s.dayStart == 390 && s.fx && s.wordColor[15] == 0x010203 && s.wordColor[14] == 0xff3b30, "changed values");
     check(!changeSettings(s, parseForm("dayEnd=100&wordDayBri=51"), wrong) && wrong == "wordDayBri" && s.dayEnd == 1320, "all or nothing");
     for (const char *bad : {"dayStart=1440", "dayStart=-1", "dayStart=", "dayStart=7x", "wordDay=12345", "wordDay=gggggg", "on=maybe", "plate=12", "plate=99999999999",
-                            "nothing=1", "soft=1", "transition=5", "fxFavorites=12", "fxFavorites=g", "reminders=x", "password=x", "token=x", "ssid=x", "offline=1", "wifiPassword=x", "tz=", "tz=Berlin", "tz=C1", "tz=CET-1;x", "ntp=", "ntp=a%20b", "ntp=%3Cb%3E"})
+                            "nothing=1", "soft=1", "transition=5", "fxFavorites=12", "fxFavorites=g", "reminders=x", "password=x", "token=x", "sessions=x", "ssid=x", "offline=1", "wifiPassword=x", "tz=", "tz=Berlin", "tz=C1", "tz=CET-1;x", "ntp=", "ntp=a%20b", "ntp=%3Cb%3E"})
         check(!changeSettings(s, parseForm(bad), wrong), std::string("refuses ") + bad);
     for (const char *good : {"tz=UTC0", "tz=%3C%2B0330%3E-3%3A30", "tz=EST5EDT%2CM3.2.0%2CM11.1.0", "ntp=192.168.1.1", "ntp=fritz.box"})
         check(changeSettings(s, parseForm(good), wrong), std::string("accepts ") + good);
@@ -238,7 +238,7 @@ static void testSettings() {
     check(changeSettings(s, parseForm("mqttPassword=secret0&mqttHost=homeassistant.local&mqttPort=1884"), wrong) && !strcmp(s.mqttPassword, "secret0") && s.mqttPort == 1884, "MQTT settings");
     check(!changeSettings(s, parseForm("mqttPort=0"), wrong) && !changeSettings(s, parseForm("mqttHost=a%20b"), wrong) && changeSettings(s, parseForm("mqttHost="), wrong), "MQTT limits");
 
-    copyText(s.wifiPassword, "secret1"), copyText(s.password, "secret2"), copyText(s.token, "secret3"), copyText(s.apPassword, "secret4"), copyText(s.ssid, "a\"b<\n");
+    copyText(s.wifiPassword, "secret1"), copyText(s.password, "secret2"), copyText(s.token, "secret3"), copyText(s.apPassword, "secret4"), copyText(s.sessions, "secret5"), copyText(s.ssid, "a\"b<\n");
     Json json;
     addSettings(json, s);
     check(json.str().find("secret") == std::string::npos, "no secrets in the JSON");
@@ -255,6 +255,13 @@ static void testTextTools() {
     for (const char *host : {"", "evil.com", "wordclock.evil.com", "wordclock.local.evil.com", "192.168.1.2.evil.com", "xwordclock", "captive.apple.com"})
         check(!hostAllowed(host, "wordclock"), std::string("foreign host ") + host);
     check(decodeBase64("dXNlcjpwYXNzd8O2cmQ=") == "user:passwörd" && decodeBase64("").empty(), "base64");
+    const auto key = [](char c) { return std::string(32, c); };
+    std::string signedIn;
+    for (char c = 'a'; c <= 'g'; c++) signedIn = addSession(signedIn, key(c));
+    check(signedIn.size() == 192 && signedIn.size() < sizeof(Settings::sessions) && !hasSession(signedIn, key('a')) && hasSession(signedIn, key('b')) && hasSession(signedIn, key('g')), "six sessions");
+    signedIn = removeSession(signedIn, key('d'));
+    check(signedIn.size() == 160 && !hasSession(signedIn, key('d')) && hasSession(signedIn, key('c')) && hasSession(signedIn, key('e')), "signed out");
+    check(!hasSession("", "") && !hasSession(signedIn, "") && !hasSession(signedIn, "b") && !hasSession(signedIn, std::string(16, 'b') + std::string(16, 'c')), "no session");
     check(sameSecret("abc", "abc") && !sameSecret("abc", "abd") && !sameSecret("abc", "ab") && !sameSecret("", "a"), "secrets");
     using Codes = std::vector<uint32_t>;
     check(decodeUtf8("AÄ€😀") == Codes({'A', 0xC4, 0x20AC, 0x1F600}), "UTF-8");

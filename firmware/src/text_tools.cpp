@@ -161,3 +161,22 @@ std::string value(const Params &params, const char *name) {
     const std::string *text = findParam(params, name);
     return text ? *text : "";
 }
+
+constexpr size_t SESSION_LENGTH = 32, MAX_SESSIONS = 6;
+
+std::string addSession(const std::string &list, const std::string &hash) { return (hash + list).substr(0, SESSION_LENGTH * MAX_SESSIONS); }
+
+std::string removeSession(const std::string &list, const std::string &hash) {
+    std::string rest;
+    for (size_t at = 0; at + SESSION_LENGTH <= list.size(); at += SESSION_LENGTH) {
+        const std::string one = list.substr(at, SESSION_LENGTH);
+        if (!sameSecret(one, hash)) rest += one;
+    }
+    return rest;
+}
+
+bool hasSession(const std::string &list, const std::string &hash) {
+    bool found = false;
+    for (size_t at = 0; at + SESSION_LENGTH <= list.size(); at += SESSION_LENGTH) found |= sameSecret(list.substr(at, SESSION_LENGTH), hash);
+    return found;
+}

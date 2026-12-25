@@ -9,7 +9,6 @@
 #include "text_tools.h"
 
 constexpr int ITERATIONS = 8000;
-constexpr uint32_t SESSION_MS = 7 * 24 * 3600 * 1000u;  // without use
 
 std::string randomHex(int bytes) {
     std::string out;
@@ -34,15 +33,21 @@ std::string hashPassword(const std::string &password) {
     return std::to_string(ITERATIONS) + '$' + salt + '$' + derive(password, salt, ITERATIONS);
 }
 
-static std::string quickHash(const std::string &text) {
-    static const std::string salt = randomHex(16);  // new after every start
-    const std::string salted = salt + text;
+static std::string sha256(const std::string &text) {
     SHA256Builder sha;
     sha.begin();
-    sha.add(reinterpret_cast<const uint8_t *>(salted.data()), salted.size());
+    sha.add(reinterpret_cast<const uint8_t *>(text.data()), text.size());
     sha.calculate();
     return sha.toString().c_str();
 }
+
+static std::string quickHash(const std::string &text) {
+    static const std::string salt = randomHex(16);  // new after every start
+    return sha256(salt + text);
+}
+
+// The id is long and random, so a fast hash is enough.
+std::string hashSession(const std::string &id) { return sha256(id).substr(0, 32); }
 
 Auth::Result Auth::checkPassword(const std::string &password, const std::string &stored) {
     const std::string quick = quickHash(password);
@@ -64,41 +69,4 @@ Auth::Result Auth::checkPassword(const std::string &password, const std::string 
     knownHash = stored;
     knownPassword = quick;
     return Result::Ok;
-}
-
-std::string Auth::newSession() {
-    Session *oldest = &sessions[0];
-    for (Session &session : sessions) {
-        if (session.id.empty()) {
-            oldest = &session;
-            break;
-        }
-        if (millis() - session.used > millis() - oldest->used) oldest = &session;
-    }
-    oldest->id = randomHex(24);
-    oldest->used = millis();
-    return oldest->id;
-}
-
-bool Auth::validSession(const std::string &id) {
-    if (id.empty()) return false;
-    for (Session &session : sessions) {
-        if (!sameSecret(id, session.id)) continue;
-        if (millis() - session.used > SESSION_MS) {
-            session.id.clear();
-            return false;
-        }
-        session.used = millis();
-        return true;
-    }
-    return false;
-}
-
-void Auth::endSession(const std::string &id) {
-    for (Session &session : sessions)
-        if (sameSecret(id, session.id)) session.id.clear();
-}
-
-void Auth::endAll() {
-    for (Session &session : sessions) session.id.clear();
 }

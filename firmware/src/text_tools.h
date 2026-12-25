@@ -41,4 +41,9 @@ bool hostAllowed(const std::string &host, const std::string &hostname);
 
 std::string decodeBase64(const std::string &text);
 bool sameSecret(const std::string &a, const std::string &b);  // time does not depend on the content
+
+// The browsers that are signed in: up to six hashes of 32 characters each, the newest first.
+std::string addSession(const std::string &list, const std::string &hash);  // the oldest one makes room
+std::string removeSession(const std::string &list, const std::string &hash);
+bool hasSession(const std::string &list, const std::string &hash);
 std::vector<uint32_t> decodeUtf8(const std::string &text);    // invalid bytes become U+FFFD

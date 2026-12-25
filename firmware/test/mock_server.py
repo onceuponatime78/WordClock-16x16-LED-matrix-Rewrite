@@ -178,7 +178,7 @@ class Handler(BaseHTTPRequestHandler):
     def new_session(self):
         session = f"{random.getrandbits(128):032x}"
         clock.sessions.add(session)
-        return f"session={session}; Path=/; HttpOnly; SameSite=Strict"
+        return f"session={session}; Path=/; HttpOnly; SameSite=Strict; Max-Age=34560000"
 
     def do_GET(self):
         url = urlsplit(self.path)

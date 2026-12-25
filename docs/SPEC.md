@@ -74,7 +74,7 @@ can be switched on with its own colour. Time words are drawn on top. Up to 16 pe
 10. **WiFi setup** by phone: access point "WordClock" with captive portal, network list, clear error if the connection fails, stored credentials are not deleted because the router is off:
     try again regularly and offer the access point meanwhile.
 11. **Offline mode**: own access point, no router; the time is set from the browser; the clock shows it.
-12. **Password** for the web page (optional): only a salted slow hash is stored, sessions with random cookie (HttpOnly, SameSite=Strict), delay after wrong attempts.
+12. **Password** for the web page (optional): only a salted slow hash is stored, sessions with random cookie (HttpOnly, SameSite=Strict) that survive a restart, the clock stores only their hashes, delay after wrong attempts.
     Forgotten password: reset only by holding the BOOT button (GPIO 0) for 10 s, never from the network.
 13. **Firmware upload** in the web page: only with a password set and a valid session. The image goes to the other partition, is checked, the old firmware stays if anything fails.
     Rollback: the new image is confirmed only after its web server runs. Progress on LEDs and page.

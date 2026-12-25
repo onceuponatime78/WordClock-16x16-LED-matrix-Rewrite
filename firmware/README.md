@@ -55,6 +55,8 @@ The image goes to the second partition and is checked before the clock starts it
 firmware stays. The new one is on trial for 30 seconds: if the clock
 restarts or loses power in this time, the old one comes back.
 
+The clock remembers the six latest sign-ins, also after a restart. *Sign out* ends the one of this browser, a new password ends all others.
+
 **Forgotten password:** hold the BOOT button on the board for 10 seconds while the clock is running. There is no way to do this from the network.
 
 The page uses plain HTTP. Use a password that you do not use elsewhere, and do not make the clock reachable from the internet.

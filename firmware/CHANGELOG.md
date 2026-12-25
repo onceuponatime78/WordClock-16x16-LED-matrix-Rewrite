@@ -4,6 +4,11 @@ This firmware has its own version numbers. They have nothing to do with the V1 t
 The last number stands for corrections, the middle one for new functions, the first one for changes after which the
 clock has to be set up again.
 
+## 1.5.0
+
+- Browsers stay signed in when the clock restarts or gets an update. This holds for the six latest sign-ins, until you
+  sign out or change the password. After the update to this version you have to sign in once more
+
 ## 1.4.1
 
 - The degree sign of the outside temperature is a closed ring
