@@ -2,6 +2,11 @@
 
 WordClock 16x16 LED matrix (2023) in 2 design variants, super easy to print and build, 3 wires to solder only.
 
+> **New firmware:** [`firmware/`](firmware/) contains a rebuild for the front plates of 2023, 2024 (Polish) and 2025, with a new web
+> interface, animations from WLED and updates by WiFi. Ready-made files are in the
+> [releases](https://github.com/onceuponatime78/WordClock-16x16-LED-matrix-Rewrite/releases).
+> The original sketch of 2023 by AWSW is unchanged in [`Code/`](Code/), and the description below belongs to it.
+
 Code for the <a href="https://www.printables.com/de/model/350568-wordclock-16x16-led-matrix-2023-v1">WordClock 16x16 LED matrix (2023-V1)</a> and <a href="https://www.printables.com/de/model/361861-wordclock-16x16-led-matrix-2023-v2">WordClock 16x16 LED matrix (2023-V2)</a> 3D print on <a href="https://www.printables.com">www.printables.com</a>
 
 Both designs are available in German, English, Dutch and Swedish. Happy printing =)

@@ -22,6 +22,15 @@ pio run
 
 The result is `.pio/build/wordclock/firmware.bin`. The web page in `web/` is packed into the firmware by `scripts/embed_web.py`.
 
+## Ready-made files
+
+The [releases](https://github.com/onceuponatime78/WordClock-16x16-LED-matrix-Rewrite/releases) contain two files, so nothing has to be built:
+
+- `wordclock-<version>-usb.bin` for the first installation by USB. It replaces everything on the ESP32, the settings too:
+  `esptool --chip esp32 --baud 115200 write-flash 0x0 wordclock-<version>-usb.bin` (older versions: `write_flash`),
+  then go on with step 3 below.
+- `wordclock-<version>-update.bin` for the update by WiFi.
+
 ## First installation by USB
 
 1. Connect the ESP32 to the computer.
@@ -37,10 +46,11 @@ The backup contains your WiFi password, so do not share it.
 ## Update by WiFi
 
 1. Set a password under *Settings → Password*. Without one, uploads are refused.
-2. Choose `firmware.bin` under *Settings → Firmware* and upload it.
+2. Choose the update file or your own `firmware.bin` under *Settings → Firmware* and upload it.
 
 The image goes to the second partition and is checked before the clock starts it. If the upload fails, the old
-firmware stays. If the new one does not get as far as starting its web server, the old one comes back at the next restart.
+firmware stays. The new one is on trial for 30 seconds: if the clock
+restarts or loses power in this time, the old one comes back.
 
 **Forgotten password:** hold the BOOT button on the board for 10 seconds while the clock is running. There is no way to do this from the network.
 
