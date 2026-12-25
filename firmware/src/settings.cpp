@@ -4,11 +4,24 @@
 #include <string.h>
 
 #include "plates.h"
+#include "reminders.h"
+#include "sun.h"
 
 static const char LETTERS[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 static bool validHost(const std::string &text) {
     return !text.empty() && text.find_first_not_of(std::string(LETTERS) + "0123456789.-:") == std::string::npos;
+}
+
+static bool validBroker(const std::string &text) { return text.empty() || validHost(text); }
+
+static bool validPlace(const std::string &text) {
+    double latitude, longitude;
+    return text.empty() || parsePlace(text, latitude, longitude);
+}
+
+static bool validFavorites(const std::string &text) {
+    return text.empty() || (text.size() == 64 && text.find_first_not_of("0123456789abcdef") == std::string::npos);
 }
 
 // A POSIX time zone such as CET-1CEST,M3.5.0,M10.5.0/3 or <+0330>-3:30
@@ -41,7 +54,7 @@ const Field fields[] = {
     FIELD(plate, U8, User, 0, PLATE_COUNT - 1, 0),
     SWITCH(on, true),
     SWITCH(minutes, true),
-    SWITCH(soft, true),
+    FIELD(transition, U8, User, 0, uint32_t(Transition::Last), uint32_t(Transition::Fade)),
     COLOR(wordDay, 0xffc58a),
     COLOR(wordNight, 0xff9a3d),
     COLOR(backDay, 0x000000),
@@ -53,12 +66,17 @@ const Field fields[] = {
     SWITCH(night, true),
     FIELD(dayStart, U16, User, 0, 1439, 7 * 60),
     FIELD(dayEnd, U16, User, 0, 1439, 22 * 60),
+    SWITCH(sun, false),
+    TEXT(place, User, "", validPlace),
+    FIELD(sunDelay, U8, User, 0, 240, 0),
     SWITCH(random, false),
 
     FIELD(words, U16, User, 0, 0xffff, 0),
     WORD_COLOR(0), WORD_COLOR(1), WORD_COLOR(2), WORD_COLOR(3), WORD_COLOR(4), WORD_COLOR(5),
     WORD_COLOR(6), WORD_COLOR(7), WORD_COLOR(8), WORD_COLOR(9), WORD_COLOR(10), WORD_COLOR(11),
     WORD_COLOR(12), WORD_COLOR(13), WORD_COLOR(14), WORD_COLOR(15),
+
+    TEXT(reminders, User, "", validReminders),
 
     // Effect and palette: WLED's numbers for "Polar Lights" in the colours of "Aurora"
     SWITCH(fx, false),
@@ -78,6 +96,7 @@ const Field fields[] = {
     BRIGHTNESS(fxBri, 15),
     SWITCH(fxEdge, true),
     SWITCH(fxNight, false),
+    TEXT(fxFavorites, User, "", validFavorites),
     FIELD(fxChange, U8, User, 0, 240, 0),
     SWITCH(fxHourly, false),
     FIELD(fxShow, U8, User, 5, 120, 20),
@@ -90,6 +109,12 @@ const Field fields[] = {
     TEXT(ntp, User, "pool.ntp.org", validHost),
     TEXT(tz, User, "CET-1CEST,M3.5.0,M10.5.0/3", validTimeZone),
     FIELD(offline, Bool, ReadOnly, 0, 1, false),
+
+    SWITCH(mqtt, false),
+    TEXT(mqttHost, User, "", validBroker),
+    FIELD(mqttPort, U16, User, 1, 65535, 1883),
+    TEXT(mqttUser, User, "", nullptr),
+    TEXT(mqttPassword, WriteOnly, "", nullptr),
 
     TEXT(ssid, ReadOnly, "", nullptr),
     TEXT(wifiPassword, Secret, "", nullptr),
@@ -159,13 +184,13 @@ bool changeSettings(Settings &s, const Params &params, std::string &wrong) {
     for (const auto &param : params) {
         const Field *field = nullptr;
         for (int i = 0; i < fieldCount && !field; i++)
-            if (fields[i].access == Field::User && param.first == fields[i].name) field = &fields[i];
+            if ((fields[i].access == Field::User || fields[i].access == Field::WriteOnly) && param.first == fields[i].name) field = &fields[i];
         if (!field || !setField(changed, *field, param.second)) {
             wrong = param.first;
             return false;
         }
     }
-    if (changed.plate != s.plate) changed.words = 0;  // the bits mean other words now
+    if (changed.plate != s.plate && !findParam(params, "words")) changed.words = 0;  // the bits mean other words now
     s = changed;
     return true;
 }
@@ -173,7 +198,7 @@ bool changeSettings(Settings &s, const Params &params, std::string &wrong) {
 void addSettings(Json &json, const Settings &s) {
     for (int i = 0; i < fieldCount; i++) {
         const Field &f = fields[i];
-        if (f.access == Field::Secret) continue;
+        if (f.access == Field::Secret || f.access == Field::WriteOnly) continue;
         if (f.type == Field::Text) json.add(f.name, fieldText(s, f));
         else if (f.type == Field::Color) json.add(f.name, colorText(fieldNumber(s, f)));
         else if (f.type == Field::Bool) json.add(f.name, fieldNumber(s, f) != 0);
@@ -181,8 +206,8 @@ void addSettings(Json &json, const Settings &s) {
     }
 }
 
-bool isDay(const Settings &s, int minute) {
-    if (!s.night || s.dayStart == s.dayEnd) return true;
-    if (s.dayStart < s.dayEnd) return minute >= s.dayStart && minute < s.dayEnd;
-    return minute >= s.dayStart || minute < s.dayEnd;
+bool isFavorite(const Settings &s, int effect) {
+    if (!*s.fxFavorites) return false;
+    const char digit = s.fxFavorites[effect / 4];
+    return (digit <= '9' ? digit - '0' : digit - 'a' + 10) >> effect % 4 & 1;
 }

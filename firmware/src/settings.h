@@ -11,17 +11,25 @@
 constexpr char AP_NAME[] = "WordClock";  // the clock's own WiFi
 constexpr int MAX_BRIGHTNESS = 50;  // of 255, in every mode. 256 white LEDs at 50 already take about 3 A.
 
+// How the words change with the time
+enum class Transition : uint8_t { None, Fade, Fall, Dissolve, Type, Last = Type };
+
 struct Settings {
     uint8_t plate;
-    bool on, minutes, soft;
+    bool on, minutes;
+    uint8_t transition;  // see Transition
     uint32_t wordDay, wordNight, backDay, backNight;
     uint8_t wordDayBri, wordNightBri, backDayBri, backNightBri;  // 0..MAX_BRIGHTNESS
     bool night;
     uint16_t dayStart, dayEnd;  // minutes after midnight
+    bool sun;                   // sunrise and sunset instead
+    char place[24];             // latitude,longitude
+    uint8_t sunDelay;           // the night begins so many minutes after sunset
     bool random;
 
     uint16_t words;  // extra words of the plate, one bit each
     uint32_t wordColor[16];
+    char reminders[640];  // see reminders.h
 
     bool fx;
     uint8_t fxId, fxPalette, fxSpeed, fxIntensity, fxC1, fxC2, fxC3;
@@ -30,6 +38,7 @@ struct Settings {
     uint8_t fxBri;
     bool fxEdge, fxNight;
     uint8_t fxChange;  // minutes until the next random effect, 0 = never
+    char fxFavorites[65];  // 256 bits as hex digits, effect 0 is the lowest bit of the first digit; empty = none
     bool fxHourly;
     uint8_t fxShow;  // seconds
 
@@ -40,6 +49,10 @@ struct Settings {
     char ntp[64], tz[64];
     bool offline;  // own access point instead of a router
 
+    bool mqtt;
+    char mqttHost[64], mqttUser[65], mqttPassword[65];
+    uint16_t mqttPort;
+
     char ssid[33], wifiPassword[65], apPassword[65];
     char password[120];  // salted hash
     char token[33];
@@ -47,7 +60,7 @@ struct Settings {
 
 struct Field {
     enum Type : uint8_t { Bool, U8, U16, Color, Text };
-    enum Access : uint8_t { User, ReadOnly, Secret };  // Secret never leaves the clock
+    enum Access : uint8_t { User, ReadOnly, WriteOnly, Secret };  // the last two never leave the clock
     const char *name;  // in the API and in the flash, at most 15 characters
     Type type;
     Access access;
@@ -80,4 +93,4 @@ bool copyText(char (&to)[N], const std::string &from) {
     return true;
 }
 
-bool isDay(const Settings &s, int minuteOfDay);
+bool isFavorite(const Settings &s, int effect);

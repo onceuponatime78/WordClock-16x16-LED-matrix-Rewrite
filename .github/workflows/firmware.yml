@@ -1,0 +1,78 @@
+# Tests and builds every change. A tag such as v1.3.0-rewrite also publishes a release and the installation page.
+name: Firmware
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*-rewrite']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash firmware/test/run.sh
+      - run: node --check firmware/web/app.js
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: platformio-${{ hashFiles('firmware/platformio.ini') }}
+      - run: pip install platformio==6.1.18
+      - run: pio run -d firmware
+      - name: Make the release files
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: python3 firmware/scripts/release.py $TAG
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: firmware/dist
+      - if: github.ref_type == 'tag'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: firmware/dist/site
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=${TAG#v}
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "WordClock Rewrite ${version%-rewrite}" \
+            --notes-file NOTES.md wordclock-*.bin SHA256SUMS.txt
+
+  page:
+    if: github.ref_type == 'tag'
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

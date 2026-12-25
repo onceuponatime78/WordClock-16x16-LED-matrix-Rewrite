@@ -13,6 +13,7 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
@@ -38,7 +39,7 @@ def build_core():
     library = ROOT / "lib" / "wled_fx" / "src"
     folders = [HERE / "host", ROOT / "src", library]
     headers = max(path.stat().st_mtime for folder in folders for path in folder.rglob("*.h"))
-    names = ("plates", "font", "settings", "renderer", "text_tools", "animation")
+    names = ("plates", "font", "settings", "reminders", "sun", "renderer", "text_tools", "animation")
     sources = [HERE / "mock_core.cpp", *(ROOT / "src" / f"{name}.cpp" for name in names), *library.rglob("*.cpp")]
 
     def compile_file(source):
@@ -74,8 +75,10 @@ class Clock:
         self.offline = False
         self.wifi_result = ""
         self.ssid = "Zuhause" if self.online else ""
-        self.last = [""] * 5
+        self.last = [""] * 10
         self.scan_until = 0
+        self.timer = 0
+        self.mqtt_password = False
         if options.set:
             self.command("set " + options.set)
 
@@ -88,9 +91,10 @@ class Clock:
     def frame(self):
         now = time.localtime(time.time() + self.offset)
         ms = int((time.monotonic() - self.start) * 1000)
-        line = f"frame {ms} {int(self.time_valid)} {now.tm_hour} {now.tm_min} {now.tm_sec} {random.getrandbits(31)}"
-        moving, night, limit, effect, pixels, *sentence = self.command(line).split(" ", 5)
-        status = [night, limit, effect, sentence[0] if sentence else "", now.tm_min]
+        line = f"frame {ms} {int(self.time_valid)} {now.tm_hour} {now.tm_min} {now.tm_sec} {random.getrandbits(31)} {date(now.tm_year, now.tm_mon, now.tm_mday).toordinal() - 719163} {now.tm_gmtoff // 60}"
+        moving, night, limit, effect, reminded, timer, timer_end, alarm, day_start, day_end, pixels, *sentence = self.command(line).split(" ", 11)
+        self.timer = int(timer)
+        status = [night, limit, effect, reminded, timer_end, alarm, day_start, day_end, sentence[0] if sentence else "", now.tm_min]
         if status != self.last:
             self.last = status
             self.revision += 1
@@ -98,7 +102,7 @@ class Clock:
 
     def state(self):
         self.frame()
-        night, limit, effect, sentence, _ = self.last
+        night, limit, effect, reminded, _, alarm, day_start, day_end, sentence, _ = self.last
         now = time.localtime(time.time() + self.offset)
         settings = json.loads(self.command("settings"))
         settings.update(ssid=self.ssid, offline=self.offline)
@@ -108,10 +112,13 @@ class Clock:
             "settings": settings,
             "status": {
                 "version": "mock", "time": time.strftime("%H:%M", now) if self.time_valid else "", "timeValid": self.time_valid,
-                "sentence": sentence, "night": night == "1", "effect": int(effect), "limit": int(limit),
+                "sentence": sentence, "night": night == "1", "effect": int(effect), "limit": int(limit), "reminded": int(reminded),
+                "timer": self.timer, "alarm": alarm == "1", "dayStart": int(day_start), "dayEnd": int(day_end),
+                "mqtt": ("connected" if settings["mqttHost"] != "nowhere" else "unreachable") if settings["mqtt"] and settings["mqttHost"] else "off",
+                "hasMqttPassword": self.mqtt_password,
                 "network": network, "wifiResult": self.wifi_result, "address": "192.168.4.1" if network != "online" else "192.168.1.42",
                 "ssid": self.ssid, "signal": -58, "scanning": time.monotonic() < self.scan_until,
-                "hasPassword": bool(self.password), "hasApPassword": False, "uptime": int(time.monotonic() - self.start), "memory": 143210,
+                "hasPassword": bool(self.password), "hasApPassword": False, "uptime": int(time.monotonic() - self.start), "memory": 143210, "memoryLow": 90000, "memoryBlock": 60000, "restartReason": 1, "crash": True,
             },
             "networks": [
                 {"ssid": "Zuhause", "signal": -52, "open": False},
@@ -179,6 +186,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(401, {"error": "login"})
         if url.path == "/api/state":
             return self.answer(200, clock.state())
+        if url.path == "/api/crash":
+            return self.answer(200, b"no real report", "application/octet-stream")
         if url.path == "/api/plates":
             return self.answer(200, clock.command("plates"))
         if url.path == "/api/effects":
@@ -209,14 +218,23 @@ class Handler(BaseHTTPRequestHandler):
             wrong = clock.command("set " + urlencode(params))
             if wrong:
                 return self.answer(400, {"error": wrong})
+            if "mqttPassword" in params:
+                clock.mqtt_password = bool(params["mqttPassword"])
             clock.revision += 1
-            return self.answer(200, {"revision": clock.revision})
+            answer = {"revision": clock.revision}
+            if any(name.startswith("mqtt") for name in params):
+                clock.revision += 1  # the status changes a little later
+            return self.answer(200, answer)
         if path == "/api/text":
             clock.command("text " + params.get("text", "").replace("\n", " "))
         elif path == "/api/show":
             clock.command("show " + params["seconds"])
         elif path == "/api/digital":
             clock.command("digital")
+        elif path == "/api/timer":
+            clock.command("timer " + params["seconds"])
+        elif path == "/api/dismiss":
+            clock.command("dismiss " + params["word"])
         elif path == "/api/brightness":
             clock.command("limit " + params["limit"])
         elif path == "/api/time":

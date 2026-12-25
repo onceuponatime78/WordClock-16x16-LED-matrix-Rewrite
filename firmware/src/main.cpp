@@ -9,6 +9,7 @@
 #include <time.h>
 
 #include "animation.h"
+#include "mqtt_link.h"
 #include "wifi_link.h"
 #include "renderer.h"
 #include "shared.h"
@@ -61,6 +62,7 @@ static void applySettings(uint32_t now) {
     renderer.configure(settings);
     animation.configure(settings, now);
     applyTime();
+    if (settings.mqtt) startMqtt();
 }
 
 static void restart() {
@@ -73,6 +75,8 @@ static void execute(const Command &command, uint32_t now) {
         case Command::Text: renderer.showText(command.text, command.color, command.value); break;
         case Command::Show: renderer.showAnimation(command.value); break;
         case Command::Digital: renderer.showDigital(); break;
+        case Command::Timer: renderer.startTimer(command.value); break;
+        case Command::Dismiss: renderer.dismissReminder(command.value); break;
         case Command::Brightness: renderer.limitBrightness(command.value); break;
         case Command::SetTime: {
             const timeval time{time_t(command.time), 0};
@@ -142,9 +146,12 @@ static void showProgress(uint32_t now) {
 
 static Moment currentMoment(uint32_t now) {
     const time_t seconds = time(nullptr);
-    tm local;
+    tm local, utc;
     localtime_r(&seconds, &local);
-    return {now, seconds > VALID_TIME, local.tm_hour, local.tm_min, local.tm_sec, esp_random()};
+    gmtime_r(&seconds, &utc);
+    auto day = [](const tm &t) { return dayNumber(t.tm_year + 1900, t.tm_mon + 1, t.tm_mday); };
+    const int offset = (day(local) - day(utc)) * 1440 + (local.tm_hour - utc.tm_hour) * 60 + local.tm_min - utc.tm_min;
+    return {now, seconds > VALID_TIME, local.tm_hour, local.tm_min, local.tm_sec, esp_random(), day(local), offset};
 }
 
 static void draw(const Moment &moment) {
@@ -181,14 +188,21 @@ static void report(const Moment &moment) {
     report.night = renderer.isNight();
     report.brightnessLimit = renderer.brightnessLimit();
     report.effect = animation.effect();
+    report.reminded = renderer.remindedWords();
     report.moving = renderer.moving();
+    report.timer = renderer.timerLeft();
+    report.timerEnd = renderer.timerEndsAt();
+    report.alarm = renderer.alarm();
+    report.day = renderer.day();
 
     Lock lock(shared.mutex);
     const Report &old = shared.report;
     const bool news = strcmp(old.network, report.network) || strcmp(old.wifiResult, report.wifiResult) || old.address != report.address ||
                       old.scanning != report.scanning || old.networks != report.networks || old.timeValid != report.timeValid ||
                       old.time != report.time || old.sentence != report.sentence || old.night != report.night ||
-                      old.brightnessLimit != report.brightnessLimit || old.effect != report.effect;
+                      old.brightnessLimit != report.brightnessLimit || old.effect != report.effect ||
+                      old.reminded != report.reminded || old.timerEnd != report.timerEnd || old.alarm != report.alarm ||
+                      old.day.start != report.day.start || old.day.end != report.day.end;
     // Settings stay as they are, so this task does not have to take them over again.
     if (news && knownRevision == shared.revision) knownRevision++;
     if (news) shared.changed();

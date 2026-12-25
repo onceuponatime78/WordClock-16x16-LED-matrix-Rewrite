@@ -3,6 +3,8 @@
 #pragma once
 #include <WledFx.h>
 
+#include <vector>
+
 #include "settings.h"
 
 class Animation {
@@ -16,6 +18,7 @@ private:
     WledFx::Settings chosen{}, active{};
     uint32_t effectSince = 0, changeMs = 0, retryAt = 0;
     bool running = false, failed = false;
+    std::vector<uint8_t> favorites;  // empty = all effects made for a matrix
 };
 
 // Puts the default values of the chosen effect into the settings, but keeps those named in `given`.

@@ -3,3 +3,4 @@
 src/web_page.h
 test/build/
 __pycache__/
+dist/

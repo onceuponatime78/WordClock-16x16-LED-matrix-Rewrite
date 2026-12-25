@@ -3,12 +3,16 @@
 
 #include <ESPAsyncWebServer.h>
 #include <Update.h>
+#include <esp_core_dump.h>
+#include <esp_flash.h>
+#include <esp_system.h>
 #include <string.h>
 #include <strings.h>
 
 #include <algorithm>
 #include <memory>
 
+#include "actions.h"
 #include "animation.h"
 #include "auth.h"
 #include "shared.h"
@@ -16,7 +20,7 @@
 
 namespace {
 
-constexpr size_t MAX_BODY = 2048;
+constexpr size_t MAX_BODY = 4096;
 constexpr char FIRMWARE_URL[] = "/api/firmware";
 constexpr char COOKIE[] = "session=";
 
@@ -121,14 +125,39 @@ void sendFrame(Request *request) {
     send(request, 200, "application/octet-stream", std::move(data));
 }
 
+// The report of the last crash as the system has stored it. It is only copied: reading it here could crash as well.
+// It contains parts of the memory, so it is for the owner of the clock only.
+size_t crashReport(size_t &address) {
+    size_t size = 0;
+    return esp_core_dump_image_get(&address, &size) == ESP_OK ? size : 0;
+}
+
+void sendCrashReport(Request *request) {
+    size_t address = 0;
+    const size_t size = crashReport(address);
+    if (!size) return sendError(request, 404, "crash");
+    auto *response = request->beginResponse("application/octet-stream", size, [address, size](uint8_t *to, size_t room, size_t index) -> size_t {
+        const size_t length = std::min(room, size - index);
+        return esp_flash_read(nullptr, to, address + index, length) == ESP_OK ? length : 0;
+    });
+    addHeaders(response);
+    response->addHeader("Content-Disposition", "attachment; filename=\"wordclock-crash.bin\"");
+    request->send(response);
+}
+
 Json statusJson(const Report &report, const Settings &settings) {
+    size_t crashAddress;
     Json json;
     json.add("version", VERSION).add("time", report.time).add("timeValid", report.timeValid).add("sentence", report.sentence);
-    json.add("night", report.night).add("effect", report.effect).add("limit", report.brightnessLimit);
+    json.add("night", report.night).add("effect", report.effect).add("limit", report.brightnessLimit).add("reminded", report.reminded);
+    json.add("timer", report.timer).add("alarm", report.alarm).add("dayStart", report.day.start).add("dayEnd", report.day.end);
+    json.add("mqtt", report.mqtt).add("hasMqttPassword", *settings.mqttPassword != 0);
     json.add("network", report.network).add("wifiResult", report.wifiResult).add("address", report.address);
     json.add("ssid", report.ssid).add("signal", report.signal).add("scanning", report.scanning);
     json.add("hasPassword", *settings.password != 0).add("hasApPassword", *settings.apPassword != 0);
     json.add("uptime", (int)(esp_timer_get_time() / 1000000)).add("memory", (int)ESP.getFreeHeap());
+    json.add("memoryLow", (int)ESP.getMinFreeHeap()).add("memoryBlock", (int)ESP.getMaxAllocHeap());
+    json.add("restartReason", (int)esp_reset_reason()).add("crash", crashReport(crashAddress) > 0);
     return json;
 }
 
@@ -136,6 +165,7 @@ void sendState(Request *request) {
     std::unique_lock<std::mutex> lock(shared.mutex);
     const auto settings = std::make_unique<Settings>(shared.settings);
     Report report = shared.report;
+    report.mqtt = shared.mqtt;
     const uint32_t revision = shared.revision;
     lock.unlock();
 
@@ -147,29 +177,6 @@ void sendState(Request *request) {
 }
 
 // ---------------------------------------------------------------- changes
-
-template <typename Change>
-uint32_t change(Change apply) {
-    Lock lock(shared.mutex);
-    apply(shared.settings);
-    shared.changed();
-    return shared.revision;
-}
-
-// Returns the name of the wrong value or an empty text.
-std::string applySettings(const Params &params, uint32_t *revision = nullptr) {
-    Lock lock(shared.mutex);
-    const auto settings = std::make_unique<Settings>(shared.settings);
-    std::string wrong;
-    if (!changeSettings(*settings, params, wrong)) return wrong.empty() ? "?" : wrong;
-    if (!WledFx::info(settings->fxId)) return "fxId";
-    if (settings->fxPalette >= WledFx::paletteCount()) return "fxPalette";
-    if (findParam(params, "fxId")) loadEffectDefaults(*settings, params);
-    shared.settings = *settings;
-    shared.changed();
-    if (revision) *revision = shared.revision;
-    return "";
-}
 
 Auth auth;
 
@@ -220,11 +227,6 @@ void setPassword(Request *request, const Params &params) {
     sendJson(request, Json(), sessionCookie(hash.empty() ? "" : auth.newSession()));
 }
 
-std::string value(const Params &params, const char *name) {
-    const std::string *text = findParam(params, name);
-    return text ? *text : "";
-}
-
 void sendDone(Request *request, bool accepted) {
     if (accepted) sendJson(request, Json());
     else sendError(request, 503, "busy");
@@ -243,7 +245,17 @@ void handlePost(Request *request, const std::string &url, const Params &params) 
         if (!parseNumber(value(params, "seconds"), 0, 3600, seconds)) return sendError(request, 400, "seconds");
         return sendDone(request, sendCommand({Command::Show, seconds}));
     }
+    if (url == "/api/timer") {
+        int seconds;
+        if (!parseNumber(value(params, "seconds"), 0, MAX_TIMER, seconds)) return sendError(request, 400, "seconds");
+        return sendDone(request, sendCommand({Command::Timer, seconds}));
+    }
     if (url == "/api/digital") return sendDone(request, sendCommand({Command::Digital}));
+    if (url == "/api/dismiss") {
+        int word;
+        if (!parseNumber(value(params, "word"), 0, 15, word)) return sendError(request, 400, "word");
+        return sendDone(request, sendCommand({Command::Dismiss, word}));
+    }
     if (url == "/api/brightness") {
         int limit;
         if (!parseNumber(value(params, "limit"), -1, MAX_BRIGHTNESS, limit)) return sendError(request, 400, "limit");
@@ -306,104 +318,21 @@ void handlePost(Request *request, const std::string &url, const Params &params) 
 
 void sendText(Request *request, const std::string &error) { send(request, error.empty() ? 200 : 400, "text/plain; charset=utf-8", error.empty() ? "OK" : error); }
 
-int percentToBrightness(int percent) { return (percent * MAX_BRIGHTNESS + 50) / 100; }
-
-std::string switchWord(const Params &params) {
-    bool on = true;
-    if (findParam(params, "on") && !parseBool(value(params, "on"), on)) return "wrong value: on";
-    uint32_t color = 0;
-    const bool newColor = findParam(params, "color");
-    if (newColor && !parseColor(value(params, "color"), color)) return "wrong value: color";
-    const std::string name = value(params, "name");
-    std::string error = "unknown word";
-    change([&](Settings &s) {
-        const Plate &plate = plates[s.plate];
-        for (int i = 0; i < extraWordCount(plate); i++) {
-            if (strcasecmp(plate.extra[i].name, name.c_str()) && name != std::to_string(i + 1)) continue;
-            s.words = on ? s.words | 1 << i : s.words & ~(1 << i);
-            if (newColor) s.wordColor[i] = color;
-            error.clear();
-        }
-    });
-    return error;
-}
-
-std::string scrollText(const Params &params) {
-    Command command{Command::Text};
-    command.text = value(params, "text");
-    if (command.text.empty() || command.text.size() > 500) return "wrong value: text";
-    {
-        Lock lock(shared.mutex);
-        command.color = shared.settings.textColor;
-        command.value = shared.settings.textBri;
-        if (!shared.settings.on) return "display is off";
-    }
-    if (findParam(params, "color") && !parseColor(value(params, "color"), command.color)) return "wrong value: color";
-    if (findParam(params, "brightness")) {
-        int percent;
-        if (!parseNumber(value(params, "brightness"), 0, 100, percent)) return "wrong value: brightness";
-        command.value = percentToBrightness(percent);
-    }
-    return sendCommand(std::move(command)) ? "" : "busy";
-}
-
-std::string startEffect(const Params &params) {
-    const std::string name = value(params, "name");
-    int id;
-    if (!parseNumber(name, 0, 255, id)) id = effectByName(name);
-    const std::string wrong = applySettings({{"fxId", std::to_string(id)}, {"fx", "1"}});
-    return wrong.empty() ? "" : "unknown effect";
-}
-
-std::string setColors(const Params &params) {
-    Params settings;
-    if (const std::string *words = findParam(params, "words")) settings = {{"wordDay", *words}, {"wordNight", *words}};
-    if (const std::string *back = findParam(params, "background")) {
-        settings.emplace_back("backDay", *back);
-        settings.emplace_back("backNight", *back);
-    }
-    return settings.empty() || !applySettings(settings).empty() ? "wrong value: words or background" : "";
-}
-
-std::string setBrightness(const Params &params) {
-    int percent;
-    if (!parseNumber(value(params, "value"), 0, 100, percent)) return "wrong value: value";
-    return sendCommand({Command::Brightness, percentToBrightness(percent)}) ? "" : "busy";
-}
-
-std::string startShow(const Params &params) {
-    int seconds;
-    {
-        Lock lock(shared.mutex);
-        seconds = shared.settings.fxShow;
-        if (!shared.settings.on) return "display is off";
-    }
-    if (findParam(params, "seconds") && !parseNumber(value(params, "seconds"), 0, 3600, seconds)) return "wrong value: seconds";
-    return sendCommand({Command::Show, seconds}) ? "" : "busy";
-}
-
 void handleSmartHome(Request *request, const std::string &action, const Params &params) {
     if (action == "status") {
         std::unique_lock<std::mutex> lock(shared.mutex);
         const auto settings = std::make_unique<Settings>(shared.settings);
-        const Report report = shared.report;
+        Report report = shared.report;
+        report.mqtt = shared.mqtt;
         lock.unlock();
         Json json = statusJson(report, *settings);
         json.add("on", settings->on).add("words", colorText(settings->wordDay)).add("background", colorText(settings->backDay));
         json.add("animation", settings->fx).add("effectName", effectName(report.effect));
         return sendJson(request, json);
     }
-    if (action == "on" || action == "off") return sendText(request, applySettings({{"on", action}}));
-    if (action == "brightness") return sendText(request, setBrightness(params));
-    if (action == "brightness/auto") return sendText(request, sendCommand({Command::Brightness, -1}) ? "" : "busy");
-    if (action == "color") return sendText(request, setColors(params));
-    if (action == "word") return sendText(request, switchWord(params));
-    if (action == "text") return sendText(request, scrollText(params));
-    if (action == "effect") return sendText(request, startEffect(params));
-    if (action == "effect/off") return sendText(request, applySettings({{"fx", "off"}}));
-    if (action == "show") return sendText(request, startShow(params));
-    if (action == "time") return sendText(request, sendCommand({Command::Digital}) ? "" : "busy");
-    send(request, 404, "text/plain", "unknown command");
+    const std::string error = runAction(action, params);
+    if (error == UNKNOWN_ACTION) return send(request, 404, "text/plain", error);
+    sendText(request, error);
 }
 
 bool smartHomeAllowed(Request *request, const Params &params) {
@@ -534,6 +463,7 @@ public:
         if (post) return handlePost(request, url, params);
         if (url == "/api/state") return sendState(request);
         if (url == "/api/frame") return sendFrame(request);
+        if (url == "/api/crash") return sendCrashReport(request);
         if (url == "/api/plates") return sendPlates(request);
         if (url == "/api/effects") return sendEffects(request);
         sendError(request, 404, "url");

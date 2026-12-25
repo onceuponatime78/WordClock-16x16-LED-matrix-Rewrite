@@ -59,7 +59,7 @@ can be switched on with its own colour. Time words are drawn on top. Up to 16 pe
 1. **Time**: NTP server and POSIX time zone configurable (list of common zones plus free text). After a loss of WiFi the clock goes on and reconnects.
 2. **Colours**: words and background, for day and night. Option: random, well readable word colour every minute during the day.
 3. **Brightness**: words and background, for day and night; day start and end in minutes; intervals over midnight work.
-4. **Soft transitions** between two displays (about 0.3 s), switchable.
+4. **Transitions** when the time changes: none, fade (about 0.3 s), falling letters, dissolve, typing. All other changes fade, unless "none" is chosen.
 5. **Animations** with `lib/wled_fx` (see `WledFx.h`), about 40 frames per second, drawn behind the words: effect, palette, speed, intensity, three custom sliders, three
    checkboxes, three colours, brightness, dark edge around words, also at night, automatic change of the effect after n minutes (random matrix effect; Rainbow palette if the effect brings none).
    Choosing an effect loads its default values. Effect metadata uses the WLED format, the page shows only the controls an effect uses.

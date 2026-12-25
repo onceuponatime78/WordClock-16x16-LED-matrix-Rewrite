@@ -5,6 +5,7 @@ time in words with an ESP32 and 256 LEDs.
 
 ![The web interface with a live view of the clock](docs/images/desktop.png)
 
+**[Install from the browser](https://onceuponatime78.github.io/WordClock-16x16-LED-matrix-Rewrite/)** ·
 **[Download](https://github.com/onceuponatime78/WordClock-16x16-LED-matrix-Rewrite/releases)** ·
 **[Installation](firmware/README.md#ready-made-files)** ·
 **[Changes](firmware/CHANGELOG.md)**
@@ -36,18 +37,21 @@ This firmware supports the plates in this table. Choose yours under *Settings �
 
 **Colours and brightness**
 - Colour and brightness of the words and of the background
-- Separate colours and brightness at night, with your own times
-- A new colour every minute, soft transitions
+- Separate colours and brightness at night, at fixed times or by sunrise and sunset
+- A new colour every minute
+- When the time changes: fade, falling letters, dissolve, typing or switch at once
 
 **Animations**
 - 209 effects and 73 colour palettes of [WLED](https://github.com/wled/WLED) behind the words, with speed, intensity and the other controls of each effect
 - A dark edge around the words keeps the time readable
-- Automatic change of the effect after a time of your choice
+- Automatic change of the effect after a time of your choice, among all effects or only your favourites
 - Show: the animation without words for a short time, on request or at every full hour
 
 **Words and messages**
 - Up to 16 extra words per plate, such as ALARM, BIRTHDAY or GARBAGE, each with its own colour
+- Calendar: the word for trash day lights up from the evening before in the colour of the bin, every 1 to 4 weeks; also for birthdays and single dates. Tap the word when it is done
 - Your own messages as scrolling text
+- Kitchen timer with a countdown in large digits
 
 **Web interface**
 - Live view of the clock with the letters of your front plate
@@ -55,18 +59,20 @@ This firmware supports the plates in this table. Choose yours under *Settings �
 - No app, no cloud, no telemetry
 
 **Smart home**
+- [MQTT](firmware/README.md#mqtt-and-home-assistant): Home Assistant finds the clock by itself, with display, brightness, colour, effects, words, text and timer
 - Simple addresses for Home Assistant, Shelly, shortcuts and others: display, brightness, colours, words, text, animation, show, status as JSON
 - See the [list of commands](firmware/README.md#smart-home)
 
-**WiFi and security**
+**WiFi, security and backup**
 - Setup by phone; a new clock explains it in scrolling text
 - Works without a router too, with its own WiFi
 - Optional password, and a key for the smart home addresses
+- All settings can be saved to a file and loaded again
 - Firmware update in the browser; if the new version does not start properly, the clock returns to the old one
 
 ## Installation
 
-1. Download `wordclock-…-usb.bin` from the [releases](https://github.com/onceuponatime78/WordClock-16x16-LED-matrix-Rewrite/releases) and write it to the ESP32 by USB.
+1. Connect the ESP32 by USB and open the [installation page](https://onceuponatime78.github.io/WordClock-16x16-LED-matrix-Rewrite/) in Chrome or Edge. Or write `wordclock-…-usb.bin` from the [releases](https://github.com/onceuponatime78/WordClock-16x16-LED-matrix-Rewrite/releases) to it yourself.
 2. Connect your phone to the WiFi **WordClock** and choose your WiFi.
 3. Choose your front plate in the settings.
 

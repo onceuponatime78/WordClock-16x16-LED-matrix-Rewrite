@@ -42,17 +42,20 @@ void Animation::configure(const Settings &settings, uint32_t now) {
         effectSince = now;
         if (!ms) active = chosen;
     }
+    favorites.clear();
+    for (int i = 0; i < 256; i++)
+        if (isFavorite(settings, i) && WledFx::info(i)) favorites.push_back(i);
 }
 
 const uint32_t *Animation::render(uint32_t now, uint32_t random) {
     if (failed && int32_t(now - retryAt) < 0) return nullptr;
     if (changeMs && now - effectSince >= changeMs) {
         effectSince = now;
-        const int count = WledFx::effectCount();
+        const int count = favorites.empty() ? WledFx::effectCount() : favorites.size();
         for (int i = 0; i < count; i++) {
-            const int next = (random + i) % count;
+            const int place = (random + i) % count, next = favorites.empty() ? place : favorites[place];
             const char *info = WledFx::info(next);
-            if (next == active.effect || !info || !isMatrixEffect(info)) continue;
+            if (next == active.effect || !info || (favorites.empty() && !isMatrixEffect(info))) continue;
             active.effect = next;
             WledFx::loadDefaults(active);
             if (!active.palette) active.palette = RAINBOW;

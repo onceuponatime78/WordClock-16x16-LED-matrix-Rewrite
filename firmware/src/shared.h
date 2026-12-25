@@ -10,13 +10,15 @@
 #include "settings.h"
 
 constexpr char HOSTNAME[] = "wordclock";
-constexpr char VERSION[] = "1.1.0";  // see CHANGELOG.md
+constexpr char VERSION[] = "1.3.3";  // see CHANGELOG.md
 
 struct Command {
     enum Type : uint8_t {
         Text,         // text, color, value = brightness
         Show,         // value = seconds
         Digital,
+        Timer,        // value = seconds, 0 = stop
+        Dismiss,      // value = extra word whose reminder is done
         Brightness,   // value = limit or -1
         SetTime,      // time
         Scan,
@@ -43,6 +45,12 @@ struct Report {
     std::string time, sentence;
     bool night = false, moving = false;
     int brightnessLimit = -1;
+    int reminded = 0;                     // extra words that the calendar switches on, one bit each
+    int timer = 0;                        // seconds left
+    uint32_t timerEnd = 0;
+    bool alarm = false;
+    DayTimes day{};
+    const char *mqtt = "";                // copied from Shared::mqtt
     int effect = 0;                       // the one that runs, may differ from the setting
 };
 
@@ -53,6 +61,7 @@ struct Shared {
     std::deque<Command> commands;
     Report report;
     Rgb frame[Renderer::PIXELS] = {};
+    const char *mqtt = "off";             // off, connecting, connected, password, unreachable, paused; by the MQTT task
     int uploadPercent = -1;               // firmware upload, written by the web server
 
     // Called with the mutex held
@@ -62,6 +71,15 @@ struct Shared {
 extern Shared shared;
 
 using Lock = std::lock_guard<std::mutex>;
+
+// Changes the settings, returns the new revision.
+template <typename Change>
+uint32_t change(Change apply) {
+    Lock lock(shared.mutex);
+    apply(shared.settings);
+    shared.changed();
+    return shared.revision;
+}
 
 inline bool sendCommand(Command command) {
     Lock lock(shared.mutex);

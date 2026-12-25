@@ -8,7 +8,9 @@
 
 #include "font.h"
 
-constexpr uint32_t FADE_MS = 300, TEXT_STEP_MS = 60, DIGITAL_MS = 15000;
+constexpr uint32_t FADE_MS = 300, DISSOLVE_MS = 900, OLD_LETTERS_MS = 250, TYPE_MS = 70, FALL_ROW_MS = 55, FALL_DELAY_MS = 500;
+constexpr int TRAIL_ROWS = 5;
+constexpr uint32_t TEXT_STEP_MS = 60, DIGITAL_MS = 15000, ALARM_MS = 60000, BLINK_MS = 500;
 constexpr uint8_t EDGE_OPACITY = 225;
 
 // Scrolls because a new clock does not know its plate yet: a word could light up the wrong letters.
@@ -39,7 +41,11 @@ uint32_t readableColor(int hue) {
 }
 
 void Renderer::configure(const Settings &changed) {
+    if (changed.transition != settings.transition && mode == Mode::Time) preview = true;
+    if (strcmp(changed.reminders, settings.reminders)) dismissed = 0;  // a new calendar counts afresh
     settings = changed;
+    parseReminders(settings.reminders, reminders);
+    timesMinute = -1;
     dirty = true;
 }
 
@@ -58,6 +64,29 @@ void Renderer::showAnimation(int seconds) {
 
 void Renderer::showDigital() { digitalPending = true; }
 
+void Renderer::startTimer(int seconds) { timerPending = std::min(seconds, MAX_TIMER); }
+
+void Renderer::updateTimer() {
+    if (timerPending >= 0) {
+        timer = timerPending > 0;
+        ringing = false;
+        timerEnd = now + timerPending * 1000;
+        timerPending = -1;
+        dirty = true;
+    }
+    if (timer && reached(now, timerEnd)) {
+        timer = false;
+        ringing = true;
+        alarmEnd = now + ALARM_MS;
+    }
+    if (ringing && reached(now, alarmEnd)) ringing = false;
+    const int left = timer ? (timerEnd - now + 999) / 1000 : 0;
+    const bool on = ringing && (alarmEnd - now) / BLINK_MS % 2;
+    if (left != secondsLeft || on != blink) dirty = true;
+    secondsLeft = left;
+    blink = on;
+}
+
 void Renderer::setStatus(Status value) {
     if (status != value) dirty = true;
     status = value;
@@ -67,6 +96,27 @@ void Renderer::setProgress(int percent, uint32_t color) {
     if (progress != percent || progressColor != color) dirty = true;
     progress = percent;
     progressColor = color;
+}
+
+void Renderer::dismissReminder(int word) {
+    dismissed |= 1 << word;
+    dirty = true;
+}
+
+// Which extra words does the calendar switch on, and in which colours?
+void Renderer::collectReminders(const Moment &moment) {
+    const Plate &plate = plates[settings.plate];
+    reminded = 0;
+    for (auto &colors : reminderColors) colors.clear();
+    for (const Reminder &reminder : reminders) {
+        if (!reminder.activeAt(moment.day, moment.hour * 60 + moment.minute)) continue;
+        for (int i = 0; i < extraWordCount(plate); i++) {
+            if (reminder.word != plate.extra[i].name) continue;
+            reminded |= 1 << i;
+            reminderColors[i].push_back(reminder.color);
+        }
+    }
+    dismissed &= reminded;  // the next date counts again
 }
 
 Renderer::Mode Renderer::chooseMode(const Moment &moment) {
@@ -95,7 +145,7 @@ Renderer::Mode Renderer::chooseMode(const Moment &moment) {
     }
 
     const int minuteOfDay = moment.hour * 60 + moment.minute;
-    const bool newMinute = moment.timeValid && minuteOfDay != lastMinute;
+    newMinute = moment.timeValid && minuteOfDay != lastMinute;
     if (newMinute) {
         // Not after a restart or a late time signal in the middle of a minute
         const bool onTime = lastMinute >= 0 && moment.second < 5;
@@ -119,9 +169,13 @@ Renderer::Mode Renderer::chooseMode(const Moment &moment) {
     }
     if (show && reached(now, showUntil)) show = false;
 
+    updateTimer();
+
     if (progress >= 0) return Mode::Progress;
+    if (ringing) return Mode::Alarm;  // the timer runs with the display switched off, too
+    if (settings.on && !text.empty()) return Mode::Text;
+    if (timer) return Mode::Timer;
     if (!settings.on) return Mode::Off;
-    if (!text.empty()) return Mode::Text;
     if (digital) return Mode::Digital;
     if (show) return Mode::Show;
     return moment.timeValid ? Mode::Time : Mode::Waiting;
@@ -129,24 +183,90 @@ Renderer::Mode Renderer::chooseMode(const Moment &moment) {
 
 bool Renderer::update(const Moment &moment) {
     now = moment.now;
-    const bool nowNight = moment.timeValid && !isDay(settings, moment.hour * 60 + moment.minute);
+    const int minuteOfDay = moment.hour * 60 + moment.minute;
+    if (timesMinute != minuteOfDay) times = dayTimes(settings, moment.day, moment.utcOffset);
+    timesMinute = minuteOfDay;
+    const bool nowNight = moment.timeValid && !isDay(times, minuteOfDay);
     if (nowNight != night) dirty = true;
     night = nowNight;
 
     const Mode next = chooseMode(moment);
-    const bool nowAnimated = next == Mode::Show || (next == Mode::Time && settings.fx && (!night || settings.fxNight));
+    const bool nowAnimated = next == Mode::Show || next == Mode::Alarm || (next == Mode::Time && settings.fx && (!night || settings.fxNight));
     if (dirty || next != mode || nowAnimated != animated) {
-        const bool steps = next == mode && (mode == Mode::Text || mode == Mode::Progress);
+        const bool steps = next == mode && (mode == Mode::Text || mode == Mode::Progress || mode == Mode::Timer || mode == Mode::Alarm);
+        const bool sameWords = next == Mode::Time && mode == Mode::Time && !newMinute && !preview;
+        const bool styled = next == Mode::Time && mode == Mode::Time && !sameWords;
         mode = next;
         animatedBefore = animated;
         animated = nowAnimated;
         memcpy(before, visible, sizeof(before));
         buildScene(moment);
-        fading = settings.soft && !steps;
-        fadeStart = now;
-        dirty = false;
+        if (preview && styled) {  // shows the chosen transition at once
+            for (int i = 0; i < PIXELS; i++)
+                if (letters.test(i / SIZE, i % SIZE)) before[i] = Cell{{0, 0, 0}, uint8_t(animated ? 0 : 255)};
+        }
+        const Transition chosen = Transition(settings.transition);
+        startTransition(steps ? Transition::None : styled || chosen == Transition::None ? chosen : Transition::Fade, moment.random);
+        dirty = preview = false;
     }
     return animated || (fading && animatedBefore);
+}
+
+static uint32_t scatter(uint32_t number, uint32_t seed) {
+    uint32_t x = (number + 1) * 2654435761u ^ seed;
+    x = (x ^ x >> 15) * 2246822519u;
+    return x ^ x >> 13;
+}
+
+void Renderer::startTransition(Transition style, uint32_t random) {
+    transition = style;
+    transitionSeed = random;
+    fadeStart = now;
+    fading = style != Transition::None;
+    fallColumns = 0;
+    int typed = 0;
+    for (int i = 0; i < PIXELS; i++) {
+        const Cell &a = before[i], &b = scene[i];
+        const bool changed = !(a.color == b.color) || a.opacity != b.opacity;
+        const bool letter = letters.test(i / SIZE, i % SIZE);
+        typePlace[i] = changed && letter ? ++typed : 0;
+        if (changed) fallColumns |= 1 << i % SIZE;
+    }
+    switch (style) {
+        case Transition::None: transitionMs = 0; break;
+        case Transition::Fade: transitionMs = FADE_MS; break;
+        case Transition::Fall: transitionMs = FALL_DELAY_MS + (SIZE + TRAIL_ROWS) * FALL_ROW_MS; break;
+        case Transition::Dissolve: transitionMs = DISSOLVE_MS + FADE_MS; break;
+        case Transition::Type: transitionMs = OLD_LETTERS_MS + (typed + 1) * TYPE_MS; break;
+    }
+}
+
+static int ramp(uint32_t passed, uint32_t start, uint32_t length) {
+    if (passed <= start) return 0;
+    return passed >= start + length ? 255 : (passed - start) * 255 / length;
+}
+
+int Renderer::transitionAt(int i, uint32_t passed) const {
+    const int row = i / SIZE, column = i % SIZE;
+    switch (transition) {
+        case Transition::Dissolve: return ramp(passed, scatter(i, transitionSeed) % DISSOLVE_MS, FADE_MS);
+        case Transition::Type:
+            if (typePlace[i]) return ramp(passed, OLD_LETTERS_MS + typePlace[i] * TYPE_MS, TYPE_MS / 2);
+            return ramp(passed, 0, OLD_LETTERS_MS);
+        case Transition::Fall:
+            return passed >= scatter(column, transitionSeed) % FALL_DELAY_MS + row * FALL_ROW_MS ? 255 : 0;
+        default: return ramp(passed, 0, FADE_MS);
+    }
+}
+
+int Renderer::trailAt(int i, uint32_t passed) const {
+    const int row = i / SIZE, column = i % SIZE;
+    if (transition != Transition::Fall || !(fallColumns >> column & 1)) return 0;
+    const uint32_t start = scatter(column, transitionSeed) % FALL_DELAY_MS + row * FALL_ROW_MS;
+    const uint32_t length = TRAIL_ROWS * FALL_ROW_MS;
+    if (passed < start || passed >= start + length) return 0;
+    const int left = 255 - (passed - start) * 255 / length;
+    return left * left / 255;
 }
 
 void Renderer::paint(const Mask &mask, uint32_t color, int brightness) {
@@ -169,6 +289,8 @@ void Renderer::buildScene(const Moment &moment) {
     const uint32_t wordColor = night ? settings.wordNight : settings.random ? randomColor : settings.wordDay;
     std::fill(scene, scene + PIXELS, Cell{{0, 0, 0}, uint8_t(animated ? 0 : 255)});
     spoken.clear();
+    letters = Mask();
+    letterColor = ledColor(wordColor, limited(wordBrightness));
 
     switch (mode) {
         case Mode::Off:
@@ -187,6 +309,15 @@ void Renderer::buildScene(const Moment &moment) {
             break;
         }
         case Mode::Digital: paint(digitalTime(moment.hour, moment.minute), wordColor, wordBrightness); break;
+        case Mode::Timer: paint(digitalTime(secondsLeft / 60, secondsLeft % 60), wordColor, wordBrightness); break;
+        case Mode::Alarm:
+            if (blink) {
+                const Mask zeros = digitalTime(0, 0), edge = surroundings(zeros);
+                for (int i = 0; i < PIXELS; i++)
+                    if (edge.test(i / SIZE, i % SIZE)) scene[i].opacity = EDGE_OPACITY;
+                paint(zeros, wordColor, wordBrightness);
+            }
+            break;
         case Mode::Waiting: {
             Mask mask;
             findWords(plate, plate.wifi, mask);
@@ -199,9 +330,11 @@ void Renderer::buildScene(const Moment &moment) {
                 std::fill(scene, scene + PIXELS, back);
             }
             const Mask time = timeMask(plate, moment.hour, moment.minute, settings.minutes);
+            collectReminders(moment);
+            const uint16_t lit = settings.words | remindedWords();
             Mask extra[16], all = time;
             for (int i = 0; i < extraWordCount(plate); i++) {
-                if (!(settings.words >> i & 1)) continue;
+                if (!(lit >> i & 1)) continue;
                 findWords(plate, plate.extra[i].words, extra[i]);
                 all |= extra[i];
             }
@@ -210,7 +343,22 @@ void Renderer::buildScene(const Moment &moment) {
                 for (int i = 0; i < PIXELS; i++)
                     if (edge.test(i / SIZE, i % SIZE)) scene[i].opacity = EDGE_OPACITY;
             }
-            for (int i = 0; i < 16; i++) paint(extra[i], settings.wordColor[i], wordBrightness);
+            letters = all;
+            for (int i = 0; i < 16; i++) {
+                if (!(remindedWords() >> i & 1)) {
+                    paint(extra[i], settings.wordColor[i], wordBrightness);
+                    continue;
+                }
+                // Two bins on the same day: the letters take turns.
+                const int count = reminderColors[i].size();
+                for (int part = 0; part < count; part++) {
+                    Mask share;
+                    for (int column = 0; column < SIZE; column++)
+                        if (column % count == part)
+                            for (int row = 0; row < SIZE; row++) share.rows[row] |= extra[i].rows[row] & 1 << column;
+                    paint(share, reminderColors[i][part], wordBrightness);
+                }
+            }
             paint(time, wordColor, wordBrightness);
             spoken = readWords(plate, timeWords(plate, moment.hour, moment.minute, settings.minutes));
             break;
@@ -219,18 +367,20 @@ void Renderer::buildScene(const Moment &moment) {
 }
 
 bool Renderer::compose(const uint32_t *animation) {
-    int share = 255;  // of the new scene
-    if (fading) {
-        const uint32_t passed = now - fadeStart;
-        if (passed >= FADE_MS) fading = false;
-        else share = passed * 255 / FADE_MS;
-    }
+    const uint32_t passed = now - fadeStart;
+    if (passed >= transitionMs) fading = false;
     const int brightness = limited(settings.fxBri);
     bool changed = false;
     for (int i = 0; i < PIXELS; i++) {
+        const int share = fading ? transitionAt(i, passed) : 255, trail = fading ? trailAt(i, passed) : 0;
         auto mix = [share](uint8_t from, uint8_t to) -> uint8_t { return (from * (255 - share) + to * share + 127) / 255; };
         const Cell &a = before[i], &b = scene[i];
-        const Cell cell{{mix(a.color.r, b.color.r), mix(a.color.g, b.color.g), mix(a.color.b, b.color.b)}, mix(a.opacity, b.opacity)};
+        Cell cell{{mix(a.color.r, b.color.r), mix(a.color.g, b.color.g), mix(a.color.b, b.color.b)}, mix(a.opacity, b.opacity)};
+        if (trail) {
+            auto brighter = [trail](uint8_t value, uint8_t letter) -> uint8_t { return std::max<int>(value, letter * trail / 255); };
+            cell.color = {brighter(cell.color.r, letterColor.r), brighter(cell.color.g, letterColor.g), brighter(cell.color.b, letterColor.b)};
+            cell.opacity = std::max<int>(cell.opacity, trail);
+        }
         visible[i] = cell;
         const uint32_t behind = animation ? animation[i] : 0;
         const int light = brightness * (255 - cell.opacity);

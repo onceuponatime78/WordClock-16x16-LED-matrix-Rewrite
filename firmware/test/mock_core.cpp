@@ -88,13 +88,17 @@ int main() {
             renderer.showAnimation(atoi(rest.c_str()));
         } else if (command == "digital") {
             renderer.showDigital();
+        } else if (command == "timer") {
+            renderer.startTimer(atoi(rest.c_str()));
+        } else if (command == "dismiss") {
+            renderer.dismissReminder(atoi(rest.c_str()) & 15);
         } else if (command == "limit") {
             renderer.limitBrightness(atoi(rest.c_str()));
         } else if (command == "progress") {
             renderer.setProgress(atoi(rest.c_str()), 0x4d9dff);
         } else if (command == "frame") {
             Moment m{};
-            in >> m.now >> m.timeValid >> m.hour >> m.minute >> m.second >> m.random;
+            in >> m.now >> m.timeValid >> m.hour >> m.minute >> m.second >> m.random >> m.day >> m.utcOffset;
             renderer.setStatus(m.timeValid ? Renderer::Status::Connecting : Renderer::Status::Setup);
             const uint32_t *effect = nullptr;
             if (renderer.update(m)) effect = drawEffect(m.now);
@@ -104,7 +108,8 @@ int main() {
             }
             mockMillis = m.now;
             renderer.compose(effect);
-            printf("%d %d %d %d ", renderer.moving(), renderer.isNight(), renderer.brightnessLimit(), animation.effect());
+            printf("%d %d %d %d %d ", renderer.moving(), renderer.isNight(), renderer.brightnessLimit(), animation.effect(), renderer.remindedWords());
+            printf("%d %u %d %d %d ", renderer.timerLeft(), renderer.timerEndsAt(), renderer.alarm(), renderer.day().start, renderer.day().end);
             for (int i = 0; i < Renderer::PIXELS; i++) printf("%02x%02x%02x", renderer.frame()[i].r, renderer.frame()[i].g, renderer.frame()[i].b);
             printf(" %s", renderer.sentence().c_str());
             fflush(stdout);

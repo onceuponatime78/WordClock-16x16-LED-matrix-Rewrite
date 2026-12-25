@@ -8,7 +8,9 @@
 #include <vector>
 
 #include "plates.h"
+#include "reminders.h"
 #include "settings.h"
+#include "sun.h"
 
 struct Rgb {
     uint8_t r, g, b;
@@ -20,7 +22,11 @@ struct Moment {
     bool timeValid;
     int hour, minute, second;
     uint32_t random;
+    int day = 0;        // days since 1970, local date
+    int utcOffset = 0;  // minutes that the local time is ahead of UTC
 };
+
+constexpr int MAX_TIMER = 99 * 60 + 59;  // seconds
 
 class Renderer {
 public:
@@ -32,8 +38,10 @@ public:
     void showText(const std::string &text, uint32_t color, int brightness);
     void showAnimation(int seconds);  // without words; 0 ends it
     void showDigital();
+    void startTimer(int seconds);     // 0 stops it, and the alarm
     void limitBrightness(int value) { limit = value, dirty = true; }  // -1 = back to the settings
     void setStatus(Status value);
+    void dismissReminder(int word);  // done: off until the next date
     void setProgress(int percent, uint32_t color);  // -1 = no progress bar
 
     // First step of a frame: what is to be shown? Returns true if an animation is needed for compose().
@@ -42,13 +50,18 @@ public:
     bool compose(const uint32_t *animation);
 
     const Rgb *frame() const { return pixels; }
-    bool moving() const { return animated || fading || mode == Mode::Text; }
+    bool moving() const { return animated || fading || mode == Mode::Text || mode == Mode::Timer; }
     bool isNight() const { return night; }
+    const DayTimes &day() const { return times; }
+    int timerLeft() const { return timer ? secondsLeft : 0; }
+    uint32_t timerEndsAt() const { return timer ? timerEnd : 0; }
+    bool alarm() const { return ringing; }
     int brightnessLimit() const { return limit; }
+    uint16_t remindedWords() const { return reminded & ~dismissed; }  // one bit per extra word
     const std::string &sentence() const { return spoken; }
 
 private:
-    enum class Mode : uint8_t { Off, Progress, Text, Digital, Show, Time, Waiting };
+    enum class Mode : uint8_t { Off, Progress, Text, Digital, Timer, Alarm, Show, Time, Waiting };
 
     // What lies in front of the animation. Opacity 255 hides it; the colour is already multiplied by it.
     struct Cell {
@@ -56,8 +69,13 @@ private:
         uint8_t opacity;
     };
 
+    void updateTimer();
     Mode chooseMode(const Moment &moment);
     void buildScene(const Moment &moment);
+    void collectReminders(const Moment &moment);
+    void startTransition(Transition style, uint32_t random);
+    int transitionAt(int pixel, uint32_t passed) const;  // 0 = still the old scene ... 255 = the new one
+    int trailAt(int pixel, uint32_t passed) const;       // light of a falling letter, 0..255
     void paint(const Mask &mask, uint32_t color, int brightness);
     int limited(int brightness) const { return limit >= 0 && brightness > limit ? limit : brightness; }
 
@@ -75,6 +93,25 @@ private:
     bool digitalPending = false, digital = false, showPending = false, show = false;
     uint32_t digitalUntil = 0, showUntil = 0;
     int showSeconds = 0;
+
+    bool timer = false, ringing = false, blink = false;
+    uint32_t timerEnd = 0, alarmEnd = 0;
+    int timerPending = -1, secondsLeft = 0;
+
+    DayTimes times{0, 0};
+    int timesMinute = -1;  // for which they were calculated
+
+    std::vector<Reminder> reminders;
+    std::vector<uint32_t> reminderColors[16];  // of the active ones, for each extra word
+    uint16_t reminded = 0, dismissed = 0;
+
+    Transition transition = Transition::Fade;  // the one that runs or ran last
+    uint32_t transitionMs = 0, transitionSeed = 0;
+    uint16_t typePlace[PIXELS] = {};  // order of the new letters, from 1
+    uint16_t fallColumns = 0;
+    Mask letters;                     // all words of the current scene
+    Rgb letterColor{};
+    bool newMinute = false, preview = false;
 
     Mode mode = Mode::Off;
     bool dirty = true, animated = false, animatedBefore = false, night = false, fading = false;

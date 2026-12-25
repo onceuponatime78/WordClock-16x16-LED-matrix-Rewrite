@@ -6,6 +6,7 @@ GPL-3 sketch of 2023 in [`../Code`](../Code).
 - Time in words on 12 front plates: the 2023 plates (DE, EN, NL, SV), the 2025 plates (DE, EN, ES, FR, IT, NL, SV) and the Polish plate of 2024
 - Own colours and brightness for day and night, extra words such as ALARM or URLAUB in their own colour
 - The effects of WLED behind the words, scrolling text, large digits
+- MQTT with discovery for Home Assistant, kitchen timer, calendar
 - WiFi setup by phone, operation without a router, optional password, firmware upload in the browser
 - No cloud, no telemetry, no automatic updates
 
@@ -23,6 +24,8 @@ pio run
 The result is `.pio/build/wordclock/firmware.bin`. The web page in `web/` is packed into the firmware by `scripts/embed_web.py`.
 
 ## Ready-made files
+
+The easiest way is the [installation page](https://onceuponatime78.github.io/WordClock-16x16-LED-matrix-Rewrite/) in Chrome or Edge on a computer.
 
 The [releases](https://github.com/onceuponatime78/WordClock-16x16-LED-matrix-Rewrite/releases) contain two files, so nothing has to be built:
 
@@ -66,16 +69,40 @@ Every command is a simple GET request that answers `OK` or a short error. The pa
 | `/do/brightness?value=40` | limit the brightness, 0 to 100 percent, until the next restart |
 | `/do/brightness/auto` | end the limit |
 | `/do/color?words=ffc58a&background=000000` | colours, for day and night; one of the two is enough |
-| `/do/word?name=ALARM&on=1&color=ff3b30` | extra word on (`on=0`: off); `color` is optional |
+| `/do/word?name=ALARM&on=1&color=ff3b30` | extra word on (`on=0`: off, also ends a reminder of the calendar); `color` is optional |
 | `/do/text?text=Hello&color=7fd4ff&brightness=60` | scrolling text; `color` and `brightness` are optional |
 | `/do/effect?name=Polar%20Lights`, `/do/effect/off` | animation behind the words |
 | `/do/show?seconds=20` | animation without words |
 | `/do/time` | time in large digits |
+| `/do/timer?minutes=5&seconds=30`, `/do/timer/off` | kitchen timer; one of the two values is enough |
 | `/do/status` | state as JSON |
 
 With a password set, add `token=…` from the page *Smart Home* (it can be renewed there), or use HTTP Basic with any user name and the password.
 
 These addresses work without a special header, so without a password any web page open in your network can call them.
+
+## MQTT and Home Assistant
+
+Enter the address of your broker under *Settings → MQTT*. With the Mosquitto app of Home Assistant this is the address of Home Assistant,
+port 1883, with the name and password of a Home Assistant user. It is best to create one for the clock only. Home Assistant then shows the device
+**WordClock** by itself, version 2024.12 or newer. When you switch MQTT off, the clock takes the device away again.
+
+Other programs can use the same topics. `<id>` are the last six digits of the MAC address, commands must not be sent as retained messages:
+
+| Topic | Content |
+|---|---|
+| `wordclock/<id>/available` | `online` or `offline` |
+| `wordclock/<id>/state` | state as JSON |
+| `wordclock/<id>/set/light` | `ON`, `OFF` |
+| `wordclock/<id>/set/brightness` | 0 to 100 percent, for the words, day or night depending on what it is now |
+| `wordclock/<id>/set/color` | colour of the words, `255,197,138` |
+| `wordclock/<id>/set/effect` | name of the effect or `off` |
+| `wordclock/<id>/set/word/<n>` | extra word number n of the plate, `ON`, `OFF` |
+| `wordclock/<id>/set/text` | scrolling text |
+| `wordclock/<id>/set/timer` | minutes, `0` stops the timer |
+| `wordclock/<id>/set/show`, `.../digits` | anything: show, time in digits |
+
+The connection is not encrypted, so the broker should be in your own network.
 
 ## Development
 
@@ -92,12 +119,18 @@ clock, `--password` sets a password.
 |---|---|
 | `src/main.cpp` | loop task: LEDs, time, commands, flash |
 | `src/web.*`, `src/auth.*` | web server, passwords and sessions |
+| `src/actions.*` | what the smart home addresses and MQTT can do |
+| `src/mqtt_link.*`, `src/mqtt_messages.*` | connection to the broker, messages |
 | `src/wifi_link.*` | WiFi, access point, setup |
 | `src/plates.*` | letters, words and sentences of the plates |
 | `src/renderer.*`, `src/font.*`, `src/animation.*` | what the LEDs show |
+| `src/reminders.*`, `src/sun.*` | calendar, sunrise and sunset |
 | `src/settings.*`, `src/store.*` | all settings in one table, saving |
 | `src/shared.h` | the data that the loop task and the web server exchange |
 | `lib/wled_fx` | the WLED effects |
+
+**Release:** change `VERSION` in `src/shared.h`, describe the version in `CHANGELOG.md` and push the tag `v<version>-rewrite`. GitHub then runs the tests, builds
+the files, publishes the release and updates the installation page. `python3 scripts/release.py` makes the same files in `dist/` after `pio run`.
 
 To add a plate, enter its letters and words in `src/plates.cpp`. The tests find words that are not on the plate.
 

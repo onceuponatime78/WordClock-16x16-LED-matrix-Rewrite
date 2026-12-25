@@ -10,6 +10,8 @@
 #include "font.h"
 #include "plates.h"
 #include "renderer.h"
+#include "mqtt_messages.h"
+#include "sun.h"
 #include "settings.h"
 #include "sketch_2023.h"
 #include "text_tools.h"
@@ -164,16 +166,44 @@ static void testLeds() {
     check(all.size() == 256 && *all.begin() == 0 && *all.rbegin() == 255, "every LED once");
 }
 
-static void testNight() {
+static void testDay() {
     Settings s = defaultSettings();
+    auto day = [&s](int minute) { return isDay(dayTimes(s, 0, 0), minute); };
     s.dayStart = 7 * 60, s.dayEnd = 22 * 60;
-    check(!isDay(s, 419) && isDay(s, 420) && isDay(s, 1319) && !isDay(s, 1320) && !isDay(s, 0), "day from 7 to 22");
+    check(!day(419) && day(420) && day(1319) && !day(1320) && !day(0), "day from 7 to 22");
     s.dayStart = 10 * 60, s.dayEnd = 90;
-    check(isDay(s, 0) && isDay(s, 89) && !isDay(s, 90) && !isDay(s, 599) && isDay(s, 600) && isDay(s, 1439), "day over midnight");
+    check(day(0) && day(89) && !day(90) && !day(599) && day(600) && day(1439), "day over midnight");
     s.dayEnd = s.dayStart;
-    check(isDay(s, 0) && isDay(s, 700), "same start and end: always day");
+    check(day(0) && day(700), "same start and end: always day");
     s.dayEnd = 90, s.night = false;
-    check(isDay(s, 300), "night mode switched off");
+    check(day(300), "night mode switched off");
+
+    auto near = [](const char *place, int date, int offset, int rise, int set) {
+        double latitude, longitude;
+        check(parsePlace(place, latitude, longitude), place);
+        const DayTimes t = sunTimes(latitude, longitude, date, offset);
+        check(abs(t.start - rise) <= 4 && abs(t.end - set) <= 4, std::string("sun in ") + place + ": " + std::to_string(t.start) + " " + std::to_string(t.end));
+    };
+    near("52.52,13.4", dayNumber(2026, 12, 25), 60, 8 * 60 + 16, 15 * 60 + 57);
+    near("52.52,13.4", dayNumber(2026, 6, 21), 120, 4 * 60 + 43, 21 * 60 + 33);
+    near("-33.87,151.21", dayNumber(2026, 12, 21), 660, 5 * 60 + 41, 20 * 60 + 5);
+    near("40.71,-74.01", dayNumber(2026, 3, 20), -240, 7 * 60 + 0, 19 * 60 + 8);
+    check(sunTimes(69.65, 18.96, dayNumber(2026, 12, 21), 60).start < 0 && !isDay({-1, -1}, 720), "polar night");
+    const DayTimes summer = sunTimes(69.65, 18.96, dayNumber(2026, 6, 21), 120);
+    check(isDay(summer, 0) && isDay(summer, 720), "midnight sun");
+    check(sunTimes(90, 0, 20000, 0).start >= -1, "pole");
+
+    s = defaultSettings();
+    s.sun = true;
+    check(!isDay(dayTimes(s, 20812, 60), 419) && isDay(dayTimes(s, 20812, 60), 420), "without a place: the fixed times");
+    std::string wrong;
+    check(changeSettings(s, {{"place", "52.52,13.4"}, {"sunDelay", "60"}}, wrong), "accepts a place");
+    const DayTimes late = dayTimes(s, 20812, 60);
+    check(abs(late.start - 496) <= 4 && abs(late.end - 1017) <= 4, "night begins an hour after sunset");
+    changeSettings(s, {{"place", "64.1,-21.9"}, {"sunDelay", "240"}}, wrong);
+    check(isDay(dayTimes(s, dayNumber(2026, 6, 21), 0), 120), "no night left");
+    for (const char *bad : {"52.52", "91,0", "0,181", "a,b", "1,2,3", "1, 2", ",", "1,", "nan,1", "1-,2"})
+        check(!changeSettings(s, {{"place", bad}}, wrong), std::string("refuses place ") + bad);
 }
 
 static void testSettings() {
@@ -192,7 +222,7 @@ static void testSettings() {
     check(s.wordDay == 0xff8000 && s.dayStart == 390 && s.fx && s.wordColor[15] == 0x010203 && s.wordColor[14] == 0xff3b30, "changed values");
     check(!changeSettings(s, parseForm("dayEnd=100&wordDayBri=51"), wrong) && wrong == "wordDayBri" && s.dayEnd == 1320, "all or nothing");
     for (const char *bad : {"dayStart=1440", "dayStart=-1", "dayStart=", "dayStart=7x", "wordDay=12345", "wordDay=gggggg", "on=maybe", "plate=12", "plate=99999999999",
-                            "nothing=1", "password=x", "token=x", "ssid=x", "offline=1", "wifiPassword=x", "tz=", "tz=Berlin", "tz=C1", "tz=CET-1;x", "ntp=", "ntp=a%20b", "ntp=%3Cb%3E"})
+                            "nothing=1", "soft=1", "transition=5", "fxFavorites=12", "fxFavorites=g", "reminders=x", "password=x", "token=x", "ssid=x", "offline=1", "wifiPassword=x", "tz=", "tz=Berlin", "tz=C1", "tz=CET-1;x", "ntp=", "ntp=a%20b", "ntp=%3Cb%3E"})
         check(!changeSettings(s, parseForm(bad), wrong), std::string("refuses ") + bad);
     for (const char *good : {"tz=UTC0", "tz=%3C%2B0330%3E-3%3A30", "tz=EST5EDT%2CM3.2.0%2CM11.1.0", "ntp=192.168.1.1", "ntp=fritz.box"})
         check(changeSettings(s, parseForm(good), wrong), std::string("accepts ") + good);
@@ -201,6 +231,10 @@ static void testSettings() {
     changeSettings(s, parseForm("words=3"), wrong);
     changeSettings(s, parseForm("plate=1"), wrong);
     check(s.words == 0, "another plate has other extra words");
+    changeSettings(s, parseForm("plate=2&words=5"), wrong);
+    check(s.words == 5, "a backup brings the plate and its words");
+    check(changeSettings(s, parseForm("mqttPassword=secret0&mqttHost=homeassistant.local&mqttPort=1884"), wrong) && !strcmp(s.mqttPassword, "secret0") && s.mqttPort == 1884, "MQTT settings");
+    check(!changeSettings(s, parseForm("mqttPort=0"), wrong) && !changeSettings(s, parseForm("mqttHost=a%20b"), wrong) && changeSettings(s, parseForm("mqttHost="), wrong), "MQTT limits");
 
     copyText(s.wifiPassword, "secret1"), copyText(s.password, "secret2"), copyText(s.token, "secret3"), copyText(s.apPassword, "secret4"), copyText(s.ssid, "a\"b<\n");
     Json json;
@@ -295,7 +329,7 @@ static void testRenderer() {
     m.hour = 10;
 
     s = defaultSettings();
-    s.soft = false;
+    s.transition = 0;
     r.configure(s);
     r.showText("Hi", 0xff0000, 100);
     step(0);
@@ -406,6 +440,213 @@ static void testSetupText() {
     check(!r.sentence().empty(), "the time ends the setup text at once");
 }
 
+static void testReminders() {
+    check(dayNumber(1970, 1, 1) == 0 && dayNumber(2000, 3, 1) == 11017 && dayNumber(2026, 12, 25) == 20812, "day numbers");
+    auto one = [](const std::string &text) {
+        std::vector<Reminder> list;
+        check(parseReminders(text, list) && list.size() == 1, "reads " + text);
+        return list.empty() ? Reminder() : list[0];
+    };
+    const int tuesday = dayNumber(2026, 12, 29);
+    Reminder r = one("GARBAGE,2,20261229,-360,540,ffd400");
+    check(!r.activeAt(tuesday - 1, 1079) && r.activeAt(tuesday - 1, 1080) && r.activeAt(tuesday - 1, 1439), "starts on the evening before");
+    check(r.activeAt(tuesday, 0) && r.activeAt(tuesday, 539) && !r.activeAt(tuesday, 540) && !r.activeAt(tuesday, 1200), "ends in the morning");
+    check(!r.activeAt(tuesday + 7, 100) && r.activeAt(tuesday + 14, 100) && r.activeAt(tuesday + 13, 1200) && !r.activeAt(tuesday - 14, 100), "every 2 weeks from the first date on");
+    r = one("GARBAGE,1,20261229,480,1440,ffd400");
+    check(r.activeAt(tuesday + 7, 1439) && !r.activeAt(tuesday + 8, 0) && !r.activeAt(tuesday + 6, 1000), "every week, whole day");
+    r = one("BIRTHDAY,0,20270101,0,1440,ff0000");
+    check(r.activeAt(dayNumber(2027, 1, 1), 5) && !r.activeAt(dayNumber(2028, 1, 1), 5), "once");
+    r = one("BIRTHDAY,12,19800101,-60,1440,ff0000");
+    check(r.activeAt(dayNumber(2026, 12, 31), 1390) && r.activeAt(dayNumber(2030, 1, 1), 5) && !r.activeAt(dayNumber(2030, 1, 2), 5), "every year, over new year");
+    r = one("BIRTHDAY,12,20240229,0,1440,ff0000");
+    check(r.activeAt(dayNumber(2028, 2, 29), 5) && !r.activeAt(dayNumber(2028, 2, 28), 5) && r.activeAt(dayNumber(2027, 2, 28), 5), "29 February");
+    for (const char *bad : {";", "A", "A,1,20261229,0,1,ff", ",1,20261229,0,1,ffffff", "A,5,20261229,0,1,ffffff", "A,1,20260231,0,1,ffffff", "A,1,20261300,0,1,ffffff", "A,1,20260010,0,1,ffffff",
+                            "A,1,20261229,5,5,ffffff", "A,1,20261229,-1441,5,ffffff", "A,1,20261229,0,1441,ffffff", "A,1,20261229,0,1,ffffff;", "A\n,1,20261229,0,1,ffffff"})
+        check(!validReminders(bad), std::string("refuses reminder ") + bad);
+    std::string many = "A,1,20261229,0,1,ffffff";
+    for (int i = 1; i < MAX_REMINDERS; i++) many += ";A,1,20261229,0,1,ffffff";
+    check(validReminders(many) && !validReminders(many + ";A,1,20261229,0,1,ffffff"), "number of reminders");
+
+    static Renderer clock;
+    Settings s = defaultSettings();
+    s.plate = 1, s.transition = 0;
+    copyText(s.reminders, "GARBAGE,1,20261229,-360,540,00ff00;GARBAGE,2,20261229,-360,540,0000ff;NOTHING,1,20261229,-360,540,0000ff");
+    clock.configure(s);
+    Moment m{1000, true, 17, 59, 0, 1, tuesday - 1};
+    auto at = [&](int day, int hour, int minute) {
+        m.now += 60000, m.day = day, m.hour = hour, m.minute = minute;
+        clock.update(m), clock.compose(nullptr);
+        int green = 0, blue = 0;
+        for (int i = 0; i < Renderer::PIXELS; i++) green += clock.frame()[i].g && !clock.frame()[i].r, blue += clock.frame()[i].b && !clock.frame()[i].r;
+        return green * 100 + blue;
+    };
+    check(at(tuesday - 1, 17, 59) == 0 && !clock.remindedWords(), "not yet");
+    check(at(tuesday - 1, 18, 0) == 403 || at(tuesday - 1, 18, 0) == 304, "two bins share the letters of GARBAGE");
+    const int word = __builtin_ctz(clock.remindedWords());
+    check(!strcmp(plates[1].extra[word].name, "GARBAGE"), "tells the word");
+    clock.dismissReminder(word);
+    check(at(tuesday - 1, 18, 1) == 0 && at(tuesday, 8, 0) == 0, "done");
+    at(tuesday, 9, 0);
+    check(at(tuesday + 6, 18, 0) == 700, "comes back at the next date, one bin only");
+    check(at(tuesday + 7, 9, 0) == 0, "over");
+    at(tuesday + 13, 18, 0), clock.dismissReminder(word);
+    s.wordDay = 0xff0000, clock.configure(s);
+    check(at(tuesday + 13, 18, 1) == 0, "other settings keep it done");
+    copyText(s.reminders, "GARBAGE,1,20261229,-360,540,00ff00");
+    clock.configure(s);
+    check(at(tuesday + 13, 18, 2) == 700, "a changed calendar counts afresh");
+}
+
+static void testTransitions() {
+    for (int style = 0; style <= int(Transition::Last); style++) {
+        static Renderer clocks[5];
+        Renderer &r = clocks[style];
+        const std::string name = "transition " + std::to_string(style);
+        Settings s = defaultSettings();
+        s.transition = style, s.wordDay = 0xffffff, s.wordDayBri = MAX_BRIGHTNESS;
+        r.configure(s);
+        Moment m{1000, true, 10, 4, 59, 99};
+        r.update(m), r.compose(nullptr);
+        m.now += 5000;
+        r.update(m), r.compose(nullptr);
+        const int old = litPixels(r);
+        m.minute = 5, m.second = 0, m.now += 23;
+        const uint32_t start = m.now;
+        std::set<int> counts;
+        do {
+            r.update(m), r.compose(nullptr);
+            counts.insert(litPixels(r));
+            for (int i = 0; i < Renderer::PIXELS; i++)
+                if (r.frame()[i].r > MAX_BRIGHTNESS) check(false, name + " is too bright");
+            m.now += 23;
+        } while (r.moving() && m.now - start < 10000);
+        const uint32_t length = m.now - start;
+        check(style ? length > 250 && length < 3000 : length < 50, name + " takes " + std::to_string(length));
+        check(style < 2 || counts.size() > 6, name + " has steps");
+        Renderer fresh;
+        fresh.configure(s);
+        fresh.update(m), fresh.compose(nullptr);
+        m.now += 5000;
+        fresh.update(m), fresh.compose(nullptr);
+        check(std::equal(r.frame(), r.frame() + Renderer::PIXELS, fresh.frame()) && old != litPixels(r), name + " ends with the right picture");
+
+        s.wordDay = 0xff0000;  // a changed colour must not start it
+        r.configure(s);
+        int most = 0;
+        const uint32_t change = m.now;
+        do {
+            r.update(m), r.compose(nullptr);
+            most = std::max(most, litPixels(r));
+            m.now += 23;
+        } while (r.moving());
+        check(m.now - change < 400 && most == litPixels(fresh), name + " only for the time");
+        s.transition = (style + 1) % 5;
+        r.configure(s);
+        r.update(m), r.compose(nullptr);
+        m.now += 100;
+        r.update(m), r.compose(nullptr);
+        check(s.transition < 2 || litPixels(r) < most + 60, name + " preview");
+        if (s.transition >= 2) check(r.moving(), name + " preview runs");
+    }
+}
+
+static void testFavorites() {
+    Settings s = defaultSettings();
+    std::string wrong;
+    check(!isFavorite(s, 0) && !isFavorite(s, 255), "no favourites");
+    std::string text(64, '0');
+    text[0] = '2', text[63] = '8', text[38] = 'c';
+    check(changeSettings(s, {{"fxFavorites", text}}, wrong), "accepts favourites");
+    int count = 0;
+    for (int i = 0; i < 256; i++) count += isFavorite(s, i);
+    check(count == 4 && isFavorite(s, 1) && isFavorite(s, 255) && isFavorite(s, 154) && isFavorite(s, 155), "bits of the favourites");
+}
+
+static void testTimer() {
+    static Renderer r;
+    Settings s = defaultSettings();
+    s.transition = 0, s.showIp = false;
+    r.configure(s);
+    Moment m{0xffffff00u, true, 10, 1, 30, 7};
+    auto step = [&](uint32_t ms) {
+        m.now += ms;
+        const bool animated = r.update(m);
+        r.compose(nullptr);
+        return animated;
+    };
+    auto shows = [&](int minutes, int seconds) {
+        const Mask digits = digitalTime(minutes, seconds);
+        for (int i = 0; i < Renderer::PIXELS; i++)
+            if (digits.test(i / 16, i % 16) != (r.frame()[i].r > 0)) return false;
+        return true;
+    };
+    step(0);
+    check(!r.timerLeft() && !r.alarm() && !r.sentence().empty(), "no timer");
+    r.startTimer(90);
+    step(23);
+    check(r.timerLeft() == 90 && shows(1, 30), "timer starts");
+    step(999);
+    check(r.timerLeft() == 90, "a second is not over yet");
+    step(1);
+    check(r.timerLeft() == 89 && shows(1, 29), "counts down");
+    s.on = false;
+    r.configure(s);
+    step(1000);
+    check(shows(1, 28), "runs with the display off");
+    step(87999);
+    check(r.timerLeft() == 1 && !r.alarm(), "last second");
+    check(step(1) && r.alarm() && !r.timerLeft() && !r.timerEndsAt(), "alarm with animation");
+    std::set<int> pictures;
+    for (int i = 0; i < 10; i++) step(250), pictures.insert(litPixels(r));
+    check(pictures.size() == 2, "zeros blink");
+    step(58000);
+    check(!r.alarm() && !litPixels(r), "alarm ends, display is off again");
+    r.startTimer(1), step(23), step(1000);
+    check(r.alarm(), "second alarm");
+    r.startTimer(0), step(23);
+    check(!r.alarm() && !r.timerLeft(), "stopped");
+    r.startTimer(100000), step(23);
+    check(r.timerLeft() == MAX_TIMER, "longest timer");
+}
+
+static void testMqtt() {
+    Settings s = defaultSettings();
+    s.plate = 1, s.words = 1, s.wordDayBri = 25;
+    const MqttStatus status{false, "Polar Lights", 2, 61, false};
+    check(mqttState(s, status).find("{\"light\":\"ON\",\"brightness\":50,\"color\":\"255,197,138\",\"effect\":\"off\",\"word1\":\"ON\",\"word2\":\"ON\",\"word3\":\"OFF\"") == 0, mqttState(s, status));
+    check(mqttState(s, status).find("\"timer\":2,\"alarm\":\"OFF\"}") != std::string::npos, "minutes are rounded up");
+    s.fx = true;
+    check(mqttState(s, status).find("\"effect\":\"Polar Lights\"") != std::string::npos, "effect in the state");
+
+    std::string action;
+    Params params;
+    auto run = [&](const char *command, const char *payload, bool night = false) {
+        if (!mqttCommand(command, payload, night, action, params)) return std::string("-");
+        std::string text = action;
+        for (const auto &p : params) text += " " + p.first + "=" + p.second;
+        return text;
+    };
+    check(run("light", "ON") == "on" && run("light", "OFF") == "off" && run("light", "x") == "-", "light");
+    check(run("brightness", "40") == " wordDayBri=20" && run("brightness", "1", true) == " wordNightBri=1" && run("brightness", "101") == "-", "brightness");
+    check(run("color", "255,128,0") == " wordDay=#ff8000 random=0" && run("color", "1,2,3", true) == " wordNight=#010203", "colour");
+    check(run("color", "1,2") == "-" && run("color", "1,2,300") == "-" && run("color", "") == "-", "wrong colours");
+    check(run("effect", "Polar Lights") == "effect name=Polar Lights" && run("effect", "off").find("effect/off") == 0, "effect");
+    check(run("word/3", "ON") == "word name=3 on=1" && run("word/17", "ON") == "-" && run("word/", "ON") == "-", "word");
+    check(run("text", "Hi") == "text text=Hi" && run("timer", "5") == "timer minutes=5" && run("show", "PRESS") == "show" && run("digits", "PRESS") == "time" && run("reset", "1") == "-", "others");
+    for (int brightness = 0; brightness <= MAX_BRIGHTNESS; brightness++) {
+        s.wordDayBri = brightness;
+        const int percent = brightness * 100 / MAX_BRIGHTNESS;
+        check(run("brightness", std::to_string(percent).c_str()) == " wordDayBri=" + std::to_string(brightness), "brightness comes back unchanged");
+    }
+    // For the check with a real JSON parser in run.sh
+    FILE *file = fopen("build/discovery.jsonl", "w");
+    for (int i = 0; i < PLATE_COUNT; i++) {
+        s.plate = i;
+        fprintf(file, "%s\n", mqttDiscovery(s, "wordclock-a1b2c3", "wordclock/a1b2c3", "1.2.0", "192.168.1.2", 209, [](int i) { return i == 5 ? "" : "\"FX\" " + std::to_string(i); }).c_str());
+    }
+    fclose(file);
+}
+
 static void writeSentences(const char *file) {
     std::ofstream out(file);
     for (const Plate &plate : plates) {
@@ -425,12 +666,17 @@ int main(int, char **arguments) {
     testSingular();
     testSketch2023();
     testLeds();
-    testNight();
+    testDay();
     testSettings();
     testTextTools();
     testFont();
     testRenderer();
     testSetupText();
+    testReminders();
+    testTransitions();
+    testFavorites();
+    testTimer();
+    testMqtt();
     writeSentences(arguments[1]);
     printf("%d checks, %d failures\n", checks, failures);
     return failures > 0;

@@ -16,10 +16,21 @@ const TEXTS = {
     fxOn: 'Animation hinter den Wörtern', effect: 'Effekt', running: 'Gerade läuft {0}', search: 'Effekt suchen', noEffect: 'Kein Effekt gefunden', palette: 'Farbpalette', speed: 'Tempo', intensity: 'Stärke', custom: 'Regler {0}', option: 'Option {0}',
     fxColor: ['Farbe', 'Hintergrund', 'Dritte Farbe'], fxBri: 'Helligkeit der Animation', fxEdge: 'Dunkler Rand um die Wörter', fxNight: 'Auch nachts', fxChange: 'Effekt wechseln', never: 'nie', minutes: '{0} min', adjust: 'Anpassen', behaviour: 'Verhalten',
     showTitle: 'Show', showNote: 'Die Animation für kurze Zeit ohne Wörter.', showLength: 'Dauer', seconds: '{0} s', fxHourly: 'Zu jeder vollen Stunde', notNight: 'Nicht nachts', showNow: 'Show starten', matrix: 'Fläche',
+    favorite: 'Favorit', allEffects: 'Alle', favorites: 'Favoriten', noFavorites: 'Noch keine Favoriten. Tippe auf den Stern neben einem Effekt.', favoritesNote: 'Der automatische Wechsel nimmt nur deine Favoriten.', anyNote: 'Der automatische Wechsel nimmt alle Effekte für Flächen. Mit Favoriten wählst du selbst aus.',
+    timer: 'Küchentimer', timerHint: 'Countdown in großen Ziffern', timerNote: 'Die Uhr zählt in großen Ziffern herunter. Am Ende blinkt sie eine Minute lang mit der Animation.', timerMinutes: 'Andere Dauer', timerStart: 'Starten', timerStop: 'Stoppen', timerDone: 'Fertig!', timerLeft: 'Noch {0}',
+    mqtt: 'MQTT', mqttNote: 'Verbindet die Uhr mit einem MQTT-Broker. Home Assistant findet sie dann von selbst, mit Anzeige, Helligkeit, Farbe, Effekten, Zusatzwörtern, Lauftext und Timer.', mqttOn: 'Mit MQTT verbinden', mqttHost: 'Adresse des Brokers', mqttHostHint: 'Bei Home Assistant meist die Adresse von Home Assistant selbst', mqttPort: 'Port', mqttUser: 'Benutzer', mqttPassword: 'Passwort', mqttKeep: 'Gesetzt. Zum Ändern neu eingeben', mqttNoHost: 'Trage zuerst die Adresse des Brokers ein.', mqttPlain: 'Die Verbindung ist nicht verschlüsselt. Lege für die Uhr am besten einen eigenen Benutzer an.',
+    mqttStates: { off: 'Nicht verbunden', connecting: 'Verbindung wird aufgebaut', connected: 'Verbunden', password: 'Der Broker lehnt Benutzer oder Passwort ab', unreachable: 'Der Broker ist nicht erreichbar', paused: 'Angehalten, weil die Uhr dabei mehrmals abgestürzt ist. Zum erneuten Versuch aus- und wieder einschalten' },
+    backup: 'Sicherung', backupNote: 'Speichert alle Einstellungen in einer Datei, auch den Kalender. WLAN und Passwörter sind nicht enthalten.', backupSave: 'Datei speichern', backupLoad: 'Datei laden', backupAsk: 'Die Einstellungen aus „{0}“ übernehmen? Die jetzigen werden überschrieben.', backupBad: 'Das ist keine Sicherung dieser Uhr.', backupDone: 'Einstellungen übernommen',
+    memoryLow: 'davon nie unter', crash: 'Absturzbericht herunterladen', crashNote: 'Die Uhr ist einmal abgestürzt und hat einen Bericht gespeichert. Er kann Passwörter enthalten, gib ihn also nicht öffentlich weiter.',
+    byTime: 'Feste Zeiten', bySun: 'Sonnenstand', place: 'Standort', placeHint: 'Breite und Länge, zum Beispiel 52.52, 13.40. In Google Maps: langer Druck auf den Ort', placeBad: 'Bitte so eingeben: 52.52, 13.40', sunDelay: 'Nacht beginnt nach Sonnenuntergang', sunToday: 'Heute ist von {0} bis {1} Tag.', sunAlways: 'Heute bleibt es durchgehend Tag.', sunNever: 'Heute bleibt es durchgehend Nacht.', sunNoPlace: 'Ohne Standort gelten die festen Zeiten.', doTimer: 'Küchentimer in Minuten', doTimerOff: 'Küchentimer stoppen',
+    calendar: 'Kalender', calendarHint: 'Müllabfuhr, Geburtstage und andere Termine', calendarNote: 'An diesen Tagen leuchtet ein Zusatzwort von selbst. Tippe auf der Startseite auf das Wort, wenn es erledigt ist.', entries: ['{0} Termin', '{0} Termine'],
+    trash: 'Müllabfuhr', birthday: 'Geburtstag', otherDate: 'Anderer Termin', word: 'Wort', repeat: 'Wiederholung', repeats: { 0: 'Einmal', 1: 'Jede Woche', 2: 'Alle 2 Wochen', 3: 'Alle 3 Wochen', 4: 'Alle 4 Wochen', 12: 'Jedes Jahr' },
+    weekday: 'Wochentag', nextDate: 'Nächster Termin', date: 'Datum', lightFrom: 'Leuchtet ab', dayBefore: 'Am Tag davor', sameDay: 'Am selben Tag', lightUntil: 'Bis, am Tag selbst', binColor: 'Farbe, zum Beispiel die der Tonne', remove: 'Löschen', add: 'Hinzufügen', edit: 'Bearbeiten',
+    badTimes: 'Das Ende muss nach dem Anfang liegen.', badDate: 'Bitte wähle ein Datum.', full: 'Mehr Termine passen nicht in die Uhr.', notOnPlate: 'Dieses Wort gibt es auf deiner Frontplatte nicht.', next: 'nächster Termin {0}', past: 'vorbei', done: '{0} ist erledigt', reminded: 'Erinnerung',
     wordsNote: 'Diese Wörter leuchten zusätzlich zur Uhrzeit.', message: 'Nachricht', send: 'Über die Uhr schicken', sent: 'Läuft über die Uhr', textColor: 'Farbe', offNote: 'Die Anzeige ist ausgeschaltet.',
     smartNote: 'Jede Adresse ist ein einfacher Aufruf, zum Beispiel für Home Assistant, Shelly oder einen Kurzbefehl.', copy: 'Kopieren', copied: 'Kopiert', token: 'Schlüssel erneuern', tokenNote: 'Die Adressen enthalten einen geheimen Schlüssel, weil ein Passwort gesetzt ist. Nach dem Erneuern gelten die alten Adressen nicht mehr.', tokenDone: 'Neuer Schlüssel gilt',
     doOn: 'Anzeige ein', doOff: 'Anzeige aus', doBri: 'Helligkeit in Prozent begrenzen', doBriAuto: 'Begrenzung aufheben', doColor: 'Farbe der Wörter und des Hintergrunds', doWord: 'Zusatzwort einschalten', doWordOff: 'Zusatzwort ausschalten', doText: 'Lauftext', doEffect: 'Animation starten', doEffectOff: 'Animation beenden', doShow: 'Show in Sekunden', doTime: 'Uhrzeit in Ziffern', doStatus: 'Zustand als JSON', sampleText: 'Essen ist fertig',
-    plate: 'Frontplatte', soft: 'Weiche Übergänge', singleMinutes: 'Einzelne Minuten anzeigen', singleNote: 'In der letzten Zeile, zum Beispiel „+ 2 Minuten“', digitalOn: 'Zu jeder halben Stunde große Ziffern', digitalNote: 'Für 15 Sekunden', showIp: 'Nach dem Einschalten die Adresse zeigen',
+    plate: 'Frontplatte', transition: 'Wenn sich die Zeit ändert', transitions: ['Sofort umschalten', 'Weich überblenden', 'Fallende Buchstaben', 'Auflösen', 'Tippen'], singleMinutes: 'Einzelne Minuten anzeigen', singleNote: 'In der letzten Zeile, zum Beispiel „+ 2 Minuten“', digitalOn: 'Zu jeder halben Stunde große Ziffern', digitalNote: 'Für 15 Sekunden', showIp: 'Nach dem Einschalten die Adresse zeigen',
     time: 'Zeit', zone: 'Zeitzone', otherZone: 'Andere …', zoneText: 'Zeitzone in POSIX-Schreibweise', ntp: 'Zeitserver', page: 'Diese Seite', theme: 'Darstellung', auto: 'Automatisch', dark: 'Dunkel', light: 'Hell', language: 'Sprache',
     wifi: 'WLAN', security: 'Passwort', firmware: 'Firmware', about: 'Über diese Uhr', notSet: 'Nicht gesetzt', isSet: 'Gesetzt', device: 'Gerät', restart: 'Neu starten', restartAsk: 'Die Uhr neu starten?', restarting: 'Die Uhr startet neu', reset: 'Alles zurücksetzen', resetAsk: 'Alle Einstellungen löschen, auch WLAN und Passwort? Die Uhr öffnet danach das WLAN „WordClock“.', cancel: 'Abbrechen',
     welcome: 'Willkommen', welcomeNote: 'Verbinde die Uhr mit deinem WLAN, dann stellt sie sich von selbst.', online: 'Verbunden mit {0}', connecting: 'Verbindung wird aufgebaut', setup: 'Nicht verbunden', isOffline: 'Ohne Router', address: 'Adresse', signal: 'Empfang', networks: 'Netze in der Nähe', scan: 'Erneut suchen', scanning: 'Suche läuft …', noNetworks: 'Noch kein Netz gefunden', otherNet: 'Anderes Netz', ssid: 'Name des WLANs', wifiPassword: 'WLAN-Passwort', open: 'offen', connect: 'Verbinden',
@@ -42,10 +53,21 @@ const TEXTS = {
     fxOn: 'Animation behind the words', effect: 'Effect', running: 'Now playing: {0}', search: 'Find an effect', noEffect: 'No effect found', palette: 'Colour palette', speed: 'Speed', intensity: 'Intensity', custom: 'Control {0}', option: 'Option {0}',
     fxColor: ['Colour', 'Background', 'Third colour'], fxBri: 'Brightness of the animation', fxEdge: 'Dark edge around the words', fxNight: 'At night too', fxChange: 'Change the effect', never: 'never', minutes: '{0} min', adjust: 'Adjust', behaviour: 'Behaviour',
     showTitle: 'Show', showNote: 'The animation without words for a short time.', showLength: 'Length', seconds: '{0} s', fxHourly: 'At every full hour', notNight: 'Not at night', showNow: 'Start the show', matrix: 'matrix',
+    favorite: 'Favourite', allEffects: 'All', favorites: 'Favourites', noFavorites: 'No favourites yet. Tap the star next to an effect.', favoritesNote: 'The automatic change uses only your favourites.', anyNote: 'The automatic change uses all effects made for a matrix. Mark favourites to choose yourself.',
+    timer: 'Kitchen timer', timerHint: 'Countdown in large digits', timerNote: 'The clock counts down in large digits. At the end it blinks for a minute with the animation.', timerMinutes: 'Other duration', timerStart: 'Start', timerStop: 'Stop', timerDone: 'Done!', timerLeft: '{0} left',
+    mqtt: 'MQTT', mqttNote: 'Connects the clock to an MQTT broker. Home Assistant then finds it by itself, with display, brightness, colour, effects, extra words, scrolling text and timer.', mqttOn: 'Connect by MQTT', mqttHost: 'Address of the broker', mqttHostHint: 'With Home Assistant usually the address of Home Assistant itself', mqttPort: 'Port', mqttUser: 'User', mqttPassword: 'Password', mqttKeep: 'Set. Enter a new one to change it', mqttNoHost: 'Enter the address of the broker first.', mqttPlain: 'The connection is not encrypted. It is best to create a separate user for the clock.',
+    mqttStates: { off: 'Not connected', connecting: 'Connecting', connected: 'Connected', password: 'The broker refuses the user or the password', unreachable: 'The broker cannot be reached', paused: 'Stopped, because the clock crashed several times. Switch it off and on again for another attempt' },
+    backup: 'Backup', backupNote: 'Saves all settings to a file, the calendar too. WiFi and passwords are not included.', backupSave: 'Save file', backupLoad: 'Load file', backupAsk: 'Use the settings from “{0}”? The present ones will be overwritten.', backupBad: 'This is not a backup of this clock.', backupDone: 'Settings restored',
+    memoryLow: 'never below', crash: 'Download crash report', crashNote: 'The clock has crashed at some time and stored a report. It can contain passwords, so do not publish it.',
+    byTime: 'Fixed times', bySun: 'Sun', place: 'Location', placeHint: 'Latitude and longitude, for example 52.52, 13.40. In Google Maps: long press on the place', placeBad: 'Please enter it like this: 52.52, 13.40', sunDelay: 'Night begins after sunset', sunToday: 'Today the day lasts from {0} to {1}.', sunAlways: 'Today it stays day all the time.', sunNever: 'Today it stays night all the time.', sunNoPlace: 'Without a location the fixed times are used.', doTimer: 'Kitchen timer in minutes', doTimerOff: 'Stop the kitchen timer',
+    calendar: 'Calendar', calendarHint: 'Trash day, birthdays and other dates', calendarNote: 'On these days an extra word lights up by itself. Tap the word on the start page when it is done.', entries: ['{0} date', '{0} dates'],
+    trash: 'Trash day', birthday: 'Birthday', otherDate: 'Other date', word: 'Word', repeat: 'Repeat', repeats: { 0: 'Once', 1: 'Every week', 2: 'Every 2 weeks', 3: 'Every 3 weeks', 4: 'Every 4 weeks', 12: 'Every year' },
+    weekday: 'Weekday', nextDate: 'Next date', date: 'Date', lightFrom: 'Lights up from', dayBefore: 'The day before', sameDay: 'The same day', lightUntil: 'Until, on the day itself', binColor: 'Colour, for example that of the bin', remove: 'Delete', add: 'Add', edit: 'Edit',
+    badTimes: 'The end has to be after the beginning.', badDate: 'Please choose a date.', full: 'The clock has no room for more dates.', notOnPlate: 'Your front plate does not have this word.', next: 'next on {0}', past: 'over', done: '{0} is done', reminded: 'Reminder',
     wordsNote: 'These words light up in addition to the time.', message: 'Message', send: 'Send across the clock', sent: 'On its way across the clock', textColor: 'Colour', offNote: 'The display is switched off.',
     smartNote: 'Each address is a plain request, for example for Home Assistant, Shelly or a shortcut.', copy: 'Copy', copied: 'Copied', token: 'Renew the key', tokenNote: 'The addresses contain a secret key because a password is set. After renewing it the old addresses stop working.', tokenDone: 'The new key is valid',
     doOn: 'Display on', doOff: 'Display off', doBri: 'Limit the brightness in percent', doBriAuto: 'Remove the limit', doColor: 'Colour of the words and the background', doWord: 'Extra word on', doWordOff: 'Extra word off', doText: 'Scrolling text', doEffect: 'Start an animation', doEffectOff: 'End the animation', doShow: 'Show, in seconds', doTime: 'Time in digits', doStatus: 'Status as JSON', sampleText: 'Dinner is ready',
-    plate: 'Front plate', soft: 'Soft transitions', singleMinutes: 'Show single minutes', singleNote: 'In the last row, for example “+ 2 minutes”', digitalOn: 'Large digits every half hour', digitalNote: 'For 15 seconds', showIp: 'Show the address after switching on',
+    plate: 'Front plate', transition: 'When the time changes', transitions: ['Switch at once', 'Fade', 'Falling letters', 'Dissolve', 'Typing'], singleMinutes: 'Show single minutes', singleNote: 'In the last row, for example “+ 2 minutes”', digitalOn: 'Large digits every half hour', digitalNote: 'For 15 seconds', showIp: 'Show the address after switching on',
     time: 'Time', zone: 'Time zone', otherZone: 'Other …', zoneText: 'Time zone in POSIX notation', ntp: 'Time server', page: 'This page', theme: 'Appearance', auto: 'Automatic', dark: 'Dark', light: 'Light', language: 'Language',
     wifi: 'WiFi', security: 'Password', firmware: 'Firmware', about: 'About this clock', notSet: 'Not set', isSet: 'Set', device: 'Device', restart: 'Restart', restartAsk: 'Restart the clock?', restarting: 'The clock is restarting', reset: 'Reset everything', resetAsk: 'Delete all settings, WiFi and password included? The clock then opens the WiFi “WordClock”.', cancel: 'Cancel',
     welcome: 'Welcome', welcomeNote: 'Connect the clock to your WiFi and it sets itself.', online: 'Connected to {0}', connecting: 'Connecting', setup: 'Not connected', isOffline: 'Without a router', address: 'Address', signal: 'Signal', networks: 'Networks nearby', scan: 'Search again', scanning: 'Searching …', noNetworks: 'No network found yet', otherNet: 'Another network', ssid: 'Name of the WiFi', wifiPassword: 'WiFi password', open: 'open', connect: 'Connect',
@@ -104,6 +126,8 @@ const ICONS = {
   colors: 'M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z', words: 'M4 6h16M4 12h9M4 18h13', text: 'M4 5h16v11H9l-5 4z', smart: 'M4 11l8-7 8 7v9H4zM9.500 14a3.500 3.500 0 0 1 5 0M12 17h.01',
   settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', wifi: 'M3 9a13 13 0 0 1 18 0M6.500 12.500a8 8 0 0 1 11 0M10 16a3 3 0 0 1 4 0M12 19h.01', security: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
   firmware: 'M12 15V4M8 8l4-4 4 4M5 15v5h14v-5', about: 'M12 11v6M12 7.500h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', copy: 'M9 9h11v11H9zM15 5H4v11',
+  timer: 'M9 3h6M12 3v3M12 6a7.500 7.500 0 1 0 0 15 7.500 7.500 0 0 0 0-15zM12 10v4l2.500 1.500', mqtt: 'M5 19h.01M5 13a6 6 0 0 1 6 6M5 8a11 11 0 0 1 11 11M5 3a16 16 0 0 1 16 16',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h3', star: 'M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z',
 };
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -197,6 +221,7 @@ async function loadState() {
     const fresh = await (await api('/api/state')).json();
     Object.assign(fresh.settings, pending);
     state = fresh;
+    state.loaded = Date.now();
     sync();
   } catch { /* the frame loop tells about a lost connection */ }
 }
@@ -467,6 +492,52 @@ const facts = pairs => {
 const plate = () => plates[state.settings.plate];
 const wordOn = i => (state.settings.words >> i & 1) === 1;
 const switchWord = i => set({ words: state.settings.words ^ 1 << i });
+const reminded = i => (state.status.reminded >> i & 1) === 1;
+// A word that the calendar has switched on: the tap means "done".
+async function tapWord(i) {
+  if (!reminded(i)) return switchWord(i);
+  if (wordOn(i)) switchWord(i);
+  if (await post('/api/dismiss', { word: i })) toast(t('done', plate().words[i]));
+}
+
+/* Dates of the calendar, stored as text: see src/reminders.h */
+const reminders = () => state.settings.reminders.split(';').filter(Boolean).map(entry => {
+  const [word, every, date, from, to, color] = entry.split(',');
+  return { word, every: +every, date: date.replace(/(....)(..)(..)/, '$1-$2-$3'), from: +from, to: +to, color: `#${color}` };
+});
+const reminderText = list => list.map(({ word, every, date, from, to, color }) => [word, every, date.replaceAll('-', ''), from, to, color.slice(1)].join(',')).join(';');
+const DAY = 86400000;
+const dayOf = date => Date.parse(date) / DAY;  // days since 1970, without time zones
+const dateOf = day => new Date(day * DAY).toISOString().slice(0, 10);
+const today = () => { const now = new Date(); return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY; };
+const showDate = (day, options) => new Date(day * DAY).toLocaleDateString(language, { timeZone: 'UTC', ...options });
+const clockText = minutes => [minutes / 60, minutes % 60].map(v => `${Math.floor(v)}`.padStart(2, '0')).join(':');
+const minutesOf = text => { const [hour, minute] = text.split(':').map(Number); return hour * 60 + minute; };
+
+// The next day of an entry that is not over yet, or null
+function nextDay({ every, date, to }) {
+  const now = new Date(), start = today() + (now.getHours() * 60 + now.getMinutes() >= to ? 1 : 0), first = dayOf(date);
+  if (every === 0) return first >= start ? first : null;
+  if (every === 12) {
+    const year = new Date(start * DAY).getUTCFullYear(), [, month, day] = date.split('-').map(Number);
+    const inYear = y => Date.UTC(y, month - 1, month === 2 && day === 29 && new Date(Date.UTC(y, 1, 29)).getUTCMonth() !== 1 ? 28 : day) / DAY;
+    return inYear(year) >= start ? inYear(year) : inYear(year + 1);
+  }
+  return first >= start ? first : first + Math.ceil((start - first) / (7 * every)) * 7 * every;
+}
+
+function isDue(entry) {
+  const now = new Date(), day = nextDay(entry);
+  return day !== null && (today() - day) * 1440 + now.getHours() * 60 + now.getMinutes() >= entry.from;
+}
+
+const isFavorite = id => (parseInt(state.settings.fxFavorites[id >> 2] || '0', 16) >> (id & 3) & 1) === 1;
+function switchFavorite(id) {
+  const digits = [...(state.settings.fxFavorites || '0'.repeat(64))];
+  digits[id >> 2] = (parseInt(digits[id >> 2], 16) ^ 1 << (id & 3)).toString(16);
+  set({ fxFavorites: digits.every(digit => digit === '0') ? '' : digits.join('') });
+}
+
 const networkText = () => {
   const { network, ssid } = state.status;
   return network === 'online' ? t('online', ssid) : t({ offline: 'isOffline', setup: 'setup', connecting: 'connecting' }[network]);
@@ -476,7 +547,13 @@ const effectName = id => {
   return found ? found[1].split('@')[0] : '';
 };
 
+// Seconds until the kitchen timer ends, 0 = it does not run
+const timerLeft = () => state.status.timer ? Math.max(0, state.status.timer - Math.floor((Date.now() - state.loaded) / 1000)) : 0;
+
 const HINTS = {
+  timer: () => state.status.alarm ? t('timerDone') : timerLeft() ? t('timerLeft', clockText(timerLeft())) : t('timerHint'),
+  mqtt: () => t('mqttStates')[state.status.mqtt],
+  calendar: () => { const count = reminders().length; return count ? t('entries')[count === 1 ? 0 : 1].replace('{0}', count) : t('calendarHint'); },
   words: () => { const on = plate().words.filter((_, i) => wordOn(i)).length; return on ? t('wordsOn', on) : t('noWords'); },
   animation: () => state.settings.fx ? (effectName(state.status.effect) || t('on')) : t('animationHint'),
   wifi: networkText,
@@ -502,11 +579,13 @@ function homePage() {
   live(words, () => {
     if (words.plate !== plate()) {
       words.plate = plate();
-      words.replaceChildren(...plate().words.map((word, i) => h('button', { type: 'button', onclick: () => switchWord(i) }, word)));
+      words.replaceChildren(...plate().words.map((word, i) => h('button', { type: 'button', onclick: () => tapWord(i) }, word)));
     }
     [...words.children].forEach((element, i) => {
-      element.setAttribute('aria-pressed', wordOn(i));
-      element.style.setProperty('--c', state.settings[`wordColor${i}`]);
+      const reminder = reminded(i) && reminders().find(entry => entry.word === plate().words[i] && isDue(entry));
+      element.setAttribute('aria-pressed', wordOn(i) || reminded(i));
+      element.title = reminder ? t('reminded') : '';
+      element.style.setProperty('--c', reminder ? reminder.color : state.settings[`wordColor${i}`]);
     });
   });
   return [
@@ -518,15 +597,39 @@ function homePage() {
     slider({ label: t('brightness'), max: state.maxBrightness, format: percent, get: () => state.settings[current()], change: value => set({ [current()]: value }) }),
     limitNotice(),
     group(t('extraWords'), words),
-    linkList(['colors', 'animation', 'words', 'text', 'smart', 'settings']),
+    linkList(['colors', 'animation', 'words', 'calendar', 'timer', 'text', 'smart', 'settings']),
   ];
+}
+
+// Two decimals are exact to a kilometre, and nobody has to know more.
+function placeField() {
+  const problem = h('span', { class: 'error', role: 'alert' });
+  const [field, input] = textField(t('place'), { inputmode: 'text', placeholder: '52.52, 13.40', onchange: () => {
+    const numbers = input.value.trim().split(/\s*,\s*|\s+/).map(Number);
+    const good = !input.value.trim() || (numbers.length === 2 && Math.abs(numbers[0]) <= 90 && Math.abs(numbers[1]) <= 180);
+    problem.textContent = good ? '' : t('placeBad');
+    if (good) set({ place: input.value.trim() ? numbers.map(number => number.toFixed(2)).join(',') : '' });
+  } }, h('span', {}, t('placeHint')));
+  field.append(problem);
+  live(input, () => { if (document.activeElement !== input && !problem.textContent) input.value = state.settings.place.replace(',', ', '); });
+  return field;
 }
 
 function colorsPage() {
   const part = (time, title) => group(title,
     rows(colorRow(`word${time}`, t('wordColor'))), swatches(`word${time}`), brightness(`word${time}Bri`, t('wordBri')),
     rows(colorRow(`back${time}`, t('background'))), brightness(`back${time}Bri`, t('backBri')));
-  const night = h('div', { class: 'group' }, rows(timeInput('dayStart', t('dayStart')), timeInput('dayEnd', t('dayEnd'))), part('Night', t('night')));
+  const times = rows(timeInput('dayStart', t('dayStart')), timeInput('dayEnd', t('dayEnd')));
+  const place = placeField(), today = note('');
+  const delay = slider({ name: 'sunDelay', label: t('sunDelay'), max: 240, step: 10, format: value => t('minutes', value) });
+  const sun = h('div', { class: 'group' }, place, delay, today);
+  live(sun, () => {
+    const { settings, status } = state;
+    sun.hidden = !settings.sun;
+    times.hidden = settings.sun && !!settings.place;
+    today.textContent = !settings.place ? t('sunNoPlace') : status.dayStart < 0 ? t('sunNever') : status.dayStart === status.dayEnd ? t('sunAlways') : t('sunToday', clockText(status.dayStart), clockText(status.dayEnd));
+  });
+  const night = h('div', { class: 'group' }, segments([[false, t('byTime')], [true, t('bySun')]], () => state.settings.sun, value => set({ sun: value }), t('nightMode')), sun, times, part('Night', t('night')));
   live(night, () => { night.hidden = !state.settings.night; });
   return [part('Day', t('day')), rows(toggle('random', t('random'), t('randomNote')), toggle('night', t('nightMode'))), night];
 }
@@ -558,29 +661,42 @@ function animationPage() {
     running.textContent = t('running', effectName(state.status.effect));
   });
 
+  let onlyFavorites = false;
   function filter() {
     const wanted = search.value.trim().toLowerCase();
-    for (const row of list.children) row.hidden = !row.textContent.toLowerCase().includes(wanted);
-    empty.hidden = [...list.children].some(row => !row.hidden);
+    for (const row of list.children) row.hidden = !row.textContent.toLowerCase().includes(wanted) || (onlyFavorites && !isFavorite(row.effect));
+    empty.hidden = !list.children.length || [...list.children].some(row => !row.hidden);
+    empty.textContent = t(onlyFavorites && !state.settings.fxFavorites ? 'noFavorites' : 'noEffect');
+    list.hidden = !empty.hidden;
   }
+  const choice = segments([[false, t('allEffects')], [true, t('favorites')]], () => onlyFavorites, value => { onlyFavorites = value; sync(); filter(); }, t('effect'));
+  const changeNote = note('');
+  live(changeNote, () => { changeNote.hidden = !state.settings.fxChange; changeNote.textContent = t(state.settings.fxFavorites ? 'favoritesNote' : 'anyNote'); });
   const empty = h('p', { class: 'note', hidden: true }, t('noEffect'));
 
   function fill() {
     const sorted = [...effects.effects].sort((a, b) => a[1].localeCompare(b[1]));
-    list.replaceChildren(...sorted.map(([id, info]) => h('label', {},
-      h('input', { type: 'radio', name: 'effect', value: `${id}`, onchange: () => set({ fxId: id, fx: true }) }),
-      h('span', {}, info.split('@')[0]), effectControls(info).matrix && h('small', {}, ' ', t('matrix')))));
+    list.replaceChildren(...sorted.map(([id, info]) => {
+      const name = info.split('@')[0];
+      const star = h('button', { type: 'button', class: 'star', 'aria-label': `${t('favorite')}: ${name}`, onclick: () => switchFavorite(id) }, icon('star'));
+      const row = h('div', { class: 'effect' }, h('label', {},
+        h('input', { type: 'radio', name: 'effect', value: `${id}`, onchange: () => set({ fxId: id, fx: true }) }),
+        h('span', {}, name), effectControls(info).matrix && h('small', {}, ' ', t('matrix'))), star);
+      row.effect = id;
+      return row;
+    }));
   }
   let shownEffect;
   live(list, () => {
     if (!effects) return;
-    if (!list.children.length) fill();
+    if (!list.children.length) { fill(); filter(); }
+    for (const row of list.children) row.lastChild.setAttribute('aria-pressed', isFavorite(row.effect));
     const id = state.settings.fxId, radio = list.querySelector(`[value="${id}"]`);
     if (id === shownEffect || !radio) return;
     const first = shownEffect === undefined;
     shownEffect = id;
     radio.checked = true;
-    if (first) list.scrollTop = radio.parentElement.offsetTop - list.offsetTop - 132;
+    if (first) list.scrollTop = radio.closest('.effect').offsetTop - list.offsetTop - 132;
     const { sliders, options, colors, palette } = effectControls(effects.effects.find(entry => entry[0] === id)[1]);
     updaters = updaters.filter(update => !update.adjust);
     const before = updaters.length;
@@ -596,9 +712,9 @@ function animationPage() {
   if (!effects) api('/api/effects').then(response => response.json()).then(data => { effects = data; sync(); }).catch(() => toast(t('lost')));
   return [
     rows(toggle('fx', t('fxOn'))),
-    group(t('effect'), running, search, effects ? '' : live(note(t('loading')), element => { element.hidden = !!effects; }), list, empty),
+    group(t('effect'), running, choice, search, effects ? '' : live(note(t('loading')), element => { element.hidden = !!effects; }), list, empty),
     group(t('adjust'), brightness('fxBri', t('fxBri')), adjust),
-    group(t('behaviour'), slider({ name: 'fxChange', label: t('fxChange'), max: 120, format: value => value ? t('minutes', value) : t('never') }), rows(toggle('fxEdge', t('fxEdge')), toggle('fxNight', t('fxNight')))),
+    group(t('behaviour'), slider({ name: 'fxChange', label: t('fxChange'), max: 120, format: value => value ? t('minutes', value) : t('never') }), changeNote, rows(toggle('fxEdge', t('fxEdge')), toggle('fxNight', t('fxNight')))),
     group(t('showTitle'), note(t('showNote')), slider({ name: 'fxShow', label: t('showLength'), min: 5, max: 120, step: 5, format: value => t('seconds', value) }),
       rows(toggle('fxHourly', t('fxHourly'), t('notNight'))), button(t('showNow'), () => post('/api/show', { seconds: state.settings.fxShow }), 'main')),
   ];
@@ -620,6 +736,100 @@ function wordsPage() {
     }));
   });
   return [note(t('wordsNote')), list];
+}
+
+const BINS = ['#ffd400', '#2f7bff', '#2fd05a', '#c8692c', '#ff3b30', '#ffffff'];
+
+function calendarPage() {
+  const list = h('div', { class: 'rows' }), form = h('form', { class: 'group', hidden: true });
+  let shown;
+  live(list, () => {
+    const key = `${state.settings.reminders}|${plate().id}|${state.status.time}`;
+    if (key === shown) return;
+    shown = key;
+    list.replaceChildren(...reminders().map((entry, i) => {
+      const day = nextDay(entry), swatch = h('i', { class: 'dot' });
+      swatch.style.setProperty('--c', entry.color);
+      const when = day === null ? t('past') : t('next', showDate(day, { weekday: 'long', day: 'numeric', month: 'long' }));
+      return h('button', { type: 'button', class: 'row entry', 'aria-label': `${t('edit')}: ${entry.word}`, onclick: () => open(entry, i) }, swatch,
+        h('span', {}, h('span', { class: 'letters' }, entry.word), h('small', {}, plate().words.includes(entry.word) ? `${t('repeats')[entry.every]}, ${when}` : t('notOnPlate'))), icon('next'));
+    }));
+    list.hidden = !list.children.length;
+  });
+
+  async function save(entries) {
+    const text = reminderText(entries);
+    if (entries.length > 12 || new TextEncoder().encode(text).length > 639) return toast(t('full'));
+    set({ reminders: text });
+    form.hidden = true;
+    list.scrollIntoView({ block: 'nearest' });
+  }
+
+  function open(entry, index) {
+    const field = (label, control) => h('label', { class: 'field' }, label, control);
+    const options = (pairs, value, change = () => {}) => {
+      const element = h('select', { class: 'input', onchange: change }, pairs.map(([key, text]) => h('option', { value: `${key}` }, text)));
+      element.value = `${value}`;
+      return element;
+    };
+    const words = plate().words.includes(entry.word) ? plate().words : [entry.word, ...plate().words];
+    const word = options(words.map(name => [name, name]), entry.word);
+    const every = options(Object.entries(t('repeats')), entry.every, () => arrange());
+    // 5 January 1970 was a Monday.
+    const weekday = options([4, 5, 6, 7, 8, 9, 10].map(day => [day % 7, showDate(day, { weekday: 'long' })]), dayOf(entry.date) % 7);
+    const date = h('input', { type: 'date', class: 'input', min: '1900-01-01', max: '2099-12-31' });
+    date.value = entry.every > 0 && entry.every < 5 && nextDay(entry) !== null ? dateOf(nextDay(entry)) : entry.date;
+    const before = options([[1, t('dayBefore')], [0, t('sameDay')]], entry.from < 0 ? 1 : 0);
+    const from = h('input', { type: 'time', class: 'input', required: true }), to = h('input', { type: 'time', class: 'input', required: true });
+    from.value = clockText((entry.from + 1440) % 1440);
+    to.value = clockText(entry.to % 1440);
+    const color = h('input', { type: 'color', class: 'color', 'aria-label': t('binColor') });
+    color.value = entry.color;
+    const bins = h('div', { class: 'bins' }, BINS.map(value => {
+      const swatch = h('i');
+      swatch.style.setProperty('--c', value);
+      return h('button', { type: 'button', 'aria-label': value, onclick: () => { color.value = value; } }, swatch);
+    }), color);
+    const weekdayField = field(t('weekday'), weekday), dateLabel = h('span'), dateField = h('label', { class: 'field' }, dateLabel, date);
+    function arrange() {
+      const weekly = every.value === '1';
+      weekdayField.hidden = !weekly;
+      dateField.hidden = weekly;
+      dateLabel.textContent = t(+every.value > 1 && +every.value < 5 ? 'nextDate' : 'date');
+    }
+    arrange();
+    const error = h('p', { class: 'note error', role: 'alert' });
+    form.onsubmit = event => {
+      event.preventDefault();
+      let day = dayOf(date.value);
+      if (every.value === '1') day = today() + (weekday.value - today() % 7 + 7) % 7;
+      const start = minutesOf(from.value) - 1440 * before.value, end = minutesOf(to.value) || 1440;  // 00:00 = the end of the day
+      error.textContent = !Number.isFinite(day) ? t('badDate') : start >= end ? t('badTimes') : '';
+      if (error.textContent) return;
+      const entries = reminders();
+      entries.splice(index, 1, { word: word.value, every: +every.value, date: dateOf(day), from: start, to: end, color: color.value });
+      save(entries);
+    };
+    form.replaceChildren(h('h2', {}, index < reminders().length ? t('edit') : t('add')), field(t('word'), word), field(t('repeat'), every), weekdayField, dateField,
+      h('div', { class: 'pair' }, field(t('lightFrom'), before), from), field(t('lightUntil'), to), h('div', { class: 'field' }, h('span', { class: 'note' }, t('binColor')), bins), error,
+      h('div', { class: 'actions' }, h('button', { class: 'button main' }, t('save')), button(t('cancel'), () => { form.hidden = true; }),
+        index < reminders().length && button(t('remove'), () => save(reminders().filter((_, i) => i !== index)), 'danger')));
+    form.hidden = false;
+    form.scrollIntoView({ block: 'nearest' });
+    word.focus({ preventScroll: true });
+  }
+
+  // The extra word that fits best; the plates name it differently.
+  const find = pattern => plate().words.find(name => pattern.test(name)) || plate().words[0];
+  const add = values => open({ word: plate().words[0], every: 0, date: dateOf(today() + 1), from: 0, to: 1440, color: '#ff3b30', ...values }, reminders().length);
+  return [
+    note(t('calendarNote')), list,
+    h('div', { class: 'actions' },
+      button(t('trash'), () => add({ word: find(/MÜLL|GARBAGE|BASURA|POUBELLE|SPAZZATURA|RIFIUTI|AFVAL|VUILNIS|SOPOR|SOPHÄMTNING|ŚMIECI/), every: 1, from: -360, to: 540, color: BINS[0] })),
+      button(t('birthday'), () => add({ word: find(/GEBURTSTAG|BIRTHDAY|CUMPLEAÑOS|ANNIVERSAIRE|COMPLEANNO|VERJAARDAG|FÖDELSEDAG|URODZINY/), every: 12, color: '#ff6fa8' })),
+      button(t('otherDate'), () => add({}))),
+    form,
+  ];
 }
 
 function textPage() {
@@ -660,7 +870,7 @@ function smartPage() {
     const commands = [
       ['doOn', 'on'], ['doOff', 'off'], ['doBri', 'brightness?value=40'], ['doBriAuto', 'brightness/auto'], ['doColor', 'color?words=ffc58a&background=000000'],
       ['doWord', `word?name=${word}&on=1&color=ff3b30`], ['doWordOff', `word?name=${word}&on=0`], ['doText', `text?text=${encodeURIComponent(t('sampleText'))}&color=7fd4ff&brightness=60`],
-      ['doEffect', 'effect?name=Polar%20Lights'], ['doEffectOff', 'effect/off'], ['doShow', 'show?seconds=20'], ['doTime', 'time'], ['doStatus', 'status'],
+      ['doEffect', 'effect?name=Polar%20Lights'], ['doEffectOff', 'effect/off'], ['doShow', 'show?seconds=20'], ['doTime', 'time'], ['doTimer', 'timer?minutes=5'], ['doTimerOff', 'timer/off'], ['doStatus', 'status'],
     ];
     list.replaceChildren(...commands.map(([label, path]) => {
       const url = `${base}/do/${path}${key ? `${path.includes('?') ? '&' : '?'}token=${key}` : ''}`;
@@ -681,17 +891,91 @@ function settingsPage() {
   const isKnown = () => ZONES.some(([, value]) => value === state.settings.tz);
   live(zone, () => { zone.hidden = isKnown() && !free; });
   return [
-    linkList(['wifi', 'security', 'firmware', 'about']),
+    linkList(['wifi', 'mqtt', 'security', 'firmware', 'about']),
     group(t('plate'), select(plates.map((entry, i) => [i, entry.name]), () => state.settings.plate, value => set({ plate: +value }), t('plate')),
-      rows(toggle('minutes', t('singleMinutes'), t('singleNote')), toggle('soft', t('soft')), toggle('digital', t('digitalOn'), t('digitalNote')), toggle('showIp', t('showIp')))),
+      h('label', { class: 'field' }, t('transition'), select(t('transitions').map((name, i) => [i, name]), () => state.settings.transition, value => set({ transition: +value }), t('transition'))),
+      rows(toggle('minutes', t('singleMinutes'), t('singleNote')), toggle('digital', t('digitalOn'), t('digitalNote')), toggle('showIp', t('showIp')))),
     group(t('time'), h('label', { class: 'field' }, t('zone'), select([...ZONES.map(([name, value]) => [value, name]), ['', t('otherZone')]], () => isKnown() && !free ? state.settings.tz : '',
       value => { free = !value; if (value) set({ tz: value }); else sync(); }, t('zone'))), zone, savedText('ntp', t('ntp'))),
     group(t('page'), segments([['auto', t('auto')], ['dark', t('dark')], ['light', t('light')]], () => stored.get('theme') || 'auto', value => { stored.set('theme', value); applyTheme(); sync(); }, t('theme')),
       segments([['de', 'Deutsch'], ['en', 'English']], () => language, value => { language = value; stored.set('language', value); route(); }, t('language'))),
+    group(t('backup'), note(t('backupNote')), h('div', { class: 'actions' }, button(t('backupSave'), saveBackup), button(t('backupLoad'), loadBackup))),
     group(t('device'), h('div', { class: 'actions' },
       button(t('restart'), async () => { if (await ask(t('restartAsk'), t('restart')) && await post('/api/restart')) toast(t('restarting')); }),
       button(t('reset'), async () => { if (await ask(t('resetAsk'), t('reset')) && await post('/api/reset')) toast(t('restarting')); }, 'danger'))),
   ];
+}
+
+/* Backup: the settings as /api/state sends them. The clock checks every value when they come back. */
+const NOT_IN_BACKUP = ['ssid', 'offline'];
+function saveBackup() {
+  const settings = Object.fromEntries(Object.entries(state.settings).filter(([name]) => !NOT_IN_BACKUP.includes(name) && name !== 'mqttPassword'));
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ wordclock: 1, version: state.status.version, settings }, null, 1)], { type: 'application/json' }));
+  h('a', { href: url, download: `wordclock-${dateOf(today())}.json` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+function loadBackup() {
+  const file = h('input', { type: 'file', accept: '.json,application/json' });
+  file.onchange = async () => {
+    let settings;
+    try {
+      const content = JSON.parse(await file.files[0].text());
+      if (content.wordclock !== 1) throw 0;
+      // Settings that this version does not know are left out.
+      settings = Object.fromEntries(Object.entries(content.settings).filter(([name, value]) => name in state.settings && !NOT_IN_BACKUP.includes(name) && ['string', 'number', 'boolean'].includes(typeof value)));
+      if (!Object.keys(settings).length) throw 0;
+    } catch { return toast(t('backupBad')); }
+    if (!await ask(t('backupAsk', file.files[0].name), t('backupLoad'))) return;
+    if (await post('/api/settings', settings)) { await loadState(); route(); toast(t('backupDone')); }
+  };
+  file.click();
+}
+
+function timerPage() {
+  const display = h('p', { class: 'countdown', role: 'timer' }), stop = button(t('timerStop'), () => run(0), 'danger');
+  const show = () => {
+    if (!state) return;
+    const left = timerLeft();
+    display.textContent = state.status.alarm ? t('timerDone') : left ? clockText(left) : '';
+    display.hidden = !display.textContent;
+    stop.hidden = display.hidden;
+  };
+  live(display, show);
+  const tick = setInterval(() => display.isConnected ? show() : clearInterval(tick), 250);
+  async function run(seconds) {
+    if (await post('/api/timer', { seconds })) setTimeout(loadState, 700);  // the clock reports twice a second
+  }
+  const [field, input] = textField(t('timerMinutes'), { type: 'number', min: '1', max: '99', step: '1', required: true, inputmode: 'numeric', placeholder: t('minutes', 25) });
+  return [
+    note(t('timerNote')), display, stop,
+    h('div', { class: 'presets' }, [1, 3, 5, 8, 10, 15, 20, 30].map(minutes => button(t('minutes', minutes), () => run(minutes * 60)))),
+    h('form', { class: 'group', onsubmit: event => { event.preventDefault(); run(input.value * 60); } }, field, h('div', { class: 'actions' }, h('button', { class: 'button main' }, t('timerStart')))),
+  ];
+}
+
+function mqttPage() {
+  const status = h('p', { role: 'status' }), hostMissing = note(t('mqttNoHost'));
+  live(status, () => {
+    const { settings } = state;
+    hostMissing.hidden = !settings.mqtt || !!settings.mqttHost;
+    status.hidden = !settings.mqtt || !settings.mqttHost;
+    status.textContent = t('mqttStates')[state.status.mqtt];
+    status.className = ['password', 'unreachable', 'paused'].includes(state.status.mqtt) ? 'error' : '';
+  });
+  const host = savedText('mqttHost', t('mqttHost'));
+  host.append(h('span', {}, t('mqttHostHint')));
+  const [portField, port] = textField(t('mqttPort'), { type: 'number', min: '1', max: '65535', onchange: () => { if (port.value && port.checkValidity()) set({ mqttPort: +port.value }); } });
+  live(port, () => { if (document.activeElement !== port) port.value = state.settings.mqttPort; });
+  const user = savedText('mqttUser', t('mqttUser'));
+  user.querySelector('input').maxLength = 64;
+  const [passwordField, password] = textField(t('mqttPassword'), { type: 'password', autocomplete: 'new-password', maxlength: '64', onchange: () => {
+    set({ mqttPassword: password.value });
+    password.value = '';
+    toast(t('saved'));
+    setTimeout(loadState, 1000);  // forgets the password here
+  } });
+  live(password, () => { password.placeholder = state.status.hasMqttPassword ? t('mqttKeep') : ''; });
+  return [note(t('mqttNote')), rows(toggle('mqtt', t('mqttOn'))), status, hostMissing, group('', host, portField, user, passwordField), note(t('mqttPlain'))];
 }
 
 function wifiPage() {
@@ -805,8 +1089,11 @@ function firmwarePage() {
     lineOfRequests.then(() => request.send(file.files[0]));
   }
   const form = group('', note(t('firmwareNote')), h('label', { class: 'field' }, t('chooseFile'), file), bar, message, h('div', { class: 'actions' }, start));
+  const crash = group('', note(t('crashNote')), h('div', { class: 'actions' }, h('a', { class: 'button', href: '/api/crash', download: 'wordclock-crash.bin' }, t('crash'))));
+  crash.querySelector('a').style.textDecoration = 'none';
+  live(crash, () => { crash.hidden = !state.status.crash; });
   live(form, () => { form.hidden = !state.status.hasPassword; locked.hidden = state.status.hasPassword; });
-  return [facts(() => [[t('version'), state.status.version], [t('uptime'), t('hours', Math.floor(state.status.uptime / 3600), Math.floor(state.status.uptime / 60) % 60)], [t('memory'), `${Math.round(state.status.memory / 1024)} KB`]]), locked, form];
+  return [facts(() => [[t('version'), state.status.version], [t('uptime'), t('hours', Math.floor(state.status.uptime / 3600), Math.floor(state.status.uptime / 60) % 60)], [t('memory'), `${Math.round(state.status.memory / 1024)} KB, ${t('memoryLow')} ${Math.round(state.status.memoryLow / 1024)} KB`]]), locked, form, crash];
 }
 
 function aboutPage() {
@@ -818,8 +1105,8 @@ function aboutPage() {
   ];
 }
 
-const PAGES = { colors: colorsPage, animation: animationPage, words: wordsPage, text: textPage, smart: smartPage, settings: settingsPage, wifi: wifiPage, security: securityPage, firmware: firmwarePage, about: aboutPage };
-const PARENT = { wifi: 'settings', security: 'settings', firmware: 'settings', about: 'settings' };
+const PAGES = { colors: colorsPage, animation: animationPage, words: wordsPage, calendar: calendarPage, timer: timerPage, mqtt: mqttPage, text: textPage, smart: smartPage, settings: settingsPage, wifi: wifiPage, security: securityPage, firmware: firmwarePage, about: aboutPage };
+const PARENT = { wifi: 'settings', mqtt: 'settings', security: 'settings', firmware: 'settings', about: 'settings' };
 
 function route() {
   if (!state) return;
@@ -864,6 +1151,7 @@ async function start() {
     const first = await (await api('/api/state')).json();
     plates = plates || await (await api('/api/plates')).json();
     state = first;
+    state.loaded = Date.now();
   } catch (error) {
     if (error.message === 'login') return;
     $('offline').hidden = false;

@@ -11,6 +11,7 @@ using Params = std::vector<std::pair<std::string, std::string>>;
 
 Params parseForm(const std::string &body);  // a=b&c=d, URL encoded
 const std::string *findParam(const Params &params, const char *name);
+std::string value(const Params &params, const char *name);  // empty if it is missing
 
 std::string jsonString(const std::string &text);  // with quotes
 

@@ -154,3 +154,8 @@ std::vector<uint32_t> decodeUtf8(const std::string &text) {
     }
     return out;
 }
+
+std::string value(const Params &params, const char *name) {
+    const std::string *text = findParam(params, name);
+    return text ? *text : "";
+}

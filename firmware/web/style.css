@@ -126,7 +126,27 @@ select.input option { background: var(--panel); color: var(--ink); }
 .list label:hover, .list button:hover { background: var(--field); }
 .list label:has(:checked) { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .list label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: -3px; }
+.effect { display: flex; align-items: stretch; }
+.effect label { flex: 1; }
+.effect .star { width: 48px; flex: none; justify-content: center; padding: 0; color: var(--soft); }
+.star .icon { width: 21px; height: 21px; }
+.star[aria-pressed=true] { color: var(--accent); }
+.star[aria-pressed=true] .icon { fill: currentColor; }
 .list small { font-size: 14px; opacity: .75; }
+
+.entry { width: 100%; text-align: left; }
+.entry > span { flex: 1; }
+.entry .icon { width: 18px; color: var(--soft); }
+.dot, .bins i { width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--soft); }
+.dot { width: 18px; height: 18px; }
+.bins { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.bins button { width: 44px; height: 44px; display: grid; place-items: center; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) 130px; gap: 10px; align-items: end; }
+div.field { display: grid; gap: 6px; }
+
+.countdown { font-size: 72px; font-weight: 600; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; color: var(--accent); }
+.presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.presets .button { padding: 10px 4px; }
 
 .url { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 0 8px; padding: 10px 0; }
 .url code { grid-column: 1; font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--soft); overflow-wrap: anywhere; }
