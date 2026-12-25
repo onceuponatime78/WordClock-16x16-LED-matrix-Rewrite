@@ -23,10 +23,12 @@ public:
     Json &add(const char *name, bool value) { return raw(name, value ? "true" : "false"); }
     Json &add(const char *name, int value) { return raw(name, std::to_string(value)); }
     Json &raw(const char *name, const std::string &json);
-    std::string str() const { return "{" + text + "}"; }
+    std::string str() const { return text + '}'; }
+    std::string take() { return std::move(text += '}'); }  // without a copy, the object cannot be used any more
+    void reserve(size_t size) { text.reserve(size); }
 
 private:
-    std::string text;
+    std::string text = "{";
 };
 
 bool parseNumber(const std::string &text, int min, int max, int &value);

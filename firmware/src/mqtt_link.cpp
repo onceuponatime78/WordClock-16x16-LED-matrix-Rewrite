@@ -8,6 +8,7 @@
 
 #include <atomic>
 #include <deque>
+#include <new>
 
 #include "actions.h"
 #include "animation.h"
@@ -44,7 +45,7 @@ bool paused = false;
 uint32_t startedAt = 0;
 Settings settings;
 
-void onEvent(void *, esp_event_base_t, int32_t type, void *data) {
+void takeEvent(int32_t type, void *data) {
     const auto *event = static_cast<esp_mqtt_event_handle_t>(data);
     switch (type) {
         case MQTT_EVENT_CONNECTED:
@@ -72,6 +73,13 @@ void onEvent(void *, esp_event_base_t, int32_t type, void *data) {
             break;
         }
         default: break;
+    }
+}
+
+void onEvent(void *, esp_event_base_t, int32_t type, void *data) {
+    try {
+        takeEvent(type, data);
+    } catch (const std::bad_alloc &) {  // the command is lost
     }
 }
 
@@ -150,9 +158,10 @@ void step() {
                                    ? std::string(settings.mqttHost) + '\n' + std::to_string(settings.mqttPort) + '\n' + settings.mqttUser + '\n' + settings.mqttPassword
                                    : "";
     if (paused) {
+        if (settings.mqtt && wanted.empty()) return tell("off");  // only the WiFi is away
         // New settings are a new attempt.
         if (pausedBroker.empty()) pausedBroker = wanted;
-        if (wanted == pausedBroker && settings.mqtt) return tell(wanted.empty() ? "off" : "paused");
+        if (wanted == pausedBroker && settings.mqtt) return tell("paused");
         paused = false;
         crashes = 0;
     }
@@ -190,7 +199,10 @@ void step() {
 
 void run(void *) {
     for (;;) {
-        step();
+        try {
+            step();
+        } catch (const std::bad_alloc &) {  // again a little later
+        }
         delay(PERIOD_MS);
     }
 }

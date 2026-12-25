@@ -14,4 +14,7 @@ std::vector<uint16_t> textColumns(const std::string &text);
 // Hours above minutes, each digit 6 x 7.
 Mask digitalTime(int hour, int minute);
 
+// A number with a degree sign, 7 rows high from row `top`, centred. The degree sign is left out from -20 on.
+Mask temperatureDigits(int celsius, int top);
+
 bool hasGlyph(uint32_t code);

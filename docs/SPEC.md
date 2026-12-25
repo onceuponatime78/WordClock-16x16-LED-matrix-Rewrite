@@ -19,7 +19,7 @@ the front: row 0 right to left, row 1 left to right, and so on. Brightness is li
 ## Build
 
 PlatformIO project in `firmware/`: espressif32@9.0.0 (Arduino core 4.0.0), board esp32dev, `min_spiffs.csv`,
-ESP32Async/AsyncTCP@3.6.1, ESP32Async/ESPAsyncWebServer@3.12.1, adafruit/Adafruit NeoPixel@1.16.0. Avoid more dependencies unless they
+ESP32Async/AsyncTCP@3.6.1, ESP32Async/ESPAsyncWebServer@3.12.1. Avoid more dependencies unless they
 clearly save complexity. C++17, small files with clear ownership, comments only where the code is not obvious.
 Web page: hand-written HTML/CSS/JS without framework and without external resources, gzipped into the firmware by a build script.
 
@@ -67,6 +67,7 @@ can be switched on with its own colour. Time words are drawn on top. Up to 16 pe
    Without animation nothing is redrawn needlessly. Off by default.
 6. **Scrolling text**: any text (UTF-8, at least the letters of all plate languages) with colour and brightness, from web page and Smart-Home URL. Never blocks the web server.
 7. **Digital time**: at full and half hour for 15 s in large digits, switchable, plus a button.
+   **Outside temperature**: from Open-Meteo for the chosen place, off by default; at second 30 of every n-th minute for some seconds, with the word of the plate if it has one, and on request. Not shown if older than two hours.
 8. **Display on/off** as a setting.
 9. **Smart-Home**: simple GET URLs on the normal port under `/do/...`, each answering with short text: display on/off, brightness override and its end, colours, extra word on/off with colour, text, effect, show, status as JSON.
    The page lists them ready to copy with the current address. With a web password they need HTTP Basic auth or a token parameter that can be renewed in the page.

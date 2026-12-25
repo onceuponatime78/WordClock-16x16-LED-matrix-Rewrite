@@ -12,6 +12,7 @@
 #include "renderer.h"
 #include "mqtt_messages.h"
 #include "sun.h"
+#include "weather.h"
 #include "settings.h"
 #include "sketch_2023.h"
 #include "text_tools.h"
@@ -632,7 +633,7 @@ static void testMqtt() {
     check(run("color", "1,2") == "-" && run("color", "1,2,300") == "-" && run("color", "") == "-", "wrong colours");
     check(run("effect", "Polar Lights") == "effect name=Polar Lights" && run("effect", "off").find("effect/off") == 0, "effect");
     check(run("word/3", "ON") == "word name=3 on=1" && run("word/17", "ON") == "-" && run("word/", "ON") == "-", "word");
-    check(run("text", "Hi") == "text text=Hi" && run("timer", "5") == "timer minutes=5" && run("show", "PRESS") == "show" && run("digits", "PRESS") == "time" && run("reset", "1") == "-", "others");
+    check(run("text", "Hi") == "text text=Hi" && run("timer", "5") == "timer minutes=5" && run("show", "PRESS") == "show" && run("digits", "PRESS") == "time" && run("temperature", "PRESS") == "temperature" && run("reset", "1") == "-", "others");
     for (int brightness = 0; brightness <= MAX_BRIGHTNESS; brightness++) {
         s.wordDayBri = brightness;
         const int percent = brightness * 100 / MAX_BRIGHTNESS;
@@ -645,6 +646,64 @@ static void testMqtt() {
         fprintf(file, "%s\n", mqttDiscovery(s, "wordclock-a1b2c3", "wordclock/a1b2c3", "1.2.0", "192.168.1.2", 209, [](int i) { return i == 5 ? "" : "\"FX\" " + std::to_string(i); }).c_str());
     }
     fclose(file);
+}
+
+static void testWeather() {
+    check(weatherUrl("52.524,-13.4") == "http://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=-13.40&current=temperature_2m", "rounded place");
+    check(weatherUrl("").empty() && weatherUrl("91,0").empty(), "no place, no question");
+    float t = 99;
+    const std::string units = "{\"current_units\":{\"temperature_2m\":\"C\"},";
+    check(parseTemperature(units + "\"current\":{\"interval\":900,\"temperature_2m\":-6.4}}", t) && fabsf(t + 6.4f) < 0.01f, "temperature");
+    for (const char *bad : {"", "\"current\":{\"temperature_2m\":null}}", "\"current\":{\"temperature_2m\":", "\"current\":{\"temperature_2m\":6", "\"current\":{\"temperature_2m\":900}}", "\"current\":{\"temperature_2m\":nan}}", "\"current\":{}}"})
+        check(!parseTemperature(units + bad, t), std::string("bad answer ") + bad);
+
+    for (int celsius = -60; celsius <= 60; celsius++) {
+        const Mask digits = temperatureDigits(celsius, 9);
+        int lit = 0;
+        for (int row = 0; row < SIZE; row++) lit += (row < 9 ? 100 : 1) * __builtin_popcount(digits.rows[row]);
+        check(lit > 6 && lit < 100, "digits in their rows " + std::to_string(celsius));
+        // Lit in the last column means that something may be cut off: only the widest numbers get there.
+        check(celsius <= -10 || !digits.test(9, 15), "room at the side " + std::to_string(celsius));
+    }
+
+    for (int plate = 0; plate < PLATE_COUNT; plate++) {
+        Renderer r;
+        Settings s = defaultSettings();
+        s.plate = plate, s.transition = 0, s.weather = true, s.weatherEvery = 5, s.weatherShow = 8;
+        r.configure(s);
+        Moment m{1000, true, 10, 4, 58, 7};
+        auto shows = [&] { r.update(m), r.compose(nullptr); return r.sentence().empty(); };
+        const std::string name = plates[plate].id;
+        r.setTemperature(true, -0.4f);
+        check(!shows(), name + " time first");
+        m.minute = 5, m.second = 0, m.now += 2000;
+        check(!shows(), name + " new minute shows the time");
+        m.second = 30, m.now += 30000;
+        check(shows() && litPixels(r) > 10, name + " temperature in the middle of the minute");
+        Mask word;
+        bool has = false;
+        for (int i = 0; i < extraWordCount(plates[plate]); i++)
+            if (!strncmp(plates[plate].extra[i].name, "TEMPERATUR", 10)) has = findWords(plates[plate], plates[plate].extra[i].words, word);
+        for (int top = 0, found = 0; has && top <= SIZE - 7; top++) {
+            Mask both = temperatureDigits(0, top);
+            bool apart = true, same = true;
+            for (int row = 0; row < SIZE; row++) apart &= !(word.rows[row] && both.rows[row]);
+            both |= word;
+            for (int i = 0; i < Renderer::PIXELS; i++) same &= both.test(i / SIZE, i % SIZE) == (r.frame()[i].r || r.frame()[i].g || r.frame()[i].b);
+            found += same && apart;
+            if (top == SIZE - 7) check(found == 1, name + " word and number do not touch");
+        }
+        m.second = 38, m.now += 8000;
+        check(!shows(), name + " back to the time");
+        m.second = 39, m.now += 1000;
+        r.showTemperature();
+        check(shows(), name + " on request");
+        r.setTemperature(false, 0);
+        check(!shows(), name + " not known any more");
+        r.showTemperature();
+        check(!shows(), name + " nothing to show");
+    }
+    check((temperatureColor(-10) & 255) > (temperatureColor(-10) >> 16) && (temperatureColor(35) >> 16) > (temperatureColor(35) & 255), "blue in frost, red in heat");
 }
 
 static void writeSentences(const char *file) {
@@ -677,6 +736,7 @@ int main(int, char **arguments) {
     testFavorites();
     testTimer();
     testMqtt();
+    testWeather();
     writeSentences(arguments[1]);
     printf("%d checks, %d failures\n", checks, failures);
     return failures > 0;

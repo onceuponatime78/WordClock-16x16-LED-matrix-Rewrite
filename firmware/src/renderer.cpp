@@ -40,6 +40,11 @@ uint32_t readableColor(int hue) {
     return byte(r) << 16 | byte(g) << 8 | byte(b);
 }
 
+uint32_t temperatureColor(int celsius) {
+    if (celsius <= 0) return readableColor(215);
+    return readableColor(195 - std::min(celsius, 30) * 195 / 30);
+}
+
 void Renderer::configure(const Settings &changed) {
     if (changed.transition != settings.transition && mode == Mode::Time) preview = true;
     if (strcmp(changed.reminders, settings.reminders)) dismissed = 0;  // a new calendar counts afresh
@@ -63,6 +68,15 @@ void Renderer::showAnimation(int seconds) {
 }
 
 void Renderer::showDigital() { digitalPending = true; }
+
+void Renderer::showTemperature() { temperaturePending = true; }
+
+void Renderer::setTemperature(bool known, float celsius) {
+    const int rounded = known ? lroundf(celsius) : 0;
+    if (known != temperatureKnown || rounded != degrees) dirty = true;
+    temperatureKnown = known;
+    degrees = rounded;
+}
 
 void Renderer::startTimer(int seconds) { timerPending = std::min(seconds, MAX_TIMER); }
 
@@ -162,6 +176,18 @@ Renderer::Mode Renderer::chooseMode(const Moment &moment) {
         digitalUntil = now + DIGITAL_MS;
     }
     if (digital && reached(now, digitalUntil)) digital = false;
+    // In the middle of a minute: the new time and the digits of the full hour have had their turn.
+    if (settings.weather && settings.weatherEvery && moment.timeValid && moment.second >= 30 && moment.second < 35 &&
+        minuteOfDay % settings.weatherEvery == 0 && minuteOfDay != temperatureMinute) {
+        temperatureMinute = minuteOfDay;
+        temperaturePending = true;
+    }
+    if (temperaturePending) {
+        temperaturePending = false;
+        temperature = true;
+        temperatureUntil = now + settings.weatherShow * 1000;
+    }
+    if (temperature && (!temperatureKnown || reached(now, temperatureUntil))) temperature = false;
     if (showPending) {
         showPending = false;
         show = showSeconds > 0;
@@ -176,6 +202,7 @@ Renderer::Mode Renderer::chooseMode(const Moment &moment) {
     if (settings.on && !text.empty()) return Mode::Text;
     if (timer) return Mode::Timer;
     if (!settings.on) return Mode::Off;
+    if (temperature) return Mode::Temperature;
     if (digital) return Mode::Digital;
     if (show) return Mode::Show;
     return moment.timeValid ? Mode::Time : Mode::Waiting;
@@ -283,6 +310,24 @@ static Mask surroundings(const Mask &mask) {
     return out;
 }
 
+// The word of the plate, if it has one, and the number where there is more room
+void Renderer::buildTemperature(uint32_t wordColor, int brightness) {
+    constexpr int ROWS = 7;
+    const Plate &plate = plates[settings.plate];
+    Mask word;
+    for (int i = 0; i < extraWordCount(plate); i++)
+        if (!strncmp(plate.extra[i].name, "TEMPERATUR", 10)) findWords(plate, plate.extra[i].words, word);
+    int first = 0, last = SIZE - 1, top = (SIZE - ROWS) / 2;
+    while (first < SIZE && !word.rows[first]) first++;
+    while (last >= 0 && !word.rows[last]) last--;
+    if (first < SIZE) {
+        const int below = SIZE - 1 - last;
+        top = below >= first ? last + 1 + (below - ROWS + 1) / 2 : (first - ROWS) / 2;
+    }
+    paint(word, wordColor, brightness);
+    paint(temperatureDigits(degrees, top), settings.weatherColor ? temperatureColor(degrees) : wordColor, brightness);
+}
+
 void Renderer::buildScene(const Moment &moment) {
     const Plate &plate = plates[settings.plate];
     const int wordBrightness = night ? settings.wordNightBri : settings.wordDayBri;
@@ -309,6 +354,7 @@ void Renderer::buildScene(const Moment &moment) {
             break;
         }
         case Mode::Digital: paint(digitalTime(moment.hour, moment.minute), wordColor, wordBrightness); break;
+        case Mode::Temperature: buildTemperature(wordColor, wordBrightness); break;
         case Mode::Timer: paint(digitalTime(secondsLeft / 60, secondsLeft % 60), wordColor, wordBrightness); break;
         case Mode::Alarm:
             if (blink) {

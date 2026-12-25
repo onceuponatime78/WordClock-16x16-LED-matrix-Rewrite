@@ -62,8 +62,10 @@ std::string jsonString(const std::string &text) {
 }
 
 Json &Json::raw(const char *name, const std::string &json) {
-    if (!text.empty()) text += ',';
-    text += jsonString(name) + ':' + json;
+    if (text.size() > 1) text += ',';
+    text += jsonString(name);
+    text += ':';
+    text += json;
     return *this;
 }
 

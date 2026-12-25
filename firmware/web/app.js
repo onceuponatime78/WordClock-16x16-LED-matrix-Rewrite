@@ -22,7 +22,10 @@ const TEXTS = {
     mqttStates: { off: 'Nicht verbunden', connecting: 'Verbindung wird aufgebaut', connected: 'Verbunden', password: 'Der Broker lehnt Benutzer oder Passwort ab', unreachable: 'Der Broker ist nicht erreichbar', paused: 'Angehalten, weil die Uhr dabei mehrmals abgestürzt ist. Zum erneuten Versuch aus- und wieder einschalten' },
     backup: 'Sicherung', backupNote: 'Speichert alle Einstellungen in einer Datei, auch den Kalender. WLAN und Passwörter sind nicht enthalten.', backupSave: 'Datei speichern', backupLoad: 'Datei laden', backupAsk: 'Die Einstellungen aus „{0}“ übernehmen? Die jetzigen werden überschrieben.', backupBad: 'Das ist keine Sicherung dieser Uhr.', backupDone: 'Einstellungen übernommen',
     memoryLow: 'davon nie unter', crash: 'Absturzbericht herunterladen', crashNote: 'Die Uhr ist einmal abgestürzt und hat einen Bericht gespeichert. Er kann Passwörter enthalten, gib ihn also nicht öffentlich weiter.',
-    byTime: 'Feste Zeiten', bySun: 'Sonnenstand', place: 'Standort', placeHint: 'Breite und Länge, zum Beispiel 52.52, 13.40. In Google Maps: langer Druck auf den Ort', placeBad: 'Bitte so eingeben: 52.52, 13.40', sunDelay: 'Nacht beginnt nach Sonnenuntergang', sunToday: 'Heute ist von {0} bis {1} Tag.', sunAlways: 'Heute bleibt es durchgehend Tag.', sunNever: 'Heute bleibt es durchgehend Nacht.', sunNoPlace: 'Ohne Standort gelten die festen Zeiten.', doTimer: 'Küchentimer in Minuten', doTimerOff: 'Küchentimer stoppen',
+    weather: 'Außentemperatur', weatherHint: 'Aus dem Internet, für deinen Ort', weatherNote: 'Die Uhr zeigt zwischendurch die Temperatur draußen. Sie fragt dafür alle 15 Minuten Open-Meteo und schickt nur den Ort, auf etwa einen Kilometer gerundet und unverschlüsselt.', weatherOn: 'Außentemperatur abrufen', weatherEvery: 'Von selbst zeigen', everyMinutes: ['Alle {0} Minuten', 'Jede Minute', 'Nur auf Knopfdruck', 'Jede Stunde'], weatherShow: 'Dauer', weatherColor: 'Farbe je nach Temperatur', weatherColorNote: 'Von Blau bei Frost bis Rot bei Hitze', weatherNow: 'Jetzt zeigen',
+    weatherStates: { waiting: 'Die Temperatur wird abgerufen', failed: 'Open-Meteo ist gerade nicht erreichbar. Die Uhr versucht es weiter.' }, weatherIs: 'Draußen sind es {0}', weatherNoPlace: 'Suche zuerst deinen Ort.', weatherSource: 'Wetterdaten von', doTemperature: 'Außentemperatur zeigen',
+    placeSearch: 'Ort suchen', placeFind: 'Suchen', placeNone: 'Kein Ort gefunden', placeOffline: 'Die Suche ist nicht erreichbar. Du kannst Breite und Länge selbst eintragen.', placeSet: 'Eingestellt: {0}',
+    byTime: 'Feste Zeiten', bySun: 'Sonnenstand', place: 'Oder Breite und Länge', placeHint: 'Zum Beispiel 52.52, 13.40. In Google Maps: langer Druck auf den Ort', placeBad: 'Bitte so eingeben: 52.52, 13.40', sunDelay: 'Nacht beginnt nach Sonnenuntergang', sunToday: 'Heute ist von {0} bis {1} Tag.', sunAlways: 'Heute bleibt es durchgehend Tag.', sunNever: 'Heute bleibt es durchgehend Nacht.', sunNoPlace: 'Ohne Standort gelten die festen Zeiten.', doTimer: 'Küchentimer in Minuten', doTimerOff: 'Küchentimer stoppen',
     calendar: 'Kalender', calendarHint: 'Müllabfuhr, Geburtstage und andere Termine', calendarNote: 'An diesen Tagen leuchtet ein Zusatzwort von selbst. Tippe auf der Startseite auf das Wort, wenn es erledigt ist.', entries: ['{0} Termin', '{0} Termine'],
     trash: 'Müllabfuhr', birthday: 'Geburtstag', otherDate: 'Anderer Termin', word: 'Wort', repeat: 'Wiederholung', repeats: { 0: 'Einmal', 1: 'Jede Woche', 2: 'Alle 2 Wochen', 3: 'Alle 3 Wochen', 4: 'Alle 4 Wochen', 12: 'Jedes Jahr' },
     weekday: 'Wochentag', nextDate: 'Nächster Termin', date: 'Datum', lightFrom: 'Leuchtet ab', dayBefore: 'Am Tag davor', sameDay: 'Am selben Tag', lightUntil: 'Bis, am Tag selbst', binColor: 'Farbe, zum Beispiel die der Tonne', remove: 'Löschen', add: 'Hinzufügen', edit: 'Bearbeiten',
@@ -59,7 +62,10 @@ const TEXTS = {
     mqttStates: { off: 'Not connected', connecting: 'Connecting', connected: 'Connected', password: 'The broker refuses the user or the password', unreachable: 'The broker cannot be reached', paused: 'Stopped, because the clock crashed several times. Switch it off and on again for another attempt' },
     backup: 'Backup', backupNote: 'Saves all settings to a file, the calendar too. WiFi and passwords are not included.', backupSave: 'Save file', backupLoad: 'Load file', backupAsk: 'Use the settings from “{0}”? The present ones will be overwritten.', backupBad: 'This is not a backup of this clock.', backupDone: 'Settings restored',
     memoryLow: 'never below', crash: 'Download crash report', crashNote: 'The clock has crashed at some time and stored a report. It can contain passwords, so do not publish it.',
-    byTime: 'Fixed times', bySun: 'Sun', place: 'Location', placeHint: 'Latitude and longitude, for example 52.52, 13.40. In Google Maps: long press on the place', placeBad: 'Please enter it like this: 52.52, 13.40', sunDelay: 'Night begins after sunset', sunToday: 'Today the day lasts from {0} to {1}.', sunAlways: 'Today it stays day all the time.', sunNever: 'Today it stays night all the time.', sunNoPlace: 'Without a location the fixed times are used.', doTimer: 'Kitchen timer in minutes', doTimerOff: 'Stop the kitchen timer',
+    weather: 'Outside temperature', weatherHint: 'From the internet, for your place', weatherNote: 'Now and then the clock shows the temperature outside. It asks Open-Meteo every 15 minutes and sends only the place, rounded to about a kilometre and not encrypted.', weatherOn: 'Get the outside temperature', weatherEvery: 'Show by itself', everyMinutes: ['Every {0} minutes', 'Every minute', 'Only on request', 'Every hour'], weatherShow: 'Duration', weatherColor: 'Colour by temperature', weatherColorNote: 'From blue in frost to red in heat', weatherNow: 'Show now',
+    weatherStates: { waiting: 'Getting the temperature', failed: 'Open-Meteo cannot be reached at the moment. The clock keeps trying.' }, weatherIs: 'It is {0} outside', weatherNoPlace: 'Search for your place first.', weatherSource: 'Weather data by', doTemperature: 'Show the outside temperature',
+    placeSearch: 'Search for a place', placeFind: 'Search', placeNone: 'No place found', placeOffline: 'The search cannot be reached. You can enter latitude and longitude yourself.', placeSet: 'Set to: {0}',
+    byTime: 'Fixed times', bySun: 'Sun', place: 'Or latitude and longitude', placeHint: 'For example 52.52, 13.40. In Google Maps: long press on the place', placeBad: 'Please enter it like this: 52.52, 13.40', sunDelay: 'Night begins after sunset', sunToday: 'Today the day lasts from {0} to {1}.', sunAlways: 'Today it stays day all the time.', sunNever: 'Today it stays night all the time.', sunNoPlace: 'Without a location the fixed times are used.', doTimer: 'Kitchen timer in minutes', doTimerOff: 'Stop the kitchen timer',
     calendar: 'Calendar', calendarHint: 'Trash day, birthdays and other dates', calendarNote: 'On these days an extra word lights up by itself. Tap the word on the start page when it is done.', entries: ['{0} date', '{0} dates'],
     trash: 'Trash day', birthday: 'Birthday', otherDate: 'Other date', word: 'Word', repeat: 'Repeat', repeats: { 0: 'Once', 1: 'Every week', 2: 'Every 2 weeks', 3: 'Every 3 weeks', 4: 'Every 4 weeks', 12: 'Every year' },
     weekday: 'Weekday', nextDate: 'Next date', date: 'Date', lightFrom: 'Lights up from', dayBefore: 'The day before', sameDay: 'The same day', lightUntil: 'Until, on the day itself', binColor: 'Colour, for example that of the bin', remove: 'Delete', add: 'Add', edit: 'Edit',
@@ -100,7 +106,7 @@ const ZONES = [
 const SWATCHES = ['#ffc58a', '#fff1e0', '#ff9a3d', '#ff4b2e', '#ff6fa8', '#8f7bff', '#4fc3ff', '#5fe08a'];
 const PARTS = [
   ['WLED 16.1', 'EUPL-1.2', 'https://github.com/wled/WLED'], ['FastLED', 'MIT', 'https://github.com/FastLED/FastLED'],
-  ['ESPAsyncWebServer, AsyncTCP', 'LGPL-3.0', 'https://github.com/ESP32Async'], ['Adafruit NeoPixel', 'LGPL-3.0', 'https://github.com/adafruit/Adafruit_NeoPixel'],
+  ['ESPAsyncWebServer, AsyncTCP', 'LGPL-3.0', 'https://github.com/ESP32Async'],
   ['Arduino core for ESP32', 'LGPL-2.1', 'https://github.com/espressif/arduino-esp32'], ['ESP-IDF', 'Apache-2.0', 'https://github.com/espressif/esp-idf'],
 ];
 
@@ -127,6 +133,7 @@ const ICONS = {
   settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', wifi: 'M3 9a13 13 0 0 1 18 0M6.500 12.500a8 8 0 0 1 11 0M10 16a3 3 0 0 1 4 0M12 19h.01', security: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
   firmware: 'M12 15V4M8 8l4-4 4 4M5 15v5h14v-5', about: 'M12 11v6M12 7.500h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', copy: 'M9 9h11v11H9zM15 5H4v11',
   timer: 'M9 3h6M12 3v3M12 6a7.500 7.500 0 1 0 0 15 7.500 7.500 0 0 0 0-15zM12 10v4l2.500 1.500', mqtt: 'M5 19h.01M5 13a6 6 0 0 1 6 6M5 8a11 11 0 0 1 11 11M5 3a16 16 0 0 1 16 16',
+  weather: 'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v8',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h3', star: 'M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z',
 };
 function icon(name) {
@@ -550,8 +557,15 @@ const effectName = id => {
 // Seconds until the kitchen timer ends, 0 = it does not run
 const timerLeft = () => state.status.timer ? Math.max(0, state.status.timer - Math.floor((Date.now() - state.loaded) / 1000)) : 0;
 
+// "6.4 °C", or "" while it is not known
+const temperatureText = () => {
+  const { temperature } = state.status;
+  return typeof temperature === 'number' ? `${temperature.toLocaleString(language, { minimumFractionDigits: 1 })} °C` : '';
+};
+
 const HINTS = {
   timer: () => state.status.alarm ? t('timerDone') : timerLeft() ? t('timerLeft', clockText(timerLeft())) : t('timerHint'),
+  weather: () => temperatureText() || t('weatherHint'),
   mqtt: () => t('mqttStates')[state.status.mqtt],
   calendar: () => { const count = reminders().length; return count ? t('entries')[count === 1 ? 0 : 1].replace('{0}', count) : t('calendarHint'); },
   words: () => { const on = plate().words.filter((_, i) => wordOn(i)).length; return on ? t('wordsOn', on) : t('noWords'); },
@@ -597,22 +611,54 @@ function homePage() {
     slider({ label: t('brightness'), max: state.maxBrightness, format: percent, get: () => state.settings[current()], change: value => set({ [current()]: value }) }),
     limitNotice(),
     group(t('extraWords'), words),
-    linkList(['colors', 'animation', 'words', 'calendar', 'timer', 'text', 'smart', 'settings']),
+    linkList(['colors', 'animation', 'words', 'calendar', 'timer', 'weather', 'text', 'smart', 'settings']),
   ];
 }
 
 // Two decimals are exact to a kilometre, and nobody has to know more.
+// This page asks for the name of the place, the clock itself only knows the numbers.
 function placeField() {
+  const chosen = note(''), result = h('p', { class: 'error', role: 'status' }), list = h('div', { class: 'list' });
+  live(chosen, () => {
+    const { place, placeName } = state.settings;
+    chosen.hidden = !place;
+    chosen.textContent = t('placeSet', placeName || place.replace(',', ', '));
+  });
+  list.hidden = true;
+  const [searchField, name] = textField(t('placeSearch'), { type: 'search', required: true, minlength: '2', maxlength: '80', autocomplete: 'address-level2' });
+  const find = h('button', { class: 'button' }, t('placeFind'));
+  const search = h('form', { class: 'group', onsubmit: async event => {
+    event.preventDefault();
+    find.disabled = true;
+    result.textContent = '';
+    list.hidden = true;
+    try {
+      const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=8&format=json&language=${language}&name=${encodeURIComponent(name.value.trim())}`, { referrerPolicy: 'no-referrer', credentials: 'omit', signal: AbortSignal.timeout(10000) });
+      if (!response.ok) throw 0;
+      const found = (await response.json()).results || [];
+      if (!found.length) result.textContent = t('placeNone');
+      list.replaceChildren(...found.map(entry => {
+        const region = [...new Set([entry.admin1, entry.country])].filter(part => part && part !== entry.name).join(', ');
+        return h('button', { type: 'button', onclick: () => {
+          list.hidden = true;
+          name.value = '';
+          set({ place: [entry.latitude, entry.longitude].map(number => number.toFixed(2)).join(','), placeName: [...`${entry.name}`].slice(0, 23).join('') });
+        } }, h('span', {}, entry.name, h('br'), h('small', {}, region)));
+      }));
+      list.hidden = !found.length;
+    } catch { result.textContent = t('placeOffline'); }
+    find.disabled = false;
+  } }, searchField, h('div', { class: 'actions' }, find));
   const problem = h('span', { class: 'error', role: 'alert' });
   const [field, input] = textField(t('place'), { inputmode: 'text', placeholder: '52.52, 13.40', onchange: () => {
     const numbers = input.value.trim().split(/\s*,\s*|\s+/).map(Number);
     const good = !input.value.trim() || (numbers.length === 2 && Math.abs(numbers[0]) <= 90 && Math.abs(numbers[1]) <= 180);
     problem.textContent = good ? '' : t('placeBad');
-    if (good) set({ place: input.value.trim() ? numbers.map(number => number.toFixed(2)).join(',') : '' });
+    if (good) set({ place: input.value.trim() ? numbers.map(number => number.toFixed(2)).join(',') : '', placeName: '' });
   } }, h('span', {}, t('placeHint')));
   field.append(problem);
   live(input, () => { if (document.activeElement !== input && !problem.textContent) input.value = state.settings.place.replace(',', ', '); });
-  return field;
+  return h('div', { class: 'group' }, chosen, search, result, list, field);
 }
 
 function colorsPage() {
@@ -870,7 +916,7 @@ function smartPage() {
     const commands = [
       ['doOn', 'on'], ['doOff', 'off'], ['doBri', 'brightness?value=40'], ['doBriAuto', 'brightness/auto'], ['doColor', 'color?words=ffc58a&background=000000'],
       ['doWord', `word?name=${word}&on=1&color=ff3b30`], ['doWordOff', `word?name=${word}&on=0`], ['doText', `text?text=${encodeURIComponent(t('sampleText'))}&color=7fd4ff&brightness=60`],
-      ['doEffect', 'effect?name=Polar%20Lights'], ['doEffectOff', 'effect/off'], ['doShow', 'show?seconds=20'], ['doTime', 'time'], ['doTimer', 'timer?minutes=5'], ['doTimerOff', 'timer/off'], ['doStatus', 'status'],
+      ['doEffect', 'effect?name=Polar%20Lights'], ['doEffectOff', 'effect/off'], ['doShow', 'show?seconds=20'], ['doTime', 'time'], ['doTimer', 'timer?minutes=5'], ['doTimerOff', 'timer/off'], ['doTemperature', 'temperature'], ['doStatus', 'status'],
     ];
     list.replaceChildren(...commands.map(([label, path]) => {
       const url = `${base}/do/${path}${key ? `${path.includes('?') ? '&' : '?'}token=${key}` : ''}`;
@@ -951,6 +997,27 @@ function timerPage() {
     h('div', { class: 'presets' }, [1, 3, 5, 8, 10, 15, 20, 30].map(minutes => button(t('minutes', minutes), () => run(minutes * 60)))),
     h('form', { class: 'group', onsubmit: event => { event.preventDefault(); run(input.value * 60); } }, field, h('div', { class: 'actions' }, h('button', { class: 'button main' }, t('timerStart')))),
   ];
+}
+
+function weatherPage() {
+  const status = h('p', { role: 'status' });
+  live(status, () => {
+    const { settings, status: now } = state;
+    status.hidden = !settings.weather;
+    status.className = settings.place && now.weather === 'failed' && !temperatureText() ? 'error' : '';
+    status.textContent = !settings.place ? t('weatherNoPlace') : temperatureText() ? t('weatherIs', temperatureText()) : t('weatherStates')[now.weather] || t('weatherStates').waiting;
+  });
+  const [often, minute, never, hour] = t('everyMinutes');
+  const every = select([0, 1, 2, 5, 10, 15, 30, 60].map(value => [value, value === 0 ? never : value === 1 ? minute : value === 60 ? hour : often.replace('{0}', value)]),
+    () => state.settings.weatherEvery, value => set({ weatherEvery: +value }), t('weatherEvery'));
+  const show = button(t('weatherNow'), () => post('/api/temperature'), 'main');
+  live(show, () => { show.disabled = !temperatureText() || !state.settings.on; });
+  const options = h('div', { class: 'group' }, placeField(), h('label', { class: 'field' }, t('weatherEvery'), every),
+    slider({ name: 'weatherShow', label: t('weatherShow'), min: 3, max: 30, format: value => t('seconds', value) }),
+    rows(toggle('weatherColor', t('weatherColor'), t('weatherColorNote'))), h('div', { class: 'actions' }, show));
+  live(options, () => { options.hidden = !state.settings.weather; });
+  return [note(t('weatherNote')), rows(toggle('weather', t('weatherOn'))), status, options,
+    h('p', { class: 'note' }, `${t('weatherSource')} `, h('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener noreferrer' }, 'Open-Meteo.com'), ' (CC BY 4.0)')];
 }
 
 function mqttPage() {
@@ -1105,7 +1172,7 @@ function aboutPage() {
   ];
 }
 
-const PAGES = { colors: colorsPage, animation: animationPage, words: wordsPage, calendar: calendarPage, timer: timerPage, mqtt: mqttPage, text: textPage, smart: smartPage, settings: settingsPage, wifi: wifiPage, security: securityPage, firmware: firmwarePage, about: aboutPage };
+const PAGES = { colors: colorsPage, animation: animationPage, words: wordsPage, calendar: calendarPage, timer: timerPage, weather: weatherPage, mqtt: mqttPage, text: textPage, smart: smartPage, settings: settingsPage, wifi: wifiPage, security: securityPage, firmware: firmwarePage, about: aboutPage };
 const PARENT = { wifi: 'settings', mqtt: 'settings', security: 'settings', firmware: 'settings', about: 'settings' };
 
 function route() {

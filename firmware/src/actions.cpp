@@ -123,6 +123,13 @@ std::string runAction(const std::string &action, const Params &params) {
     if (action == "effect/off") return applySettings({{"fx", "off"}});
     if (action == "show") return startShow(params);
     if (action == "time") return sendCommand({Command::Digital}) ? "" : "busy";
+    if (action == "temperature") {
+        {
+            Lock lock(shared.mutex);
+            if (shared.report.temperature == "null") return "temperature is not known";
+        }
+        return sendCommand({Command::Temperature}) ? "" : "busy";
+    }
     if (action == "timer") return startTimer(params);
     if (action == "timer/off") return sendCommand({Command::Timer, 0}) ? "" : "busy";
     return UNKNOWN_ACTION;

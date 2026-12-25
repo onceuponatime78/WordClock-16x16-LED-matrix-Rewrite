@@ -29,6 +29,7 @@ options.add_argument("--time", help="start time, for example 10:24")
 options.add_argument("--setup", action="store_true", help="new clock without WiFi")
 options.add_argument("--password", default="", help="web password")
 options.add_argument("--set", default="", help="settings, for example 'plate=1&fx=on'")
+options.add_argument("--temperature", type=float, default=6.4, help="outside, in degrees Celsius")
 options = options.parse_args()
 
 
@@ -88,7 +89,12 @@ class Clock:
             self.core.stdin.flush()
             return self.core.stdout.readline().rstrip("\n")
 
+    def temperature(self):
+        settings = json.loads(self.command("settings"))
+        return options.temperature if settings["weather"] and settings["place"] else "none"
+
     def frame(self):
+        self.command(f"temperature {self.temperature()}")
         now = time.localtime(time.time() + self.offset)
         ms = int((time.monotonic() - self.start) * 1000)
         line = f"frame {ms} {int(self.time_valid)} {now.tm_hour} {now.tm_min} {now.tm_sec} {random.getrandbits(31)} {date(now.tm_year, now.tm_mon, now.tm_mday).toordinal() - 719163} {now.tm_gmtoff // 60}"
@@ -114,6 +120,7 @@ class Clock:
                 "version": "mock", "time": time.strftime("%H:%M", now) if self.time_valid else "", "timeValid": self.time_valid,
                 "sentence": sentence, "night": night == "1", "effect": int(effect), "limit": int(limit), "reminded": int(reminded),
                 "timer": self.timer, "alarm": alarm == "1", "dayStart": int(day_start), "dayEnd": int(day_end),
+                "temperature": None if self.temperature() == "none" else self.temperature(), "weather": "off" if self.temperature() == "none" else "ok",
                 "mqtt": ("connected" if settings["mqttHost"] != "nowhere" else "unreachable") if settings["mqtt"] and settings["mqttHost"] else "off",
                 "hasMqttPassword": self.mqtt_password,
                 "network": network, "wifiResult": self.wifi_result, "address": "192.168.4.1" if network != "online" else "192.168.1.42",
@@ -222,7 +229,7 @@ class Handler(BaseHTTPRequestHandler):
                 clock.mqtt_password = bool(params["mqttPassword"])
             clock.revision += 1
             answer = {"revision": clock.revision}
-            if any(name.startswith("mqtt") for name in params):
+            if any(name.startswith(("mqtt", "weather", "place")) for name in params):
                 clock.revision += 1  # the status changes a little later
             return self.answer(200, answer)
         if path == "/api/text":
@@ -231,6 +238,8 @@ class Handler(BaseHTTPRequestHandler):
             clock.command("show " + params["seconds"])
         elif path == "/api/digital":
             clock.command("digital")
+        elif path == "/api/temperature":
+            clock.command("temperature")
         elif path == "/api/timer":
             clock.command("timer " + params["seconds"])
         elif path == "/api/dismiss":

@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")"
 mkdir -p build
-CORE="../src/plates.cpp ../src/font.cpp ../src/settings.cpp ../src/reminders.cpp ../src/sun.cpp ../src/mqtt_messages.cpp ../src/renderer.cpp ../src/text_tools.cpp"
+CORE="../src/plates.cpp ../src/font.cpp ../src/settings.cpp ../src/reminders.cpp ../src/sun.cpp ../src/weather.cpp ../src/mqtt_messages.cpp ../src/renderer.cpp ../src/text_tools.cpp"
 
 # The time functions of the sketch of 2023, unchanged, to compare the four old plates with them.
 sed -n '/^uint32_t colorRGB;/,/^\/\/ # Background color function/p' ../../Code/Code.ino > build/sketch_2023.inc
@@ -21,7 +21,7 @@ import json, sys
 for line in open(sys.argv[1], encoding="utf-8"):
     message = json.loads(line)
     parts = message["components"]
-    assert message["device"]["identifiers"] and message["origin"]["name"] and len(parts) == 22 and len(line) < 9000
+    assert message["device"]["identifiers"] and message["origin"]["name"] and len(parts) == 23 and len(line) < 9000
     assert len(parts["light"]["effect_list"]) == 209
     ids = [part["unique_id"] for part in parts.values() if len(part) > 1]
     assert len(ids) == len(set(ids)) and all(part["platform"] for part in parts.values())

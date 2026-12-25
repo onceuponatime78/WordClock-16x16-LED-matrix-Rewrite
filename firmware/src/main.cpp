@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // WordClock 16x16. The loop task owns the LEDs, the WiFi, the time and the flash.
-#include <Adafruit_NeoPixel.h>
 #include <Arduino.h>
 #include <esp_ota_ops.h>
 #include <esp_random.h>
@@ -8,12 +7,16 @@
 #include <sys/time.h>
 #include <time.h>
 
+#include <new>
+
 #include "animation.h"
+#include "leds.h"
 #include "mqtt_link.h"
 #include "wifi_link.h"
 #include "renderer.h"
 #include "shared.h"
 #include "store.h"
+#include "weather_link.h"
 #include "web.h"
 
 constexpr int LED_PIN = 32, BUTTON_PIN = 0;
@@ -24,13 +27,14 @@ SET_LOOP_TASK_STACK_SIZE(16 * 1024);  // some effects need it
 
 Shared shared;
 
-static Adafruit_NeoPixel strip(Renderer::PIXELS, LED_PIN, NEO_GRB + NEO_KHZ800);
 static Renderer renderer;
 static Animation animation;
 static WifiLink network;
 static Store store;
+static Weather weather{false, 0, "off"};
 static Settings settings;  // copy of shared.settings for this task
 static uint32_t knownRevision = 0, restartAt = 0;
+static bool erased = false;  // by the factory reset: nothing may be saved any more
 
 // Keeps the new firmware on probation: see confirmFirmware()
 extern "C" bool verifyRollbackLater() { return true; }
@@ -52,10 +56,10 @@ static void applyTime() {
         tzset();
     }
     if (offline == settings.offline && server == settings.ntp) return;
+    esp_sntp_stop();  // it uses the text in `server`
     offline = settings.offline;
     server = settings.ntp;
-    if (offline) esp_sntp_stop();
-    else configTzTime(zone.c_str(), server.c_str());
+    if (!offline) configTzTime(zone.c_str(), server.c_str());
 }
 
 static void applySettings(uint32_t now) {
@@ -66,7 +70,7 @@ static void applySettings(uint32_t now) {
 }
 
 static void restart() {
-    store.save(settings);
+    if (!erased) store.save(settings);
     ESP.restart();
 }
 
@@ -75,6 +79,7 @@ static void execute(const Command &command, uint32_t now) {
         case Command::Text: renderer.showText(command.text, command.color, command.value); break;
         case Command::Show: renderer.showAnimation(command.value); break;
         case Command::Digital: renderer.showDigital(); break;
+        case Command::Temperature: renderer.showTemperature(); break;
         case Command::Timer: renderer.startTimer(command.value); break;
         case Command::Dismiss: renderer.dismissReminder(command.value); break;
         case Command::Brightness: renderer.limitBrightness(command.value); break;
@@ -95,7 +100,9 @@ static void execute(const Command &command, uint32_t now) {
         case Command::Restart: restartAt = now + RESTART_DELAY_MS; break;
         case Command::FactoryReset:
             store.erase();
-            ESP.restart();
+            erased = true;
+            restartAt = now + RESTART_DELAY_MS;  // the web page gets its answer first
+            break;
     }
 }
 
@@ -109,7 +116,10 @@ static void takeOver(uint32_t now) {
         knownRevision = shared.revision;
         if (changed) settings = shared.settings;
     }
-    if (changed) applySettings(now);
+    if (changed) {
+        applySettings(now);
+        store.changed(now);
+    }
     for (const Command &command : commands) execute(command, now);
 }
 
@@ -167,10 +177,10 @@ static void draw(const Moment &moment) {
     for (int row = 0; row < SIZE; row++) {
         for (int column = 0; column < SIZE; column++) {
             const Rgb &pixel = pixels[row * SIZE + column];
-            strip.setPixelColor(ledIndex(row, column), pixel.r, pixel.g, pixel.b);
+            setLed(ledIndex(row, column), pixel.r, pixel.g, pixel.b);
         }
     }
-    strip.show();
+    showLeds();
     Lock lock(shared.mutex);
     memcpy(shared.frame, pixels, sizeof(shared.frame));
 }
@@ -194,6 +204,12 @@ static void report(const Moment &moment) {
     report.timerEnd = renderer.timerEndsAt();
     report.alarm = renderer.alarm();
     report.day = renderer.day();
+    report.weather = weather.status;
+    if (weather.known) {
+        char text[12];
+        snprintf(text, sizeof(text), "%.1f", weather.celsius);
+        report.temperature = text;
+    }
 
     Lock lock(shared.mutex);
     const Report &old = shared.report;
@@ -202,7 +218,8 @@ static void report(const Moment &moment) {
                       old.time != report.time || old.sentence != report.sentence || old.night != report.night ||
                       old.brightnessLimit != report.brightnessLimit || old.effect != report.effect ||
                       old.reminded != report.reminded || old.timerEnd != report.timerEnd || old.alarm != report.alarm ||
-                      old.day.start != report.day.start || old.day.end != report.day.end;
+                      old.day.start != report.day.start || old.day.end != report.day.end ||
+                      old.temperature != report.temperature || strcmp(old.weather, report.weather);
     // Settings stay as they are, so this task does not have to take them over again.
     if (news && knownRevision == shared.revision) knownRevision++;
     if (news) shared.changed();
@@ -219,8 +236,7 @@ static void showAddressOnce() {
 void setup() {
     Serial.begin(115200);
     pinMode(BUTTON_PIN, INPUT_PULLUP);
-    strip.begin();
-    strip.show();
+    beginLeds(LED_PIN);
 
     settings = store.load();
     shared.settings = settings;
@@ -229,15 +245,12 @@ void setup() {
     startWebServer();
 }
 
-void loop() {
-    static uint32_t frameAt = 0, reportAt = 0;
-    const uint32_t now = millis();
-    const uint32_t passed = now - frameAt;
-    if (passed < FRAME_MS) return delay(FRAME_MS - passed);
-    frameAt = passed < 2 * FRAME_MS ? frameAt + FRAME_MS : now;
-
+static void step(uint32_t now) {
+    static uint32_t reportAt = 0;
     takeOver(now);
     network.update(settings, now);
+    weather = updateWeather(settings, network.online(), now);
+    renderer.setTemperature(weather.known, weather.celsius);
     showAddressOnce();
     showProgress(now);
     const Moment moment = currentMoment(now);
@@ -245,8 +258,22 @@ void loop() {
     if (now - reportAt >= REPORT_MS) {
         reportAt = now;
         report(moment);
+        network.freeClosedConnections();
     }
-    store.update(settings, now);
+    if (!erased) store.update(settings, now);
     confirmFirmware(now);
     if (restartAt && int32_t(now - restartAt) >= 0) restart();
+}
+
+void loop() {
+    static uint32_t frameAt = 0;
+    const uint32_t now = millis();
+    const uint32_t passed = now - frameAt;
+    if (passed < FRAME_MS) return delay(FRAME_MS - passed);
+    frameAt = passed < 2 * FRAME_MS ? frameAt + FRAME_MS : now;
+    try {
+        step(now);
+    } catch (const std::bad_alloc &) {  // one picture less; the memory is short only for a moment
+        log_e("out of memory");
+    }
 }

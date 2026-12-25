@@ -68,6 +68,7 @@ const Field fields[] = {
     FIELD(dayEnd, U16, User, 0, 1439, 22 * 60),
     SWITCH(sun, false),
     TEXT(place, User, "", validPlace),
+    TEXT(placeName, User, "", nullptr),
     FIELD(sunDelay, U8, User, 0, 240, 0),
     SWITCH(random, false),
 
@@ -105,6 +106,11 @@ const Field fields[] = {
     BRIGHTNESS(textBri, 25),
     SWITCH(digital, false),
     SWITCH(showIp, true),
+
+    SWITCH(weather, false),
+    FIELD(weatherEvery, U8, User, 0, 60, 5),
+    FIELD(weatherShow, U8, User, 3, 30, 8),
+    SWITCH(weatherColor, true),
 
     TEXT(ntp, User, "pool.ntp.org", validHost),
     TEXT(tz, User, "CET-1CEST,M3.5.0,M10.5.0/3", validTimeZone),

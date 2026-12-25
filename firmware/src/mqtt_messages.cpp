@@ -68,6 +68,7 @@ std::string mqttDiscovery(const Settings &s, const std::string &id, const std::s
     append("alarm", entity("binary_sensor", "alarm").add("name", "Timer finished").add("icon", "mdi:timer-alert").add("value_template", value("alarm")));
     append("show", entity("button", "show").add("name", "Show").add("icon", "mdi:creation").add("command_topic", set + "show"));
     append("digits", entity("button", "digits").add("name", "Time in digits").add("icon", "mdi:numeric").add("command_topic", set + "digits"));
+    append("temperature", entity("button", "temperature").add("name", "Outside temperature").add("icon", "mdi:thermometer").add("command_topic", set + "temperature"));
 
     Json light = entity("light", "light");
     light.raw("name", "null").add("icon", "mdi:clock-digital");  // no name of its own: the main function of the device
@@ -131,6 +132,8 @@ bool mqttCommand(const std::string &command, const std::string &payload, bool ni
         action = "show";
     } else if (command == "digits") {
         action = "time";
+    } else if (command == "temperature") {
+        action = "temperature";
     } else {
         return false;
     }

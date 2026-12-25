@@ -75,6 +75,7 @@ Every command is a simple GET request that answers `OK` or a short error. The pa
 | `/do/show?seconds=20` | animation without words |
 | `/do/time` | time in large digits |
 | `/do/timer?minutes=5&seconds=30`, `/do/timer/off` | kitchen timer; one of the two values is enough |
+| `/do/temperature` | outside temperature, if it is known |
 | `/do/status` | state as JSON |
 
 With a password set, add `token=…` from the page *Smart Home* (it can be renewed there), or use HTTP Basic with any user name and the password.
@@ -100,9 +101,15 @@ Other programs can use the same topics. `<id>` are the last six digits of the MA
 | `wordclock/<id>/set/word/<n>` | extra word number n of the plate, `ON`, `OFF` |
 | `wordclock/<id>/set/text` | scrolling text |
 | `wordclock/<id>/set/timer` | minutes, `0` stops the timer |
-| `wordclock/<id>/set/show`, `.../digits` | anything: show, time in digits |
+| `wordclock/<id>/set/show`, `.../digits`, `.../temperature` | anything: show, time in digits, outside temperature |
 
 The connection is not encrypted, so the broker should be in your own network.
+
+## Outside temperature
+
+Switch it on under *Outside temperature* and search for your place. The clock then asks [Open-Meteo](https://open-meteo.com/) every 15 minutes, by plain
+HTTP, and sends only the place, rounded to two decimals (about a kilometre). The search by name goes from your browser to the same service. If there is no answer for two
+hours, the clock shows no temperature instead of an old one. Open-Meteo is free for non-commercial use, its data are licensed under CC BY 4.0.
 
 ## Development
 
@@ -118,6 +125,8 @@ clock, `--password` sets a password.
 | Path | Content |
 |---|---|
 | `src/main.cpp` | loop task: LEDs, time, commands, flash |
+| `src/leds.*` | output to the LED chain |
+| `src/boot_clock.cpp` | keeps early ESP32 chips from hanging at a restart |
 | `src/web.*`, `src/auth.*` | web server, passwords and sessions |
 | `src/actions.*` | what the smart home addresses and MQTT can do |
 | `src/mqtt_link.*`, `src/mqtt_messages.*` | connection to the broker, messages |
@@ -125,6 +134,7 @@ clock, `--password` sets a password.
 | `src/plates.*` | letters, words and sentences of the plates |
 | `src/renderer.*`, `src/font.*`, `src/animation.*` | what the LEDs show |
 | `src/reminders.*`, `src/sun.*` | calendar, sunrise and sunset |
+| `src/weather.*`, `src/weather_link.*` | outside temperature: question and answer, connection |
 | `src/settings.*`, `src/store.*` | all settings in one table, saving |
 | `src/shared.h` | the data that the loop task and the web server exchange |
 | `lib/wled_fx` | the WLED effects |
@@ -152,6 +162,5 @@ The models themselves are not included.
 | [WLED 16.1](https://github.com/wled/WLED) | EUPL-1.2 | effects, in `lib/wled_fx`, changes listed there |
 | [FastLED](https://github.com/FastLED/FastLED) | MIT | colour functions inside `lib/wled_fx` |
 | [ESPAsyncWebServer](https://github.com/ESP32Async/ESPAsyncWebServer), [AsyncTCP](https://github.com/ESP32Async/AsyncTCP) | LGPL-3.0 | web server |
-| [Adafruit NeoPixel](https://github.com/adafruit/Adafruit_NeoPixel) | LGPL-3.0 | LEDs |
 | [Arduino core for ESP32](https://github.com/espressif/arduino-esp32) | LGPL-2.1 | platform |
 | [ESP-IDF](https://github.com/espressif/esp-idf) | Apache-2.0 | platform |

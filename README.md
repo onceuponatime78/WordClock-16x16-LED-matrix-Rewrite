@@ -52,11 +52,12 @@ This firmware supports the plates in this table. Choose yours under *Settings â†
 - Calendar: the word for trash day lights up from the evening before in the colour of the bin, every 1 to 4 weeks; also for birthdays and single dates. Tap the word when it is done
 - Your own messages as scrolling text
 - Kitchen timer with a countdown in large digits
+- Outside temperature every few minutes, for the place of your choice, from blue in frost to red in heat
 
 **Web interface**
 - Live view of the clock with the letters of your front plate
 - For phone and computer, dark and light, in English and German
-- No app, no cloud, no telemetry
+- No app, no account, no telemetry. The only outside services are the time server and, if you switch it on, [Open-Meteo](https://open-meteo.com/) for the temperature
 
 **Smart home**
 - [MQTT](firmware/README.md#mqtt-and-home-assistant): Home Assistant finds the clock by itself, with display, brightness, colour, effects, words, text and timer

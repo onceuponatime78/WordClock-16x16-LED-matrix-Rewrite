@@ -2,9 +2,10 @@
 #include "store.h"
 
 #include <Preferences.h>
+#include <string.h>
 
 constexpr char NAMESPACE[] = "wordclock-gpl";
-constexpr uint32_t QUIET_MS = 3000, LONGEST_MS = 15000;
+constexpr uint32_t QUIET_MS = 3000, LONGEST_MS = 15000, RETRY_MS = 600000;
 
 static bool sameSettings(const Settings &a, const Settings &b) {
     for (int i = 0; i < fieldCount; i++)
@@ -25,34 +26,40 @@ Settings Store::load() {
         }
         flash.end();
     }
-    saved = latest = s;
+    saved = s;
     return s;
 }
 
-void Store::update(const Settings &current, uint32_t now) {
-    if (!sameSettings(current, latest)) {
-        latest = current;
-        changedAt = now;
-        if (!waiting) firstChangeAt = now;
-        waiting = true;
-    }
-    if (waiting && (now - changedAt >= QUIET_MS || now - firstChangeAt >= LONGEST_MS)) save(current);
+void Store::changed(uint32_t now) {
+    changedAt = now;
+    if (!waiting) firstChangeAt = now;
+    waiting = true;
+    failed = false;
 }
 
-void Store::save(const Settings &current) {
-    waiting = false;
-    latest = current;
-    if (sameSettings(current, saved)) return;
+void Store::update(const Settings &current, uint32_t now) {
+    if (!waiting) return;
+    const uint32_t quiet = now - changedAt;
+    if (failed ? quiet < RETRY_MS : quiet < QUIET_MS && now - firstChangeAt < LONGEST_MS) return;
+    failed = !save(current);
+    waiting = failed;
+    changedAt = now;
+}
+
+bool Store::save(const Settings &current) {
+    if (sameSettings(current, saved)) return true;
     Preferences flash;
-    if (!flash.begin(NAMESPACE, false)) return;
+    if (!flash.begin(NAMESPACE, false)) return false;
+    bool good = true;
     for (int i = 0; i < fieldCount; i++) {
         const Field &f = fields[i];
         if (sameField(current, saved, f)) continue;
-        if (f.type == Field::Text) flash.putString(f.name, fieldText(current, f));
-        else flash.putUInt(f.name, fieldNumber(current, f));
+        if (f.type == Field::Text) good &= flash.putString(f.name, fieldText(current, f)) == strlen(fieldText(current, f));
+        else good &= flash.putUInt(f.name, fieldNumber(current, f)) > 0;
     }
     flash.end();
-    saved = current;
+    if (good) saved = current;
+    return good;
 }
 
 void Store::erase() {
@@ -61,6 +68,6 @@ void Store::erase() {
         flash.clear();
         flash.end();
     }
-    saved = latest = defaultSettings();
-    waiting = false;
+    saved = defaultSettings();
+    waiting = failed = false;
 }

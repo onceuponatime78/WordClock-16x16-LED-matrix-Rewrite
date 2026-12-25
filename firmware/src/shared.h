@@ -10,13 +10,14 @@
 #include "settings.h"
 
 constexpr char HOSTNAME[] = "wordclock";
-constexpr char VERSION[] = "1.3.3";  // see CHANGELOG.md
+constexpr char VERSION[] = "1.4.0";  // see CHANGELOG.md
 
 struct Command {
     enum Type : uint8_t {
         Text,         // text, color, value = brightness
         Show,         // value = seconds
         Digital,
+        Temperature,
         Timer,        // value = seconds, 0 = stop
         Dismiss,      // value = extra word whose reminder is done
         Brightness,   // value = limit or -1
@@ -50,6 +51,8 @@ struct Report {
     uint32_t timerEnd = 0;
     bool alarm = false;
     DayTimes day{};
+    std::string temperature = "null";     // JSON, degrees Celsius
+    const char *weather = "off";          // off, waiting, ok, failed
     const char *mqtt = "";                // copied from Shared::mqtt
     int effect = 0;                       // the one that runs, may differ from the setting
 };

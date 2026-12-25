@@ -88,6 +88,9 @@ int main() {
             renderer.showAnimation(atoi(rest.c_str()));
         } else if (command == "digital") {
             renderer.showDigital();
+        } else if (command == "temperature") {
+            if (rest.empty()) renderer.showTemperature();
+            else renderer.setTemperature(rest != "none", atof(rest.c_str()));
         } else if (command == "timer") {
             renderer.startTimer(atoi(rest.c_str()));
         } else if (command == "dismiss") {

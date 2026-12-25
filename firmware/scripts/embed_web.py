@@ -20,7 +20,7 @@ def build_page(web):
         assert page.count(marker) == 1, f"{marker} must be in index.html once"
         page = page.replace(marker, f"<{tag}>{text}</{tag}>")
     policy = (
-        "default-src 'none'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'self'; "
+        "default-src 'none'; connect-src 'self' https://geocoding-api.open-meteo.com; img-src data:; base-uri 'none'; form-action 'self'; "
         f"frame-ancestors 'none'; style-src 'sha256-{hashes['style']}'; script-src 'sha256-{hashes['script']}'"
     )
     return page.encode(), policy

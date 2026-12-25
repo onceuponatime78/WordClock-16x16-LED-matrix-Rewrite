@@ -23,7 +23,8 @@ struct Settings {
     bool night;
     uint16_t dayStart, dayEnd;  // minutes after midnight
     bool sun;                   // sunrise and sunset instead
-    char place[24];             // latitude,longitude
+    char place[24];             // latitude,longitude; for the weather, too
+    char placeName[96];         // only for the page
     uint8_t sunDelay;           // the night begins so many minutes after sunset
     bool random;
 
@@ -45,6 +46,11 @@ struct Settings {
     uint32_t textColor;
     uint8_t textBri;
     bool digital, showIp;
+
+    bool weather;          // temperature outside, from Open-Meteo
+    uint8_t weatherEvery;  // minutes, 0 = only on request
+    uint8_t weatherShow;   // seconds
+    bool weatherColor;     // from blue to red
 
     char ntp[64], tz[64];
     bool offline;  // own access point instead of a router

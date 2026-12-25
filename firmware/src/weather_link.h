@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Asks Open-Meteo for the temperature outside every 15 minutes, in a short-lived task of its own.
+#pragma once
+#include <stdint.h>
+
+#include "settings.h"
+
+struct Weather {
+    bool known;          // and not too old
+    float celsius;
+    const char *status;  // off, waiting, ok, failed
+};
+
+// Only for the loop task
+Weather updateWeather(const Settings &settings, bool online, uint32_t now);

@@ -7,12 +7,13 @@ class Store {
 public:
     Settings load();
     // Writes changes after a quiet moment, so that a slider does not wear out the flash.
+    void changed(uint32_t now);
     void update(const Settings &current, uint32_t now);
-    void save(const Settings &current);
+    bool save(const Settings &current);  // false: the flash did not take everything
     void erase();
 
 private:
-    Settings saved, latest;
+    Settings saved;
     uint32_t changedAt = 0, firstChangeAt = 0;
-    bool waiting = false;
+    bool waiting = false, failed = false;
 };

@@ -4,6 +4,15 @@ This firmware has its own version numbers. They have nothing to do with the V1 t
 The last number stands for corrections, the middle one for new functions, the first one for changes after which the
 clock has to be set up again.
 
+## 1.4.0
+
+- Outside temperature: shown every few minutes together with the word TEMPERATURE, coloured by temperature. Data by Open-Meteo, off by default
+- Search for your place by name, also for sunrise and sunset
+- Early ESP32 chips no longer hang for some seconds at every third restart. After an update such a hang brought the old
+  version back
+- 30 KB more free memory; many requests at the same time no longer crash the clock
+- If the flash does not take a setting, the clock tries again
+
 ## 1.3.3
 
 - MQTT needs much less memory when it connects

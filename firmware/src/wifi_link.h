@@ -23,6 +23,10 @@ public:
     bool accessPoint() const { return apRunning; }
     std::string address() const;
 
+    // lwIP remembers every closed connection for two minutes, 250 bytes each. A page that shows the moving
+    // clock makes six of them per second. The newest ones are enough.
+    static void freeClosedConnections();
+
 private:
     void startAccessPoint(const char *password);
     void stopAccessPoint();

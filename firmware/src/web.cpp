@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <new>
 
 #include "actions.h"
 #include "animation.h"
@@ -21,6 +22,7 @@
 namespace {
 
 constexpr size_t MAX_BODY = 4096;
+constexpr size_t MIN_FREE = 24 * 1024, MIN_BLOCK = 12 * 1024;  // below that a request is refused, the browser tries again
 constexpr char FIRMWARE_URL[] = "/api/firmware";
 constexpr char COOKIE[] = "session=";
 
@@ -45,7 +47,7 @@ void send(Request *request, int code, const char *type, std::string text, const 
     request->send(response);
 }
 
-void sendJson(Request *request, const Json &json, const std::string &cookie = "") { send(request, 200, "application/json", json.str(), cookie); }
+void sendJson(Request *request, Json json, const std::string &cookie = "") { send(request, 200, "application/json", json.take(), cookie); }
 
 void sendError(Request *request, int code, const std::string &error) {
     Json json;
@@ -74,25 +76,31 @@ void sendEffects(Request *request) {
         bool first = true;
     };
     auto state = std::make_shared<State>();
-    auto *response = request->beginChunkedResponse("application/json", [state](uint8_t *to, size_t room, size_t) {
+    auto *response = request->beginChunkedResponse("application/json", [state](uint8_t *to, size_t room, size_t) -> size_t {
         size_t filled = 0;
-        const int count = WledFx::effectCount();
-        while (filled < room) {
-            if (state->sent == state->piece.size()) {
-                if (++state->next > count) break;
-                state->sent = 0;
-                state->piece.clear();
-                if (state->next == count) {
-                    state->piece = std::string("],\"palettes\":") + WledFx::paletteNames() + "}";
-                } else if (const char *info = WledFx::info(state->next)) {
-                    state->piece = (state->first ? "[" : ",[") + std::to_string(state->next) + "," + jsonString(info) + "]";
-                    state->first = false;
+        try {
+            const int count = WledFx::effectCount();
+            while (filled < room) {
+                if (state->sent == state->piece.size()) {
+                    if (++state->next > count) break;
+                    state->sent = 0;
+                    state->piece.clear();
+                    if (state->next == count) {
+                        state->piece = "],\"palettes\":";
+                        state->piece += WledFx::paletteNames();
+                        state->piece += '}';
+                    } else if (const char *info = WledFx::info(state->next)) {
+                        state->piece = (state->first ? "[" : ",[") + std::to_string(state->next) + "," + jsonString(info) + "]";
+                        state->first = false;
+                    }
+                    continue;
                 }
-                continue;
+                const size_t copied = state->piece.copy(reinterpret_cast<char *>(to) + filled, room - filled, state->sent);
+                state->sent += copied;
+                filled += copied;
             }
-            const size_t copied = state->piece.copy(reinterpret_cast<char *>(to) + filled, room - filled, state->sent);
-            state->sent += copied;
-            filled += copied;
+        } catch (const std::bad_alloc &) {  // the list ends too early, and the page asks again
+            return 0;
         }
         return filled;
     });
@@ -151,6 +159,7 @@ Json statusJson(const Report &report, const Settings &settings) {
     json.add("version", VERSION).add("time", report.time).add("timeValid", report.timeValid).add("sentence", report.sentence);
     json.add("night", report.night).add("effect", report.effect).add("limit", report.brightnessLimit).add("reminded", report.reminded);
     json.add("timer", report.timer).add("alarm", report.alarm).add("dayStart", report.day.start).add("dayEnd", report.day.end);
+    json.raw("temperature", report.temperature).add("weather", report.weather);
     json.add("mqtt", report.mqtt).add("hasMqttPassword", *settings.mqttPassword != 0);
     json.add("network", report.network).add("wifiResult", report.wifiResult).add("address", report.address);
     json.add("ssid", report.ssid).add("signal", report.signal).add("scanning", report.scanning);
@@ -170,10 +179,13 @@ void sendState(Request *request) {
     lock.unlock();
 
     Json values, json;
+    values.reserve(3500);
     addSettings(values, *settings);
-    json.add("revision", (int)revision).raw("settings", values.str()).raw("status", statusJson(report, *settings).str());
+    const std::string text = values.take(), status = statusJson(report, *settings).take();
+    json.reserve(text.size() + status.size() + report.networks.size() + 200);
+    json.add("revision", (int)revision).raw("settings", text).raw("status", status);
     json.raw("networks", report.networks).add("token", settings->token).add("maxBrightness", MAX_BRIGHTNESS);
-    sendJson(request, json);
+    sendJson(request, std::move(json));
 }
 
 // ---------------------------------------------------------------- changes
@@ -251,6 +263,7 @@ void handlePost(Request *request, const std::string &url, const Params &params) 
         return sendDone(request, sendCommand({Command::Timer, seconds}));
     }
     if (url == "/api/digital") return sendDone(request, sendCommand({Command::Digital}));
+    if (url == "/api/temperature") return sendDone(request, sendCommand({Command::Temperature}));
     if (url == "/api/dismiss") {
         int word;
         if (!parseNumber(value(params, "word"), 0, 15, word)) return sendError(request, 400, "word");
@@ -433,6 +446,17 @@ public:
     }
 
     void handleRequest(Request *request) override {
+        const bool upload = request->url() == FIRMWARE_URL;
+        if (!upload && (ESP.getFreeHeap() < MIN_FREE || ESP.getMaxAllocHeap() < MIN_BLOCK)) return request->abort();
+        try {
+            answer(request);
+        } catch (const std::bad_alloc &) {
+            request->abort();
+        }
+    }
+
+private:
+    static void answer(Request *request) {
         const std::string url = request->url().c_str();
         if (!hostOk(request)) return refuseHost(request);
 
@@ -469,7 +493,6 @@ public:
         sendError(request, 404, "url");
     }
 
-private:
     static bool hostOk(Request *request) { return hostAllowed(request->host().c_str(), HOSTNAME); }
 
     // Phones look for the setup page of a WiFi by opening any address: send them to ours.

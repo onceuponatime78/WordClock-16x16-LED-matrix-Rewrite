@@ -38,6 +38,8 @@ public:
     void showText(const std::string &text, uint32_t color, int brightness);
     void showAnimation(int seconds);  // without words; 0 ends it
     void showDigital();
+    void showTemperature();           // if it is known
+    void setTemperature(bool known, float celsius);
     void startTimer(int seconds);     // 0 stops it, and the alarm
     void limitBrightness(int value) { limit = value, dirty = true; }  // -1 = back to the settings
     void setStatus(Status value);
@@ -61,7 +63,7 @@ public:
     const std::string &sentence() const { return spoken; }
 
 private:
-    enum class Mode : uint8_t { Off, Progress, Text, Digital, Timer, Alarm, Show, Time, Waiting };
+    enum class Mode : uint8_t { Off, Progress, Text, Digital, Temperature, Timer, Alarm, Show, Time, Waiting };
 
     // What lies in front of the animation. Opacity 255 hides it; the colour is already multiplied by it.
     struct Cell {
@@ -76,6 +78,7 @@ private:
     void startTransition(Transition style, uint32_t random);
     int transitionAt(int pixel, uint32_t passed) const;  // 0 = still the old scene ... 255 = the new one
     int trailAt(int pixel, uint32_t passed) const;       // light of a falling letter, 0..255
+    void buildTemperature(uint32_t wordColor, int brightness);
     void paint(const Mask &mask, uint32_t color, int brightness);
     int limited(int brightness) const { return limit >= 0 && brightness > limit ? limit : brightness; }
 
@@ -93,6 +96,10 @@ private:
     bool digitalPending = false, digital = false, showPending = false, show = false;
     uint32_t digitalUntil = 0, showUntil = 0;
     int showSeconds = 0;
+
+    bool temperatureKnown = false, temperaturePending = false, temperature = false;
+    int degrees = 0, temperatureMinute = -1;  // the minute in which it was shown by itself
+    uint32_t temperatureUntil = 0;
 
     bool timer = false, ringing = false, blink = false;
     uint32_t timerEnd = 0, alarmEnd = 0;
@@ -128,3 +135,4 @@ private:
 // Values for the LED: gamma corrected and dimmed.
 Rgb ledColor(uint32_t color, int brightness);
 uint32_t readableColor(int hue);  // 0..359, bright enough on a dark plate
+uint32_t temperatureColor(int celsius);  // blue in frost, green, yellow, red in heat

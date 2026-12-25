@@ -3,7 +3,7 @@
 //
 //   <base>/available      online or offline
 //   <base>/state          JSON, see mqttState()
-//   <base>/set/<command>  light, brightness, color, effect, word/<n>, text, timer, show, digits
+//   <base>/set/<command>  light, brightness, color, effect, word/<n>, text, timer, show, digits, temperature
 #pragma once
 #include <string>
 
