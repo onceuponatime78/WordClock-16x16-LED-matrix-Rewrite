@@ -1,0 +1,9 @@
+{
+  "name": "wled_fx",
+  "version": "16.1.0",
+  "description": "The effects of WLED as a plain renderer, without LED output, WiFi and files",
+  "license": "EUPL-1.2",
+  "repository": { "type": "git", "url": "https://github.com/wled/WLED.git" },
+  "frameworks": "arduino",
+  "platforms": "espressif32"
+}

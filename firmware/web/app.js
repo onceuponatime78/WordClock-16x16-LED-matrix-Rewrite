@@ -1,0 +1,883 @@
+// SPDX-License-Identifier: GPL-3.0-only
+'use strict';
+
+/* ---------------------------------------------------------------- texts */
+
+const TEXTS = {
+  de: {
+    on: 'An', off: 'Aus', power: 'Anzeige', animation: 'Animation', show: 'Show', digital: 'Ziffern', brightness: 'Helligkeit', extraWords: 'Zusatzwörter',
+    day: 'Tag', night: 'Nacht', back: 'Zurück', displayOff: 'Anzeige aus', noTime: 'Noch keine Uhrzeit',
+    limited: 'Von außen auf {0} begrenzt', unlimit: 'Aufheben',
+    colors: 'Farben', colorsHint: 'Wörter und Hintergrund, Tag und Nacht', animationHint: 'Bewegte Lichter hinter den Wörtern', words: 'Wörter', wordsHint: 'Zusatzwörter und ihre Farben',
+    wordsOn: '{0} eingeschaltet', noWords: 'Keins eingeschaltet', text: 'Lauftext', textHint: 'Eine Nachricht über die Uhr schicken',
+    smart: 'Smart Home', smartHint: 'Adressen zum Kopieren', settings: 'Einstellungen', settingsHint: 'Frontplatte, Zeit, WLAN, Passwort',
+    wordColor: 'Farbe der Wörter', background: 'Hintergrund', wordBri: 'Helligkeit der Wörter', backBri: 'Helligkeit des Hintergrunds', random: 'Jede Minute eine neue Farbe', randomNote: 'Nur am Tag',
+    nightMode: 'Nachts eigene Farben und Helligkeit', dayStart: 'Der Tag beginnt um', dayEnd: 'Die Nacht beginnt um', colorValue: 'Eigene Farbe',
+    fxOn: 'Animation hinter den Wörtern', effect: 'Effekt', running: 'Gerade läuft {0}', search: 'Effekt suchen', noEffect: 'Kein Effekt gefunden', palette: 'Farbpalette', speed: 'Tempo', intensity: 'Stärke', custom: 'Regler {0}', option: 'Option {0}',
+    fxColor: ['Farbe', 'Hintergrund', 'Dritte Farbe'], fxBri: 'Helligkeit der Animation', fxEdge: 'Dunkler Rand um die Wörter', fxNight: 'Auch nachts', fxChange: 'Effekt wechseln', never: 'nie', minutes: '{0} min', adjust: 'Anpassen', behaviour: 'Verhalten',
+    showTitle: 'Show', showNote: 'Die Animation für kurze Zeit ohne Wörter.', showLength: 'Dauer', seconds: '{0} s', fxHourly: 'Zu jeder vollen Stunde', notNight: 'Nicht nachts', showNow: 'Show starten', matrix: 'Fläche',
+    wordsNote: 'Diese Wörter leuchten zusätzlich zur Uhrzeit.', message: 'Nachricht', send: 'Über die Uhr schicken', sent: 'Läuft über die Uhr', textColor: 'Farbe', offNote: 'Die Anzeige ist ausgeschaltet.',
+    smartNote: 'Jede Adresse ist ein einfacher Aufruf, zum Beispiel für Home Assistant, Shelly oder einen Kurzbefehl.', copy: 'Kopieren', copied: 'Kopiert', token: 'Schlüssel erneuern', tokenNote: 'Die Adressen enthalten einen geheimen Schlüssel, weil ein Passwort gesetzt ist. Nach dem Erneuern gelten die alten Adressen nicht mehr.', tokenDone: 'Neuer Schlüssel gilt',
+    doOn: 'Anzeige ein', doOff: 'Anzeige aus', doBri: 'Helligkeit in Prozent begrenzen', doBriAuto: 'Begrenzung aufheben', doColor: 'Farbe der Wörter und des Hintergrunds', doWord: 'Zusatzwort einschalten', doWordOff: 'Zusatzwort ausschalten', doText: 'Lauftext', doEffect: 'Animation starten', doEffectOff: 'Animation beenden', doShow: 'Show in Sekunden', doTime: 'Uhrzeit in Ziffern', doStatus: 'Zustand als JSON', sampleText: 'Essen ist fertig',
+    plate: 'Frontplatte', soft: 'Weiche Übergänge', singleMinutes: 'Einzelne Minuten anzeigen', singleNote: 'In der letzten Zeile, zum Beispiel „+ 2 Minuten“', digitalOn: 'Zu jeder halben Stunde große Ziffern', digitalNote: 'Für 15 Sekunden', showIp: 'Nach dem Einschalten die Adresse zeigen',
+    time: 'Zeit', zone: 'Zeitzone', otherZone: 'Andere …', zoneText: 'Zeitzone in POSIX-Schreibweise', ntp: 'Zeitserver', page: 'Diese Seite', theme: 'Darstellung', auto: 'Automatisch', dark: 'Dunkel', light: 'Hell', language: 'Sprache',
+    wifi: 'WLAN', security: 'Passwort', firmware: 'Firmware', about: 'Über diese Uhr', notSet: 'Nicht gesetzt', isSet: 'Gesetzt', device: 'Gerät', restart: 'Neu starten', restartAsk: 'Die Uhr neu starten?', restarting: 'Die Uhr startet neu', reset: 'Alles zurücksetzen', resetAsk: 'Alle Einstellungen löschen, auch WLAN und Passwort? Die Uhr öffnet danach das WLAN „WordClock“.', cancel: 'Abbrechen',
+    welcome: 'Willkommen', welcomeNote: 'Verbinde die Uhr mit deinem WLAN, dann stellt sie sich von selbst.', online: 'Verbunden mit {0}', connecting: 'Verbindung wird aufgebaut', setup: 'Nicht verbunden', isOffline: 'Ohne Router', address: 'Adresse', signal: 'Empfang', networks: 'Netze in der Nähe', scan: 'Erneut suchen', scanning: 'Suche läuft …', noNetworks: 'Noch kein Netz gefunden', otherNet: 'Anderes Netz', ssid: 'Name des WLANs', wifiPassword: 'WLAN-Passwort', open: 'offen', connect: 'Verbinden',
+    trying: 'Die Uhr meldet sich im WLAN an. Das dauert bis zu 25 Sekunden.', connected: 'Geschafft. Die Uhr ist jetzt im WLAN „{0}“ und hat die Adresse {1}. Verbinde auch dein Telefon wieder mit diesem WLAN.', openClock: 'Uhr öffnen', wrongPassword: 'Das Passwort passt nicht zu diesem WLAN. Bitte prüfe es und versuche es noch einmal.', notfound: 'Dieses WLAN ist nicht erreichbar. Die Uhr kann nur 2,4 GHz empfangen.', failed: 'Die Verbindung ist nicht zustande gekommen. Bitte versuche es noch einmal.',
+    offlineTitle: 'Ohne Router', offlineNote: 'Die Uhr öffnet ihr eigenes WLAN „WordClock“. Die Zeit übernimmt sie von dem Gerät, das diese Seite öffnet.', offlineOn: 'Eigenes WLAN verwenden', offlinePassword: 'Passwort für das eigene WLAN', optional: 'Leer lassen für ein offenes WLAN, sonst 8 bis 63 Zeichen', offlineAsk: 'Die Uhr verlässt jetzt dein WLAN. Verbinde dich danach mit dem WLAN „WordClock“ und öffne http://192.168.4.1.', offlineStart: 'Umstellen', offlineEnd: 'Wieder mit dem Router verbinden', timeSet: 'Uhrzeit von diesem Gerät übernehmen', timeDone: 'Uhrzeit übernommen',
+    securityNote: 'Schützt diese Seite. Ohne Passwort kann jeder im WLAN die Uhr einstellen. Das Passwort wird ohne Verschlüsselung übertragen, nimm also eins, das du sonst nicht benutzt.', oldPassword: 'Bisheriges Passwort', newPassword: 'Neues Passwort', passwordLength: '8 bis 64 Zeichen', save: 'Speichern', removePassword: 'Passwort entfernen', logout: 'Abmelden', saved: 'Gespeichert', forgotten: 'Vergessen? Halte die BOOT-Taste an der Platine 10 Sekunden gedrückt, bis die Uhr grün leuchtet.', login: 'Anmelden', password: 'Passwort', badPassword: 'Das Passwort stimmt nicht.', wait: 'Zu viele Versuche. Bitte warte einen Moment.',
+    firmwareNote: 'Wähle die Datei firmware.bin. Die Uhr prüft sie und behält die alte Firmware, wenn etwas nicht stimmt.', firmwareLocked: 'Setze zuerst ein Passwort. Ohne Passwort könnte jeder im WLAN eine fremde Firmware einspielen.', setPassword: 'Passwort setzen', chooseFile: 'Datei', upload: 'Hochladen', uploading: 'Wird übertragen: {0} %', uploadDone: 'Fertig. Die Uhr startet mit der neuen Firmware.', uploadFailed: 'Die Datei wurde nicht angenommen ({0}). Die alte Firmware läuft weiter.', version: 'Version', uptime: 'Läuft seit', memory: 'Freier Speicher', hours: '{0} h {1} min',
+    originTitle: 'Herkunft', origin: 'Die WordClock 16×16 ist ein Projekt von AWSW: Gehäuse, Frontplatten und der ursprüngliche Programmcode von 2023 stammen von dort. Diese Firmware baut auf diesem Code auf und ist unabhängig entstanden.', licenceTitle: 'Lizenz', licence: 'Freie Software unter der GNU General Public License Version 3, ohne jede Gewährleistung.', parts: 'Verwendete Software',
+    lost: 'Keine Verbindung zur Uhr. Neuer Versuch läuft …', refused: 'Die Uhr hat das nicht angenommen: {0}', loading: 'Wird geladen …',
+  },
+  en: {
+    on: 'On', off: 'Off', power: 'Display', animation: 'Animation', show: 'Show', digital: 'Digits', brightness: 'Brightness', extraWords: 'Extra words',
+    day: 'Day', night: 'Night', back: 'Back', displayOff: 'Display off', noTime: 'No time yet',
+    limited: 'Limited to {0} from outside', unlimit: 'Remove limit',
+    colors: 'Colours', colorsHint: 'Words and background, day and night', animationHint: 'Moving lights behind the words', words: 'Words', wordsHint: 'Extra words and their colours',
+    wordsOn: '{0} switched on', noWords: 'None switched on', text: 'Scrolling text', textHint: 'Send a message across the clock',
+    smart: 'Smart home', smartHint: 'Addresses to copy', settings: 'Settings', settingsHint: 'Front plate, time, WiFi, password',
+    wordColor: 'Colour of the words', background: 'Background', wordBri: 'Brightness of the words', backBri: 'Brightness of the background', random: 'A new colour every minute', randomNote: 'During the day only',
+    nightMode: 'Separate colours and brightness at night', dayStart: 'Day starts at', dayEnd: 'Night starts at', colorValue: 'Own colour',
+    fxOn: 'Animation behind the words', effect: 'Effect', running: 'Now playing: {0}', search: 'Find an effect', noEffect: 'No effect found', palette: 'Colour palette', speed: 'Speed', intensity: 'Intensity', custom: 'Control {0}', option: 'Option {0}',
+    fxColor: ['Colour', 'Background', 'Third colour'], fxBri: 'Brightness of the animation', fxEdge: 'Dark edge around the words', fxNight: 'At night too', fxChange: 'Change the effect', never: 'never', minutes: '{0} min', adjust: 'Adjust', behaviour: 'Behaviour',
+    showTitle: 'Show', showNote: 'The animation without words for a short time.', showLength: 'Length', seconds: '{0} s', fxHourly: 'At every full hour', notNight: 'Not at night', showNow: 'Start the show', matrix: 'matrix',
+    wordsNote: 'These words light up in addition to the time.', message: 'Message', send: 'Send across the clock', sent: 'On its way across the clock', textColor: 'Colour', offNote: 'The display is switched off.',
+    smartNote: 'Each address is a plain request, for example for Home Assistant, Shelly or a shortcut.', copy: 'Copy', copied: 'Copied', token: 'Renew the key', tokenNote: 'The addresses contain a secret key because a password is set. After renewing it the old addresses stop working.', tokenDone: 'The new key is valid',
+    doOn: 'Display on', doOff: 'Display off', doBri: 'Limit the brightness in percent', doBriAuto: 'Remove the limit', doColor: 'Colour of the words and the background', doWord: 'Extra word on', doWordOff: 'Extra word off', doText: 'Scrolling text', doEffect: 'Start an animation', doEffectOff: 'End the animation', doShow: 'Show, in seconds', doTime: 'Time in digits', doStatus: 'Status as JSON', sampleText: 'Dinner is ready',
+    plate: 'Front plate', soft: 'Soft transitions', singleMinutes: 'Show single minutes', singleNote: 'In the last row, for example “+ 2 minutes”', digitalOn: 'Large digits every half hour', digitalNote: 'For 15 seconds', showIp: 'Show the address after switching on',
+    time: 'Time', zone: 'Time zone', otherZone: 'Other …', zoneText: 'Time zone in POSIX notation', ntp: 'Time server', page: 'This page', theme: 'Appearance', auto: 'Automatic', dark: 'Dark', light: 'Light', language: 'Language',
+    wifi: 'WiFi', security: 'Password', firmware: 'Firmware', about: 'About this clock', notSet: 'Not set', isSet: 'Set', device: 'Device', restart: 'Restart', restartAsk: 'Restart the clock?', restarting: 'The clock is restarting', reset: 'Reset everything', resetAsk: 'Delete all settings, WiFi and password included? The clock then opens the WiFi “WordClock”.', cancel: 'Cancel',
+    welcome: 'Welcome', welcomeNote: 'Connect the clock to your WiFi and it sets itself.', online: 'Connected to {0}', connecting: 'Connecting', setup: 'Not connected', isOffline: 'Without a router', address: 'Address', signal: 'Signal', networks: 'Networks nearby', scan: 'Search again', scanning: 'Searching …', noNetworks: 'No network found yet', otherNet: 'Another network', ssid: 'Name of the WiFi', wifiPassword: 'WiFi password', open: 'open', connect: 'Connect',
+    trying: 'The clock is joining the WiFi. This takes up to 25 seconds.', connected: 'Done. The clock is now in the WiFi “{0}” at the address {1}. Connect your phone to that WiFi again, too.', openClock: 'Open the clock', wrongPassword: 'The password does not fit this WiFi. Please check it and try again.', notfound: 'This WiFi cannot be reached. The clock receives 2.4 GHz only.', failed: 'The connection could not be made. Please try again.',
+    offlineTitle: 'Without a router', offlineNote: 'The clock opens its own WiFi “WordClock”. It takes the time from the device that opens this page.', offlineOn: 'Use its own WiFi', offlinePassword: 'Password for its own WiFi', optional: 'Leave empty for an open WiFi, otherwise 8 to 63 characters', offlineAsk: 'The clock now leaves your WiFi. Then join the WiFi “WordClock” and open http://192.168.4.1.', offlineStart: 'Switch over', offlineEnd: 'Connect to the router again', timeSet: 'Take the time from this device', timeDone: 'Time is set',
+    securityNote: 'Protects this page. Without a password everybody in the WiFi can change the clock. The password is sent without encryption, so choose one that you use nowhere else.', oldPassword: 'Current password', newPassword: 'New password', passwordLength: '8 to 64 characters', save: 'Save', removePassword: 'Remove password', logout: 'Sign out', saved: 'Saved', forgotten: 'Forgotten? Hold the BOOT button on the board for 10 seconds until the clock turns green.', login: 'Sign in', password: 'Password', badPassword: 'That password is not correct.', wait: 'Too many attempts. Please wait a moment.',
+    firmwareNote: 'Choose the file firmware.bin. The clock checks it and keeps the old firmware if something is wrong.', firmwareLocked: 'Set a password first. Without one, everybody in the WiFi could install a foreign firmware.', setPassword: 'Set a password', chooseFile: 'File', upload: 'Upload', uploading: 'Uploading: {0} %', uploadDone: 'Done. The clock is starting the new firmware.', uploadFailed: 'The file was not accepted ({0}). The old firmware keeps running.', version: 'Version', uptime: 'Running for', memory: 'Free memory', hours: '{0} h {1} min',
+    originTitle: 'Origin', origin: 'The WordClock 16×16 is a project by AWSW: the case, the front plates and the original code of 2023 come from there. This firmware builds on that code and was made independently.', licenceTitle: 'Licence', licence: 'Free software under the GNU General Public License version 3, without any warranty.', parts: 'Software used',
+    lost: 'No connection to the clock. Trying again …', refused: 'The clock did not accept this: {0}', loading: 'Loading …',
+  },
+};
+
+const stored = {
+  get(name) { try { return localStorage.getItem(name); } catch { return null; } },
+  set(name, value) { try { localStorage.setItem(name, value); } catch { /* private window */ } },
+};
+let language = stored.get('language') || (navigator.language.startsWith('de') ? 'de' : 'en');
+const t = (key, ...values) => {
+  const text = TEXTS[language][key];
+  return typeof text === 'string' ? text.replace(/\{(\d)\}/g, (_, i) => values[i]) : text;
+};
+
+const ZONES = [
+  ['Berlin, Wien, Zürich, Paris, Roma, Madrid, Amsterdam, Stockholm, Warszawa', 'CET-1CEST,M3.5.0,M10.5.0/3'], ['London, Dublin, Lisboa', 'GMT0BST,M3.5.0/1,M10.5.0'],
+  ['Athína, Helsinki, București', 'EET-2EEST,M3.5.0/3,M10.5.0/4'], ['İstanbul', '<+03>-3'], ['UTC', 'UTC0'],
+  ['New York, Toronto', 'EST5EDT,M3.2.0,M11.1.0'], ['Chicago', 'CST6CDT,M3.2.0,M11.1.0'], ['Denver', 'MST7MDT,M3.2.0,M11.1.0'], ['Phoenix', 'MST7'], ['Los Angeles, Vancouver', 'PST8PDT,M3.2.0,M11.1.0'],
+  ['São Paulo, Buenos Aires', '<-03>3'], ['Johannesburg', 'SAST-2'], ['Dubai', '<+04>-4'], ['Delhi', 'IST-5:30'], ['Bangkok, Jakarta', '<+07>-7'], ['Singapore, Hong Kong', '<+08>-8'],
+  ['Tokyo', 'JST-9'], ['Sydney, Melbourne', 'AEST-10AEDT,M10.1.0,M4.1.0/3'], ['Auckland', 'NZST-12NZDT,M9.5.0,M4.1.0/3'],
+];
+const SWATCHES = ['#ffc58a', '#fff1e0', '#ff9a3d', '#ff4b2e', '#ff6fa8', '#8f7bff', '#4fc3ff', '#5fe08a'];
+const PARTS = [
+  ['WLED 16.1', 'EUPL-1.2', 'https://github.com/wled/WLED'], ['FastLED', 'MIT', 'https://github.com/FastLED/FastLED'],
+  ['ESPAsyncWebServer, AsyncTCP', 'LGPL-3.0', 'https://github.com/ESP32Async'], ['Adafruit NeoPixel', 'LGPL-3.0', 'https://github.com/adafruit/Adafruit_NeoPixel'],
+  ['Arduino core for ESP32', 'LGPL-2.1', 'https://github.com/espressif/arduino-esp32'], ['ESP-IDF', 'Apache-2.0', 'https://github.com/espressif/esp-idf'],
+];
+
+/* ---------------------------------------------------------------- small helpers */
+
+const $ = id => document.getElementById(id);
+
+// Creates an element. Texts are never read as HTML.
+function h(tag, options = {}, ...children) {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+    else if (name in element && typeof value !== 'string') element[name] = value;
+    else element.setAttribute(name, value);
+  }
+  element.append(...children.flat().filter(child => child || child === 0));
+  return element;
+}
+
+const ICONS = {
+  power: 'M12 4v8M7.2 7a7 7 0 1 0 9.6 0', animation: 'M3 9c3-4 6-4 9 0s6 4 9 0M3 16c3-4 6-4 9 0s6 4 9 0', show: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.500 2.500M8.500 15.500 6 18',
+  digital: 'M7 6v12M4.500 8.500 7 6M12 10h.01M12 15h.01M16 7.500a2 2 0 0 1 4 0c0 3-4 4.500-4 10.500h4', back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7',
+  colors: 'M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z', words: 'M4 6h16M4 12h9M4 18h13', text: 'M4 5h16v11H9l-5 4z', smart: 'M4 11l8-7 8 7v9H4zM9.500 14a3.500 3.500 0 0 1 5 0M12 17h.01',
+  settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', wifi: 'M3 9a13 13 0 0 1 18 0M6.500 12.500a8 8 0 0 1 11 0M10 16a3 3 0 0 1 4 0M12 19h.01', security: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
+  firmware: 'M12 15V4M8 8l4-4 4 4M5 15v5h14v-5', about: 'M12 11v6M12 7.500h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', copy: 'M9 9h11v11H9zM15 5H4v11',
+};
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', ICONS[name]);
+  svg.append(path);
+  return svg;
+}
+
+let toastTimer;
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('on'), 3500);
+}
+
+function ask(text, yes) {
+  const dialog = $('confirm'), [no, go] = dialog.querySelectorAll('button');
+  dialog.querySelector('p').textContent = text;
+  no.textContent = t('cancel');
+  go.textContent = yes;
+  dialog.showModal();
+  return new Promise(resolve => {
+    no.onclick = go.onclick = event => { dialog.close(event.target.value); };
+    dialog.onclose = () => { resolve(dialog.returnValue === 'yes'); dialog.returnValue = ''; };
+  });
+}
+
+/* ---------------------------------------------------------------- talking to the clock */
+
+let state, plates, effects;       // settings, status and so on as /api/state sends them
+let lineOfRequests = Promise.resolve();
+
+// One request at a time: the clock has little memory for connections.
+function api(path, data) {
+  const run = async () => {
+    const options = { signal: AbortSignal.timeout(path === '/api/password' || path === '/api/login' ? 15000 : 6000) };
+    if (data) Object.assign(options, { method: 'POST', headers: { 'X-WordClock': '1', 'Content-Type': 'application/octet-stream' }, body: new URLSearchParams(data).toString() });
+    const response = await fetch(path, options);
+    if (response.ok) return response;
+    const answer = await response.json().catch(() => ({}));
+    const error = new Error(answer.error || response.status);
+    error.status = response.status;
+    if (response.status === 401 && answer.error === 'login') showLogin();
+    throw error;
+  };
+  const result = lineOfRequests.then(run);
+  lineOfRequests = result.catch(() => {});
+  return result;
+}
+
+async function post(path, data = {}) {
+  try {
+    const response = await api(path, data);
+    return await response.json();
+  } catch (error) {
+    if (error.message !== 'login') toast(error.status ? t('refused', error.message) : t('lost'));
+    return null;
+  }
+}
+
+// Changes are shown at once and sent together, the next bundle only after the answer to the last one.
+let pending = {}, sending = false;
+function set(values) {
+  Object.assign(state.settings, values);
+  Object.assign(pending, values);
+  sync();
+  if (!sending) sendPending();
+}
+async function sendPending() {
+  sending = true;
+  while (Object.keys(pending).length) {
+    const values = pending;
+    pending = {};
+    const data = Object.fromEntries(Object.entries(values).map(([name, value]) => [name, typeof value === 'boolean' ? +value : value]));
+    const answer = await post('/api/settings', data);
+    const follows = answer && !('fxId' in values) && !('plate' in values) && answer.revision === state.revision + 1;
+    if (follows) state.revision = answer.revision;  // nobody else has changed anything
+    else await loadState();
+    await new Promise(resolve => setTimeout(resolve, 80));
+  }
+  sending = false;
+}
+
+async function loadState() {
+  try {
+    const fresh = await (await api('/api/state')).json();
+    Object.assign(fresh.settings, pending);
+    state = fresh;
+    sync();
+  } catch { /* the frame loop tells about a lost connection */ }
+}
+
+async function sendTime() {
+  if (await post('/api/time', { time: Math.round(Date.now() / 1000) })) await loadState();
+}
+
+/* ---------------------------------------------------------------- the live clock */
+
+const face = {
+  canvas: $('face'), target: new Float32Array(768), shown: new Float32Array(768), drawing: false,
+  small: h('canvas', { width: 16, height: 16 }), halo: h('canvas', { width: 72, height: 72 }), letters: h('canvas'), mask: h('canvas'),
+
+  layout() {
+    const plate = plates && plates[state.settings.plate], size = Math.round(this.canvas.clientWidth * Math.min(devicePixelRatio, 2.5));
+    if (!plate || !size || (size === this.size && plate === this.plate)) return;
+    this.size = size;
+    this.plate = plate;
+    for (const canvas of [this.canvas, this.letters, this.mask]) canvas.width = canvas.height = size;
+    const context = this.mask.getContext('2d'), rows = plate.grid.length;
+    this.margin = size * 0.055;
+    const width = (size - 2 * this.margin) / 16, height = (size - 2 * this.margin) / rows;
+    const tall = rows === 8, letter = width * (tall ? 1.02 : 0.76);
+    context.font = `500 ${letter}px "Avenir Next", Avenir, "Segoe UI", Roboto, system-ui, sans-serif`;
+    context.textAlign = 'center';
+    context.textBaseline = 'alphabetic';
+    context.fillStyle = '#fff';
+    plate.grid.forEach((line, row) => [...line].forEach((character, column) => {
+      const x = this.margin + (column + 0.5) * width, y = this.margin + (row + 0.5) * height;
+      if (character === '.') {  // letter not known: a round window
+        context.beginPath();
+        context.arc(x, y, width * 0.17, 0, 7);
+        context.fill();
+        return;
+      }
+      context.save();
+      context.translate(x, y + letter * (tall ? 0.5 : 0.36));
+      if (tall) context.scale(0.9, 1.38);
+      context.fillText(character, 0, 0);
+      context.restore();
+    }));
+    this.draw();
+  },
+
+  // The LED values are linear and small. The eye adapts, so a dark clock is shown darker, but not as dark as it is.
+  receive(rgb) {
+    const brightest = Math.max(...rgb, 1), level = 0.5 + 0.5 * Math.sqrt(brightest / state.maxBrightness);
+    const glow = [0, 0, 0];
+    let sum = 0;
+    for (let i = 0; i < 768; i++) {
+      this.target[i] = 255 * level * Math.pow(rgb[i] / brightest, 1 / 2.2);
+      glow[i % 3] += this.target[i];
+      sum += rgb[i];
+    }
+    const peak = Math.max(...glow, 1), root = document.documentElement.style;
+    root.setProperty('--glow', glow.map(value => Math.round(255 * value / peak)).join(' '));
+    root.setProperty('--light', Math.min(1, 0.35 + Math.sqrt(sum / 768 / state.maxBrightness)) * (sum > 0));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) this.shown.set(this.target);
+    if (!this.drawing) this.step(performance.now());
+  },
+
+  step(now) {
+    const part = 1 - Math.exp(-(now - (this.last || now - 16)) / 90);
+    this.last = now;
+    let moving = false;
+    for (let i = 0; i < 768; i++) {
+      const difference = this.target[i] - this.shown[i];
+      if (Math.abs(difference) > 1) moving = true;
+      this.shown[i] = Math.abs(difference) > 1 ? this.shown[i] + difference * part : this.target[i];
+    }
+    this.draw();
+    this.drawing = moving;
+    if (moving) requestAnimationFrame(time => this.step(time));
+    else this.last = 0;
+  },
+
+  draw() {
+    if (!this.size) return;
+    const { size, margin } = this, inner = size - 2 * margin;
+    const small = this.small.getContext('2d'), image = small.createImageData(16, 16);
+    const paint = (base, share) => {
+      for (let i = 0; i < 1024; i++) image.data[i] = i % 4 === 3 ? 255 : base[i % 4] + share * this.shown[(i >> 2) * 3 + i % 4];
+      small.putImageData(image, 0, 0);
+    };
+    // Light that leaves the letters: the LEDs, enlarged softly in two steps
+    paint([0, 0, 0], 1);
+    const halo = this.halo.getContext('2d');
+    halo.imageSmoothingQuality = 'high';
+    halo.fillRect(0, 0, 72, 72);
+    halo.drawImage(this.small, 4, 4, 64, 64);
+    halo.filter = 'blur(2px)';  // Safari leaves it out, that still looks good
+    halo.drawImage(this.halo, 0, 0);
+    halo.filter = 'none';
+    // The letters in the colours of the LEDs; without light they stay just visible
+    paint([36, 33, 30], 0.87);
+    const letters = this.letters.getContext('2d');
+    letters.globalCompositeOperation = 'copy';
+    letters.imageSmoothingEnabled = false;
+    letters.drawImage(this.small, margin, margin, inner, inner);
+    letters.globalCompositeOperation = 'destination-in';
+    letters.drawImage(this.mask, 0, 0);
+    const context = this.canvas.getContext('2d');
+    context.globalCompositeOperation = 'source-over';
+    context.fillStyle = '#0a0908';
+    context.fillRect(0, 0, size, size);
+    context.globalCompositeOperation = 'lighter';
+    context.imageSmoothingQuality = 'high';
+    context.globalAlpha = 0.34;
+    context.drawImage(this.halo, margin - inner / 16, margin - inner / 16, inner * 1.125, inner * 1.125);
+    context.globalAlpha = 1;
+    context.drawImage(this.letters, 0, 0);
+  },
+};
+new ResizeObserver(() => state && face.layout()).observe($('face'));
+
+let failures = 0, paused = false;
+async function watchClock() {
+  let wait = 1000;
+  if (!document.hidden && !paused && state) {
+    try {
+      const data = new Uint8Array(await (await api('/api/frame')).arrayBuffer());
+      const revision = new DataView(data.buffer).getUint32(0, true);
+      face.receive(data.subarray(8));
+      wait = data[4] ? 130 : 800;
+      if (failures > 1) await loadState();
+      failures = 0;
+      if (revision !== state.revision && !sending) await loadState();
+    } catch (error) {
+      if (!error.status) failures++;
+      wait = 1500;
+    }
+    $('offline').hidden = failures < 2;
+    $('offline').textContent = t('lost');
+  }
+  setTimeout(watchClock, wait);
+}
+
+/* ---------------------------------------------------------------- accent */
+
+const channels = color => [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
+const luminance = rgb => rgb.map(v => v / 255).map(v => v <= 0.04 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const isLight = () => (document.documentElement.dataset.theme === 'light');
+
+// The word colour, mixed with white or black until it can be read on the wall.
+function updateAccent() {
+  const s = state.settings, light = isLight();
+  let rgb = channels(state.status.night ? s.wordNight : s.wordDay);
+  if (Math.max(...rgb) < 40) rgb = [200, 200, 200];
+  const wall = light ? 0.68 : 0.012, goal = 5;
+  const contrast = () => { const l = luminance(rgb); return light ? (wall + 0.05) / (l + 0.05) : (l + 0.05) / (wall + 0.05); };
+  if (light) rgb = rgb.map(v => 255 * (v / 255) ** 1.9);  // stays a colour when it gets darker
+  for (let i = 0; i < 60 && contrast() < goal; i++) rgb = rgb.map(v => light ? v * 0.95 : v + (255 - v) * 0.06);
+  const root = document.documentElement.style;
+  root.setProperty('--accent', `rgb(${rgb.map(Math.round).join(' ')})`);
+  root.setProperty('--on-accent', luminance(rgb) > 0.2 ? '#17120d' : '#fff');
+}
+
+function applyTheme() {
+  const choice = stored.get('theme') || 'auto';
+  const light = choice === 'light' || (choice === 'auto' && matchMedia('(prefers-color-scheme: light)').matches);
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  document.querySelector('meta[name=theme-color]').content = light ? '#eeebe6' : '#161413';
+  if (state) updateAccent();
+}
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
+
+/* ---------------------------------------------------------------- controls
+
+   Every control registers a function that brings it up to date with `state`. */
+
+let updaters = [];
+function sync() {
+  if (!state) return;
+  updateAccent();
+  face.layout();
+  const { status, settings } = state;
+  $('clocktime').textContent = status.time || t('noTime');
+  $('daypart').textContent = !settings.on ? t('displayOff') : settings.night ? t(status.night ? 'night' : 'day') : '';
+  $('face').setAttribute('aria-label', !settings.on ? t('displayOff') : status.sentence || status.time || 'WordClock');
+  for (const update of updaters) update();
+}
+function live(element, update) {
+  updaters.push(() => update(element));
+  return element;
+}
+
+const group = (title, ...children) => h('section', { class: 'group' }, title && h('h2', {}, title), ...children);
+const rows = (...children) => h('div', { class: 'rows' }, ...children);
+const note = text => h('p', { class: 'note' }, text);
+const button = (label, onclick, kind = '') => h('button', { type: 'button', class: `button ${kind}`, onclick }, label);
+const percent = value => `${Math.round(100 * value / state.maxBrightness)} %`;
+
+function slider({ name, label, min = 0, max = 255, step = 1, format = value => value, get, change }) {
+  get = get || (() => state.settings[name]);
+  change = change || (value => set({ [name]: value }));
+  const output = h('output'), wrap = h('label', { class: 'slider' }, h('span', {}, h('b', {}, label), output));
+  wrap.querySelector('b').style.fontWeight = 'inherit';
+  const input = h('input', { type: 'range', min: `${min}`, max: `${max}`, step: `${step}`, oninput: () => { show(); change(+input.value); } });
+  function show() {
+    output.textContent = format(+input.value);
+    input.setAttribute('aria-valuetext', output.textContent);
+    wrap.style.setProperty('--fill', `${100 * (input.value - min) / (max - min)}%`);
+  }
+  wrap.append(input);
+  return live(wrap, () => { input.value = get(); show(); });
+}
+const brightness = (name, label) => slider({ name, label, max: state.maxBrightness, format: percent });
+
+function toggle(name, label, hint) {
+  const input = h('input', { type: 'checkbox', class: 'switch', role: 'switch', onchange: () => set({ [name]: input.checked }) });
+  live(input, () => { input.checked = state.settings[name]; });
+  return h('label', { class: 'row' }, h('span', {}, label, hint && h('small', {}, hint)), input);
+}
+
+function colorInput(name, label) {
+  const input = h('input', { type: 'color', class: 'color', 'aria-label': label, oninput: () => set({ [name]: input.value }) });
+  return live(input, () => { input.value = state.settings[name]; });
+}
+const colorRow = (name, label) => h('div', { class: 'row' }, h('span', {}, label), colorInput(name, label));
+function swatches(name) {
+  return h('div', { class: 'swatches' }, SWATCHES.map(color => {
+    const swatch = h('i');
+    swatch.style.setProperty('--c', color);
+    return live(h('button', { type: 'button', 'aria-label': color, onclick: () => set({ [name]: color }) }, swatch),
+      element => element.setAttribute('aria-pressed', state.settings[name] === color));
+  }));
+}
+
+function select(options, get, change, label) {
+  const element = h('select', { class: 'input', 'aria-label': label, onchange: () => change(element.value) }, options.map(([value, text]) => h('option', { value: `${value}` }, text)));
+  return live(element, () => { element.value = get(); });
+}
+function segments(options, get, change, label) {
+  return h('div', { class: 'segments', role: 'group', 'aria-label': label }, options.map(([value, text]) =>
+    live(h('button', { type: 'button', onclick: () => change(value) }, text), element => element.setAttribute('aria-pressed', get() === value))));
+}
+function timeInput(name, label) {
+  const input = h('input', { type: 'time', class: 'input short', onchange: () => {
+    const [hour, minute] = input.value.split(':').map(Number);
+    if (input.value) set({ [name]: hour * 60 + minute });
+  } });
+  live(input, () => {
+    const value = state.settings[name];
+    if (document.activeElement !== input) input.value = [value / 60, value % 60].map(v => `${Math.floor(v)}`.padStart(2, '0')).join(':');
+  });
+  return h('label', { class: 'row' }, h('span', {}, label), input);
+}
+function textField(label, options = {}, hint) {
+  const input = h('input', { class: 'input', type: 'text', autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false', ...options });
+  return [h('label', { class: 'field' }, label, input, hint), input];
+}
+function savedText(name, label) {
+  const [field, input] = textField(label, { onchange: () => set({ [name]: input.value.trim() }) });
+  live(input, () => { if (document.activeElement !== input) input.value = state.settings[name]; });
+  return field;
+}
+const linkList = names => h('nav', { class: 'links' }, names.map(name => {
+  const hint = h('small');
+  live(hint, () => { hint.textContent = HINTS[name] ? HINTS[name]() : t(`${name}Hint`); });
+  return h('a', { href: `#${name}` }, icon(name), h('span', {}, t(name), hint), icon('next'));
+}));
+const facts = pairs => {
+  const list = h('dl');
+  return live(list, () => list.replaceChildren(...pairs().flatMap(([name, value]) => [h('dt', {}, name), h('dd', {}, value)])));
+};
+
+const plate = () => plates[state.settings.plate];
+const wordOn = i => (state.settings.words >> i & 1) === 1;
+const switchWord = i => set({ words: state.settings.words ^ 1 << i });
+const networkText = () => {
+  const { network, ssid } = state.status;
+  return network === 'online' ? t('online', ssid) : t({ offline: 'isOffline', setup: 'setup', connecting: 'connecting' }[network]);
+};
+const effectName = id => {
+  const found = effects && effects.effects.find(entry => entry[0] === id);
+  return found ? found[1].split('@')[0] : '';
+};
+
+const HINTS = {
+  words: () => { const on = plate().words.filter((_, i) => wordOn(i)).length; return on ? t('wordsOn', on) : t('noWords'); },
+  animation: () => state.settings.fx ? (effectName(state.status.effect) || t('on')) : t('animationHint'),
+  wifi: networkText,
+  security: () => t(state.status.hasPassword ? 'isSet' : 'notSet'),
+  firmware: () => `${t('version')} ${state.status.version}`,
+  about: () => 'AWSW, GPL-3.0',
+};
+
+/* ---------------------------------------------------------------- pages */
+
+function limitNotice() {
+  const text = h('span'), row = h('div', { class: 'row note' }, text, button(t('unlimit'), () => post('/api/brightness', { limit: -1 }).then(loadState)));
+  return live(row, () => { row.hidden = state.status.limit < 0; text.textContent = t('limited', percent(Math.max(state.status.limit, 0))); });
+}
+
+function homePage() {
+  const quick = (name, label, onclick, pressed) => {
+    const element = h('button', { type: 'button', onclick }, h('i', {}, icon(name)), label);
+    return pressed ? live(element, () => element.setAttribute('aria-pressed', pressed())) : element;
+  };
+  const current = () => state.status.night ? 'wordNightBri' : 'wordDayBri';
+  const words = h('div', { class: 'words' });
+  live(words, () => {
+    if (words.plate !== plate()) {
+      words.plate = plate();
+      words.replaceChildren(...plate().words.map((word, i) => h('button', { type: 'button', onclick: () => switchWord(i) }, word)));
+    }
+    [...words.children].forEach((element, i) => {
+      element.setAttribute('aria-pressed', wordOn(i));
+      element.style.setProperty('--c', state.settings[`wordColor${i}`]);
+    });
+  });
+  return [
+    h('div', { class: 'quick' },
+      quick('power', t('power'), () => set({ on: !state.settings.on }), () => state.settings.on),
+      quick('animation', t('animation'), () => set({ fx: !state.settings.fx }), () => state.settings.fx),
+      quick('show', t('show'), () => post('/api/show', { seconds: state.settings.fxShow })),
+      quick('digital', t('digital'), () => post('/api/digital'))),
+    slider({ label: t('brightness'), max: state.maxBrightness, format: percent, get: () => state.settings[current()], change: value => set({ [current()]: value }) }),
+    limitNotice(),
+    group(t('extraWords'), words),
+    linkList(['colors', 'animation', 'words', 'text', 'smart', 'settings']),
+  ];
+}
+
+function colorsPage() {
+  const part = (time, title) => group(title,
+    rows(colorRow(`word${time}`, t('wordColor'))), swatches(`word${time}`), brightness(`word${time}Bri`, t('wordBri')),
+    rows(colorRow(`back${time}`, t('background'))), brightness(`back${time}Bri`, t('backBri')));
+  const night = h('div', { class: 'group' }, rows(timeInput('dayStart', t('dayStart')), timeInput('dayEnd', t('dayEnd'))), part('Night', t('night')));
+  live(night, () => { night.hidden = !state.settings.night; });
+  return [part('Day', t('day')), rows(toggle('random', t('random'), t('randomNote')), toggle('night', t('nightMode'))), night];
+}
+
+// WLED's description of an effect: "name@sliders and options;colors;palette;flags;defaults".
+// An empty name hides a control, "!" stands for the usual name. Without "@" there are the usual controls.
+function effectControls(info) {
+  const at = info.indexOf('@');
+  if (at < 0) return { sliders: [t('speed'), t('intensity')], options: [], colors: t('fxColor'), palette: true, matrix: false };
+  const [controls = '', colors = '', palette = '', flags = ''] = info.slice(at + 1).split(';');
+  const names = controls ? controls.split(',') : [];
+  const usual = [t('speed'), t('intensity'), t('custom', 1), t('custom', 2), t('custom', 3)];
+  const label = (name, standard) => name === '!' ? standard : name;
+  return {
+    sliders: usual.map((standard, i) => label(names[i] || '', standard)),
+    options: [0, 1, 2].map(i => label(names[5 + i] || '', t('option', i + 1))),
+    colors: (colors ? colors.split(',') : []).slice(0, 3).map((name, i) => label(name, t('fxColor')[i])),
+    palette: palette !== '' && isNaN(palette),
+    matrix: flags.includes('2'),
+  };
+}
+
+function animationPage() {
+  const list = h('div', { class: 'list', role: 'radiogroup', 'aria-label': t('effect') }), adjust = h('div', { class: 'group' });
+  const search = h('input', { class: 'input', type: 'search', placeholder: t('search'), 'aria-label': t('search'), oninput: filter });
+  const running = h('p', { class: 'note', 'aria-live': 'polite' });
+  live(running, () => {
+    running.hidden = !effects || state.status.effect === state.settings.fxId || !state.settings.fxChange;
+    running.textContent = t('running', effectName(state.status.effect));
+  });
+
+  function filter() {
+    const wanted = search.value.trim().toLowerCase();
+    for (const row of list.children) row.hidden = !row.textContent.toLowerCase().includes(wanted);
+    empty.hidden = [...list.children].some(row => !row.hidden);
+  }
+  const empty = h('p', { class: 'note', hidden: true }, t('noEffect'));
+
+  function fill() {
+    const sorted = [...effects.effects].sort((a, b) => a[1].localeCompare(b[1]));
+    list.replaceChildren(...sorted.map(([id, info]) => h('label', {},
+      h('input', { type: 'radio', name: 'effect', value: `${id}`, onchange: () => set({ fxId: id, fx: true }) }),
+      h('span', {}, info.split('@')[0]), effectControls(info).matrix && h('small', {}, ' ', t('matrix')))));
+  }
+  let shownEffect;
+  live(list, () => {
+    if (!effects) return;
+    if (!list.children.length) fill();
+    const id = state.settings.fxId, radio = list.querySelector(`[value="${id}"]`);
+    if (id === shownEffect || !radio) return;
+    const first = shownEffect === undefined;
+    shownEffect = id;
+    radio.checked = true;
+    if (first) list.scrollTop = radio.parentElement.offsetTop - list.offsetTop - 132;
+    const { sliders, options, colors, palette } = effectControls(effects.effects.find(entry => entry[0] === id)[1]);
+    updaters = updaters.filter(update => !update.adjust);
+    const before = updaters.length;
+    const names = ['fxSpeed', 'fxIntensity', 'fxC1', 'fxC2', 'fxC3'];
+    adjust.replaceChildren(
+      ...(palette ? [h('label', { class: 'field' }, t('palette'), select(effects.palettes.map((name, i) => [i, name.replace(/^\* /, '')]), () => state.settings.fxPalette, value => set({ fxPalette: +value }), t('palette')))] : []),
+      ...sliders.flatMap((label, i) => label ? [slider({ name: names[i], label, max: i === 4 ? 31 : 255, format: value => `${Math.round(100 * value / (i === 4 ? 31 : 255))} %` })] : []),
+      rows(...options.flatMap((label, i) => label ? [toggle(`fxO${i + 1}`, label)] : []), ...colors.flatMap((label, i) => label ? [colorRow(`fxColor${i + 1}`, label)] : [])));
+    const added = updaters.slice(before);
+    for (const update of added) { update.adjust = true; update(); }
+  });
+
+  if (!effects) api('/api/effects').then(response => response.json()).then(data => { effects = data; sync(); }).catch(() => toast(t('lost')));
+  return [
+    rows(toggle('fx', t('fxOn'))),
+    group(t('effect'), running, search, effects ? '' : live(note(t('loading')), element => { element.hidden = !!effects; }), list, empty),
+    group(t('adjust'), brightness('fxBri', t('fxBri')), adjust),
+    group(t('behaviour'), slider({ name: 'fxChange', label: t('fxChange'), max: 120, format: value => value ? t('minutes', value) : t('never') }), rows(toggle('fxEdge', t('fxEdge')), toggle('fxNight', t('fxNight')))),
+    group(t('showTitle'), note(t('showNote')), slider({ name: 'fxShow', label: t('showLength'), min: 5, max: 120, step: 5, format: value => t('seconds', value) }),
+      rows(toggle('fxHourly', t('fxHourly'), t('notNight'))), button(t('showNow'), () => post('/api/show', { seconds: state.settings.fxShow }), 'main')),
+  ];
+}
+
+function wordsPage() {
+  const list = h('div', { class: 'rows' });
+  let shown;
+  live(list, () => {
+    if (shown === plate()) return;
+    shown = plate();
+    list.replaceChildren(...shown.words.map((word, i) => {
+      const input = h('input', { type: 'checkbox', class: 'switch', role: 'switch', 'aria-label': word, onchange: () => switchWord(i) });
+      const own = live(input, () => { input.checked = wordOn(i); });
+      input.checked = wordOn(i);
+      const color = colorInput(`wordColor${i}`, `${word}: ${t('textColor')}`);
+      color.value = state.settings[`wordColor${i}`];
+      return h('div', { class: 'row' }, h('span', { class: 'letters' }, word), color, own);
+    }));
+  });
+  return [note(t('wordsNote')), list];
+}
+
+function textPage() {
+  const [field, input] = textField(t('message'), { maxlength: '120', autocapitalize: 'sentences', enterkeyhint: 'send' });
+  const submit = h('button', { class: 'button main' }, t('send'));
+  const off = note(t('offNote'));
+  live(off, () => { off.hidden = state.settings.on; submit.disabled = !state.settings.on; });
+  return [
+    h('form', { class: 'group', onsubmit: async event => {
+      event.preventDefault();
+      if (input.value.trim() && await post('/api/text', { text: input.value.trim() })) toast(t('sent'));
+    } }, field, off, submit),
+    group('', rows(colorRow('textColor', t('textColor'))), swatches('textColor'), brightness('textBri', t('brightness'))),
+  ];
+}
+
+function copyText(text) {
+  // navigator.clipboard exists on encrypted pages only
+  const area = h('textarea', { readOnly: true });
+  area.value = text;
+  document.body.append(area);
+  area.select();
+  const done = document.execCommand('copy');
+  area.remove();
+  if (done) toast(t('copied'));
+}
+
+function smartPage() {
+  const list = h('div', { class: 'rows' });
+  let known;
+  live(list, () => {
+    const { status, token } = state;
+    const key = status.hasPassword ? token : '';
+    const base = status.network === 'online' ? `http://${status.address}` : location.origin;
+    if (known === base + key + plate().id) return;
+    known = base + key + plate().id;
+    const word = encodeURIComponent(plate().words[0]);
+    const commands = [
+      ['doOn', 'on'], ['doOff', 'off'], ['doBri', 'brightness?value=40'], ['doBriAuto', 'brightness/auto'], ['doColor', 'color?words=ffc58a&background=000000'],
+      ['doWord', `word?name=${word}&on=1&color=ff3b30`], ['doWordOff', `word?name=${word}&on=0`], ['doText', `text?text=${encodeURIComponent(t('sampleText'))}&color=7fd4ff&brightness=60`],
+      ['doEffect', 'effect?name=Polar%20Lights'], ['doEffectOff', 'effect/off'], ['doShow', 'show?seconds=20'], ['doTime', 'time'], ['doStatus', 'status'],
+    ];
+    list.replaceChildren(...commands.map(([label, path]) => {
+      const url = `${base}/do/${path}${key ? `${path.includes('?') ? '&' : '?'}token=${key}` : ''}`;
+      return h('div', { class: 'url' }, h('span', {}, t(label)), h('code', {}, url),
+        h('button', { type: 'button', class: 'iconbutton', 'aria-label': `${t('copy')}: ${t(label)}`, onclick: () => copyText(url) }, icon('copy')));
+    }));
+  });
+  const secret = group('', note(t('tokenNote')), h('div', { class: 'actions' }, button(t('token'), async () => {
+    if (await post('/api/token')) { await loadState(); toast(t('tokenDone')); }
+  })));
+  live(secret, () => { secret.hidden = !state.status.hasPassword; });
+  return [note(t('smartNote')), secret, list];
+}
+
+function settingsPage() {
+  const zone = savedText('tz', t('zoneText'));
+  let free = false;
+  const isKnown = () => ZONES.some(([, value]) => value === state.settings.tz);
+  live(zone, () => { zone.hidden = isKnown() && !free; });
+  return [
+    linkList(['wifi', 'security', 'firmware', 'about']),
+    group(t('plate'), select(plates.map((entry, i) => [i, entry.name]), () => state.settings.plate, value => set({ plate: +value }), t('plate')),
+      rows(toggle('minutes', t('singleMinutes'), t('singleNote')), toggle('soft', t('soft')), toggle('digital', t('digitalOn'), t('digitalNote')), toggle('showIp', t('showIp')))),
+    group(t('time'), h('label', { class: 'field' }, t('zone'), select([...ZONES.map(([name, value]) => [value, name]), ['', t('otherZone')]], () => isKnown() && !free ? state.settings.tz : '',
+      value => { free = !value; if (value) set({ tz: value }); else sync(); }, t('zone'))), zone, savedText('ntp', t('ntp'))),
+    group(t('page'), segments([['auto', t('auto')], ['dark', t('dark')], ['light', t('light')]], () => stored.get('theme') || 'auto', value => { stored.set('theme', value); applyTheme(); sync(); }, t('theme')),
+      segments([['de', 'Deutsch'], ['en', 'English']], () => language, value => { language = value; stored.set('language', value); route(); }, t('language'))),
+    group(t('device'), h('div', { class: 'actions' },
+      button(t('restart'), async () => { if (await ask(t('restartAsk'), t('restart')) && await post('/api/restart')) toast(t('restarting')); }),
+      button(t('reset'), async () => { if (await ask(t('resetAsk'), t('reset')) && await post('/api/reset')) toast(t('restarting')); }, 'danger'))),
+  ];
+}
+
+function wifiPage() {
+  const [nameField, name] = textField(t('ssid'), { maxlength: '32' });
+  const [passwordField, password] = textField(t('wifiPassword'), { type: 'password', maxlength: '63' });
+  const list = h('div', { class: 'list' }), result = h('p', { role: 'status' }), open = h('a', { class: 'button main' }, t('openClock'));
+  open.style.textDecoration = 'none';
+  const connect = h('button', { class: 'button main' }, t('connect')), scan = button(t('scan'), () => post('/api/scan').then(loadState));
+  let shown;
+  live(list, () => {
+    const key = JSON.stringify(state.networks) + state.status.scanning;
+    if (key === shown) return;
+    shown = key;
+    scan.disabled = state.status.scanning;
+    scan.textContent = t(state.status.scanning ? 'scanning' : 'scan');
+    list.replaceChildren(...state.networks.map(entry => h('button', { type: 'button', onclick: () => {
+      name.value = entry.ssid;
+      password.value = '';
+      (entry.open ? connect : password).focus();
+    } }, h('span', {}, entry.ssid), h('small', {}, entry.open ? t('open') : '', ` ${Math.min(100, Math.max(0, 2 * (entry.signal + 100)))} %`))));
+    if (!state.networks.length) list.replaceChildren(h('p', { class: 'row note' }, t('noNetworks')));
+    list.firstChild.style.paddingInline = '14px';
+  });
+  const outcome = group('', result, h('div', { class: 'actions' }, open));
+  live(outcome, () => {
+    const { wifiResult, ssid, address } = state.status;
+    result.className = ['', 'trying', 'connected'].includes(wifiResult) ? '' : 'error';
+    result.textContent = !wifiResult ? '' : wifiResult === 'connected' ? t('connected', ssid, address) : t(wifiResult === 'password' ? 'wrongPassword' : wifiResult);
+    outcome.hidden = !wifiResult || state.settings.offline;
+    open.hidden = wifiResult !== 'connected' || location.hostname === address;
+    open.href = `http://${address}/`;
+    connect.disabled = wifiResult === 'trying';
+  });
+
+  const [ownField, own] = textField(t('offlinePassword'), { type: 'password', autocomplete: 'new-password', maxlength: '63' }, t('optional'));
+  const enter = h('div', { class: 'group' }, ownField, h('div', { class: 'actions' }, button(t('offlineStart'), async () => {
+    if (await ask(t('offlineAsk'), t('offlineStart')) && await post('/api/offline', { on: 1, password: own.value })) loadState();
+  })));
+  const leave = h('div', { class: 'actions' }, button(t('timeSet'), () => sendTime().then(() => toast(t('timeDone')))), button(t('offlineEnd'), () => post('/api/offline', { on: 0 }).then(loadState)));
+  live(enter, () => { enter.hidden = state.settings.offline; });
+  live(leave, () => { leave.hidden = !state.settings.offline; });
+
+  if (!state.networks.length && !state.status.scanning) post('/api/scan').then(loadState);
+  const first = state.status.network === 'setup' && !state.settings.ssid;
+  return [
+    first ? group(t('welcome'), note(t('welcomeNote'))) : facts(() => [[t('wifi'), networkText()], [t('address'), state.status.address], ...(state.status.signal ? [[t('signal'), `${state.status.signal} dBm`]] : [])]),
+    outcome,
+    group(t('networks'), list, h('div', { class: 'actions' }, scan)),
+    h('form', { class: 'group', onsubmit: async event => {
+      event.preventDefault();
+      if (await post('/api/wifi', { ssid: name.value, password: password.value })) { await loadState(); scrollTo(0, 0); }
+    } }, nameField, passwordField, h('div', { class: 'actions' }, connect)),
+    group(t('offlineTitle'), note(t('offlineNote')), enter, leave),
+  ];
+}
+
+function securityPage() {
+  const [oldField, old] = textField(t('oldPassword'), { type: 'password', autocomplete: 'current-password' });
+  const [newField, fresh] = textField(t('newPassword'), { type: 'password', autocomplete: 'new-password', maxlength: '64' }, t('passwordLength'));
+  const problem = h('p', { class: 'error', role: 'alert' });
+  const change = async value => {
+    try {
+      await api('/api/password', { old: old.value, new: value });
+      old.value = fresh.value = problem.textContent = '';
+      toast(t('saved'));
+      await loadState();
+    } catch (error) {
+      problem.textContent = t({ password: 'badPassword', wait: 'wait', length: 'passwordLength' }[error.message] || 'lost');
+    }
+  };
+  const remove = h('div', { class: 'actions' }, button(t('removePassword'), () => change(''), 'danger'), button(t('logout'), () => post('/api/logout').then(loadState)));
+  live(remove, () => { remove.hidden = oldField.hidden = !state.status.hasPassword; });
+  return [
+    note(t('securityNote')),
+    h('form', { class: 'group', onsubmit: event => { event.preventDefault(); if (fresh.value) change(fresh.value); } }, oldField, newField, problem, h('div', { class: 'actions' }, h('button', { class: 'button main' }, t('save')))),
+    remove, note(t('forgotten')),
+  ];
+}
+
+function firmwarePage() {
+  const locked = group('', note(t('firmwareLocked')), h('div', { class: 'actions' }, h('a', { class: 'button main', href: '#security' }, t('setPassword'))));
+  locked.querySelector('a').style.textDecoration = 'none';
+  const file = h('input', { type: 'file', accept: '.bin', class: 'input', onchange: () => { start.disabled = !file.files.length; } });
+  const start = button(t('upload'), upload, 'main'), bar = h('progress', { max: 100, value: 0, hidden: true, 'aria-label': t('upload') }), message = h('p', { role: 'status' });
+  start.disabled = true;
+  function upload() {
+    const request = new XMLHttpRequest();  // fetch() does not report the progress
+    const finish = (text, bad) => {
+      message.textContent = text;
+      message.className = bad ? 'error' : '';
+      bar.hidden = true;
+      paused = start.disabled = false;
+    };
+    paused = start.disabled = true;
+    bar.hidden = false;
+    message.className = '';
+    request.upload.onprogress = event => {
+      bar.value = 100 * event.loaded / event.total;
+      message.textContent = t('uploading', Math.floor(bar.value));
+    };
+    request.onload = () => {
+      if (request.status === 200) return finish(t('uploadDone'));
+      let error = request.status;
+      try { error = JSON.parse(request.responseText).error; } catch { /* no JSON */ }
+      finish(t('uploadFailed', error), true);
+    };
+    request.onerror = () => finish(t('uploadFailed', t('lost')), true);
+    request.open('POST', '/api/firmware');
+    request.setRequestHeader('X-WordClock', '1');
+    request.setRequestHeader('Content-Type', 'application/octet-stream');
+    lineOfRequests.then(() => request.send(file.files[0]));
+  }
+  const form = group('', note(t('firmwareNote')), h('label', { class: 'field' }, t('chooseFile'), file), bar, message, h('div', { class: 'actions' }, start));
+  live(form, () => { form.hidden = !state.status.hasPassword; locked.hidden = state.status.hasPassword; });
+  return [facts(() => [[t('version'), state.status.version], [t('uptime'), t('hours', Math.floor(state.status.uptime / 3600), Math.floor(state.status.uptime / 60) % 60)], [t('memory'), `${Math.round(state.status.memory / 1024)} KB`]]), locked, form];
+}
+
+function aboutPage() {
+  const link = (text, href) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
+  return [
+    group(t('originTitle'), h('p', {}, t('origin')), h('p', {}, link('github.com/AWSW-de', 'https://github.com/AWSW-de'), h('br'), link('printables.com/@AWSW', 'https://www.printables.com/@AWSW'))),
+    group(t('licenceTitle'), h('p', {}, t('licence')), h('p', {}, link('gnu.org/licenses/gpl-3.0', 'https://www.gnu.org/licenses/gpl-3.0'))),
+    group(t('parts'), rows(PARTS.map(([name, licence, url]) => h('div', { class: 'row' }, h('span', {}, link(name, url)), h('span', { class: 'note' }, licence))))),
+  ];
+}
+
+const PAGES = { colors: colorsPage, animation: animationPage, words: wordsPage, text: textPage, smart: smartPage, settings: settingsPage, wifi: wifiPage, security: securityPage, firmware: firmwarePage, about: aboutPage };
+const PARENT = { wifi: 'settings', security: 'settings', firmware: 'settings', about: 'settings' };
+
+function route() {
+  if (!state) return;
+  const name = location.hash.slice(1), page = PAGES[name];
+  document.documentElement.lang = language;
+  document.body.classList.toggle('inner', !!page);
+  updaters = [];
+  const head = page
+    ? h('header', { class: 'head' }, h('a', { class: 'iconbutton', href: `#${PARENT[name] || ''}`, 'aria-label': t('back') }, icon('back')), h('h1', {}, t(name)))
+    : null;
+  $('panel').replaceChildren(...[head, ...(page || homePage)()].filter(Boolean));
+  if (page) $('panel').focus({ preventScroll: true });
+  scrollTo(0, 0);
+  sync();
+}
+addEventListener('hashchange', route);
+
+/* ---------------------------------------------------------------- start */
+
+function showLogin() {
+  if ($('login')) return;
+  state = undefined;
+  updaters = [];
+  const [field, input] = textField(t('password'), { type: 'password', autocomplete: 'current-password' });
+  const problem = h('p', { class: 'error', role: 'alert' });
+  $('panel').replaceChildren(h('form', { id: 'login', class: 'group', onsubmit: async event => {
+    event.preventDefault();
+    try {
+      await api('/api/login', { password: input.value });
+      $('panel').replaceChildren();
+      start();
+    } catch (error) {
+      problem.textContent = t({ password: 'badPassword', wait: 'wait' }[error.message] || 'lost');
+      input.select();
+    }
+  } }, h('h1', {}, t('login')), field, problem, h('div', { class: 'actions' }, h('button', { class: 'button main' }, t('login'))), note(t('forgotten'))));
+  input.focus();
+}
+
+async function start() {
+  try {
+    const first = await (await api('/api/state')).json();
+    plates = plates || await (await api('/api/plates')).json();
+    state = first;
+  } catch (error) {
+    if (error.message === 'login') return;
+    $('offline').hidden = false;
+    $('offline').textContent = t('lost');
+    setTimeout(start, 2000);
+    return;
+  }
+  $('offline').hidden = true;
+  if (state.status.network === 'setup' && !state.settings.ssid && !location.hash) history.replaceState(null, '', '#wifi');
+  route();
+  if (!state.status.timeValid || state.settings.offline) sendTime();
+}
+
+document.documentElement.lang = language;
+applyTheme();
+start();
+watchClock();

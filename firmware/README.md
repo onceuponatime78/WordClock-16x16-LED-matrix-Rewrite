@@ -1,0 +1,113 @@
+# WordClock 16x16 firmware
+
+Firmware and web interface for the WordClock 16x16 (ESP32, 256 WS2812B LEDs on GPIO 32). It is built on the
+GPL-3 sketch of 2023 in [`../Code`](../Code).
+
+- Time in words on 12 front plates: the 2023 plates (DE, EN, NL, SV), the 2025 plates (DE, EN, ES, FR, IT, NL, SV) and the Polish plate of 2024
+- Own colours and brightness for day and night, extra words such as ALARM or URLAUB in their own colour
+- The effects of WLED behind the words, scrolling text, large digits
+- WiFi setup by phone, operation without a router, optional password, firmware upload in the browser
+- No cloud, no telemetry, no automatic updates
+
+> This firmware builds and its host tests pass, but it has not been tried on a real clock yet.
+
+## Build
+
+You need [PlatformIO](https://platformio.org/install/cli). In this folder:
+
+```sh
+pio run
+```
+
+The result is `.pio/build/wordclock/firmware.bin`. The web page in `web/` is packed into the firmware by `scripts/embed_web.py`.
+
+## First installation by USB
+
+1. Connect the ESP32 to the computer.
+2. Run `pio run -t upload`. Some boards need the BOOT button held while the upload starts.
+3. The clock opens the WiFi **WordClock** (no password). Connect your phone. If the setup page does not appear, open `http://192.168.4.1`.
+4. Choose your WiFi and enter its password. The page then shows the address of the clock; `http://wordclock.local` works in most networks too.
+5. Choose the front plate under *Settings*.
+
+The first installation replaces the existing firmware. To be able to go back, save the flash first:
+`esptool --chip esp32 read-flash 0 0x400000 backup.bin` (older versions: `read_flash`).
+The backup contains your WiFi password, so do not share it.
+
+## Update by WiFi
+
+1. Set a password under *Settings → Password*. Without one, uploads are refused.
+2. Choose `firmware.bin` under *Settings → Firmware* and upload it.
+
+The image goes to the second partition and is checked before the clock starts it. If the upload fails, the old
+firmware stays. If the new one does not get as far as starting its web server, the old one comes back at the next restart.
+
+**Forgotten password:** hold the BOOT button on the board for 10 seconds while the clock is running. There is no way to do this from the network.
+
+The page uses plain HTTP. Use a password that you do not use elsewhere, and do not make the clock reachable from the internet.
+
+## Smart home
+
+Every command is a simple GET request that answers `OK` or a short error. The page *Smart Home* lists them ready to copy.
+
+| Address | Effect |
+|---|---|
+| `/do/on`, `/do/off` | display on, off |
+| `/do/brightness?value=40` | limit the brightness, 0 to 100 percent, until the next restart |
+| `/do/brightness/auto` | end the limit |
+| `/do/color?words=ffc58a&background=000000` | colours, for day and night; one of the two is enough |
+| `/do/word?name=ALARM&on=1&color=ff3b30` | extra word on (`on=0`: off); `color` is optional |
+| `/do/text?text=Hello&color=7fd4ff&brightness=60` | scrolling text; `color` and `brightness` are optional |
+| `/do/effect?name=Polar%20Lights`, `/do/effect/off` | animation behind the words |
+| `/do/show?seconds=20` | animation without words |
+| `/do/time` | time in large digits |
+| `/do/status` | state as JSON |
+
+With a password set, add `token=…` from the page *Smart Home* (it can be renewed there), or use HTTP Basic with any user name and the password.
+
+These addresses work without a special header, so without a password any web page open in your network can call them.
+
+## Development
+
+```sh
+test/run.sh                                # host tests, needs only a C++ compiler
+test/run.sh accept                         # stores changed sentences in test/sentences.txt; check the diff
+python3 test/mock_server.py --time 10:22   # the web page without a clock, at http://localhost:8016
+```
+
+The mock server uses the real settings, words and drawing code. Effects are only hinted at. `--setup` starts like a new
+clock, `--password` sets a password.
+
+| Path | Content |
+|---|---|
+| `src/main.cpp` | loop task: LEDs, time, commands, flash |
+| `src/web.*`, `src/auth.*` | web server, passwords and sessions |
+| `src/wifi_link.*` | WiFi, access point, setup |
+| `src/plates.*` | letters, words and sentences of the plates |
+| `src/renderer.*`, `src/font.*`, `src/animation.*` | what the LEDs show |
+| `src/settings.*`, `src/store.*` | all settings in one table, saving |
+| `src/shared.h` | the data that the loop task and the web server exchange |
+| `lib/wled_fx` | the WLED effects |
+
+To add a plate, enter its letters and words in `src/plates.cpp`. The tests find words that are not on the plate.
+
+The brightness is limited to 50 of 255 (`MAX_BRIGHTNESS` in `src/settings.h`). Check the power supply before you raise it.
+
+## Origin and licence
+
+The WordClock 16x16 is a project by **AWSW** ([GitHub](https://github.com/AWSW-de), [Printables](https://www.printables.com/@AWSW)):
+the case, the front plates and the original program. This firmware is based on that program's GPL-3 version and
+is licensed under the **GNU General Public License, version 3** (GPL-3.0-only), see [`../LICENSE`](../LICENSE). It comes without any warranty.
+
+It contains no code from the vendor's newer firmware. [`../docs/SPEC.md`](../docs/SPEC.md) lists the sources that were used.
+The letters in `plates/` were transcribed from the published front plate models (Printables
+[1125181](https://www.printables.com/model/1125181) and [768062](https://www.printables.com/model/768062), CC BY-NC 4.0).
+The models themselves are not included.
+
+| Third-party software | Licence | Use |
+|---|---|---|
+| [WLED 16.1](https://github.com/wled/WLED) | EUPL-1.2 | effects, in `lib/wled_fx`, changes listed there |
+| [FastLED](https://github.com/FastLED/FastLED) | MIT | colour functions inside `lib/wled_fx` |
+| [ESPAsyncWebServer](https://github.com/ESP32Async/ESPAsyncWebServer), [AsyncTCP](https://github.com/ESP32Async/AsyncTCP) | LGPL-3.0 | web server |
+| [Adafruit NeoPixel](https://github.com/adafruit/Adafruit_NeoPixel) | LGPL-3.0 | LEDs |
+| [Arduino core for ESP32](https://github.com/espressif/arduino-esp32) | LGPL-2.1 | platform |
+| [ESP-IDF](https://github.com/espressif/esp-idf) | Apache-2.0 | platform |

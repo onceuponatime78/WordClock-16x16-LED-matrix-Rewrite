@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// The only data that the loop task and the web server task both use. Everything is protected by the mutex,
+// which is held for copying only. The loop task draws and controls the WiFi, the web server leaves commands.
+#pragma once
+#include <deque>
+#include <mutex>
+#include <string>
+
+#include "renderer.h"
+#include "settings.h"
+
+constexpr char HOSTNAME[] = "wordclock";
+constexpr char VERSION[] = "1.0.0";
+
+struct Command {
+    enum Type : uint8_t {
+        Text,         // text, color, value = brightness
+        Show,         // value = seconds
+        Digital,
+        Brightness,   // value = limit or -1
+        SetTime,      // time
+        Scan,
+        Connect,      // text = SSID, secret = password
+        Offline,      // value = on/off, secret = password of the access point, empty = open
+        Restart,
+        FactoryReset,
+    } type;
+    int value = 0;
+    uint32_t color = 0;
+    int64_t time = 0;
+    std::string text = {}, secret = {};
+};
+
+// What the loop task reports for the web page
+struct Report {
+    const char *network = "connecting";   // online, connecting, setup, offline
+    const char *wifiResult = "";          // of the last Connect: trying, connected, password, notfound, failed
+    std::string address, ssid;
+    int signal = 0;
+    bool accessPoint = false, scanning = false;
+    std::string networks = "[]";          // JSON
+    bool timeValid = false;
+    std::string time, sentence;
+    bool night = false, moving = false;
+    int brightnessLimit = -1;
+    int effect = 0;                       // the one that runs, may differ from the setting
+};
+
+struct Shared {
+    std::mutex mutex;
+    Settings settings;
+    uint32_t revision = 0;                // counts changes of settings and report
+    std::deque<Command> commands;
+    Report report;
+    Rgb frame[Renderer::PIXELS] = {};
+    int uploadPercent = -1;               // firmware upload, written by the web server
+
+    // Called with the mutex held
+    void changed() { revision++; }
+};
+
+extern Shared shared;
+
+using Lock = std::lock_guard<std::mutex>;
+
+inline bool sendCommand(Command command) {
+    Lock lock(shared.mutex);
+    if (shared.commands.size() >= 16) return false;
+    shared.commands.push_back(std::move(command));
+    return true;
+}

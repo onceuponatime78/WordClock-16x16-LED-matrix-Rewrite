@@ -1,0 +1,5 @@
+.pio/
+.vscode/
+src/web_page.h
+test/build/
+__pycache__/

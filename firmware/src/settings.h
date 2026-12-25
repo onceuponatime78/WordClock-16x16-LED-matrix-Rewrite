@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// All settings. The table in settings.cpp is the only place that defines name, type, range and default.
+#pragma once
+#include <stddef.h>
+#include <stdint.h>
+
+#include <string>
+
+#include "text_tools.h"
+
+constexpr int MAX_BRIGHTNESS = 50;  // of 255, in every mode. 256 white LEDs at 50 already take about 3 A.
+
+struct Settings {
+    uint8_t plate;
+    bool on, minutes, soft;
+    uint32_t wordDay, wordNight, backDay, backNight;
+    uint8_t wordDayBri, wordNightBri, backDayBri, backNightBri;  // 0..MAX_BRIGHTNESS
+    bool night;
+    uint16_t dayStart, dayEnd;  // minutes after midnight
+    bool random;
+
+    uint16_t words;  // extra words of the plate, one bit each
+    uint32_t wordColor[16];
+
+    bool fx;
+    uint8_t fxId, fxPalette, fxSpeed, fxIntensity, fxC1, fxC2, fxC3;
+    bool fxO1, fxO2, fxO3;
+    uint32_t fxColor1, fxColor2, fxColor3;
+    uint8_t fxBri;
+    bool fxEdge, fxNight;
+    uint8_t fxChange;  // minutes until the next random effect, 0 = never
+    bool fxHourly;
+    uint8_t fxShow;  // seconds
+
+    uint32_t textColor;
+    uint8_t textBri;
+    bool digital, showIp;
+
+    char ntp[64], tz[64];
+    bool offline;  // own access point instead of a router
+
+    char ssid[33], wifiPassword[65], apPassword[65];
+    char password[120];  // salted hash
+    char token[33];
+};
+
+struct Field {
+    enum Type : uint8_t { Bool, U8, U16, Color, Text };
+    enum Access : uint8_t { User, ReadOnly, Secret };  // Secret never leaves the clock
+    const char *name;  // in the API and in the flash, at most 15 characters
+    Type type;
+    Access access;
+    uint16_t offset;
+    uint32_t min, max, standard;  // Text: max is the size of the buffer
+    const char *standardText;
+    bool (*valid)(const std::string &);
+};
+
+extern const Field fields[];
+extern const int fieldCount;
+
+uint32_t fieldNumber(const Settings &s, const Field &f);
+const char *fieldText(const Settings &s, const Field &f);
+bool setField(Settings &s, const Field &f, uint32_t value);  // false: out of range
+bool setField(Settings &s, const Field &f, const std::string &text);
+bool sameField(const Settings &a, const Settings &b, const Field &f);
+
+Settings defaultSettings();
+
+// Changes all or nothing. On failure `wrong` is the first name that is unknown or has an invalid value.
+bool changeSettings(Settings &s, const Params &params, std::string &wrong);
+void addSettings(Json &json, const Settings &s);
+
+template <size_t N>
+bool copyText(char (&to)[N], const std::string &from) {
+    if (from.size() >= N) return false;
+    from.copy(to, from.size());
+    to[from.size()] = 0;
+    return true;
+}
+
+bool isDay(const Settings &s, int minuteOfDay);

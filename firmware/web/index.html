@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#12100f">
+<title>WordClock</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%230a0908'/%3E%3Cpath d='M3 4h6M5 8h8M3 12h4' stroke='%23ffc58a' stroke-width='2'/%3E%3C/svg%3E">
+<style></style>
+</head>
+<body>
+<div id="layout">
+  <section id="stage">
+    <div id="plate"><canvas id="face" role="img" aria-label="WordClock"></canvas></div>
+    <p id="caption"><span id="clocktime"></span><span id="daypart"></span></p>
+  </section>
+  <main id="panel" tabindex="-1"></main>
+</div>
+<div id="offline" role="alert" hidden></div>
+<div id="toast" role="status"></div>
+<dialog id="confirm"><p></p><div class="actions"><button type="button" value="no"></button><button type="button" value="yes" class="danger"></button></div></dialog>
+<noscript>WordClock needs JavaScript.</noscript>
+<script></script>
+</body>
+</html>
