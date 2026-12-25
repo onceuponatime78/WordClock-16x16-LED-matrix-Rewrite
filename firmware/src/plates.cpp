@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Letters of the plates of 2024 and 2025: see ../plates. Words and phrases of the 2023 plates come from
 // Code/Code.ino (AWSW, GPL-3.0). Their letters are taken from those words and from the photos in
-// Images/; filler letters that are not known for certain are dots.
+// Code/Images/; filler letters that are not known for certain are dots.
 #include "plates.h"
 
 #include <stdlib.h>

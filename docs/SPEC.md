@@ -5,7 +5,7 @@ interface. This document describes behaviour only. It is the only description of
 
 ## Provenance rules
 
-- Allowed sources: this repository (`Code/`, `Images/`, `firmware/plates`, `firmware/lib/wled_fx`), public library documentation, this document.
+- Allowed sources: this repository (`Code/` with its photos, `firmware/plates`, `firmware/lib/wled_fx`), public library documentation, this document.
 - Not allowed: the vendor's newer firmware binaries, anything decompiled or reconstructed from them, texts copied from the vendor's newer web pages.
 - `firmware/plates/2025.txt` was transcribed from the published 3D models of the front plates (Printables model 1125181 by AWSW,
   CC BY-NC 4.0). `firmware/plates/2024-pl.txt` (Polish)

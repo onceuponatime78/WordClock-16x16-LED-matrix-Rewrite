@@ -1,36 +1,81 @@
-# WordClock-16x16-LED-matrix-2023
+# WordClock 16x16 Rewrite
 
-WordClock 16x16 LED matrix (2023) in 2 design variants, super easy to print and build, 3 wires to solder only.
+New firmware and web interface for the [WordClock 16x16 by AWSW](https://www.printables.com/@AWSW), a 3D printed clock that tells the
+time in words with an ESP32 and 256 LEDs.
 
-> **New firmware:** [`firmware/`](firmware/) contains a rebuild for the front plates of 2023, 2024 (Polish) and 2025, with a new web
-> interface, animations from WLED and updates by WiFi. Ready-made files are in the
-> [releases](https://github.com/onceuponatime78/WordClock-16x16-LED-matrix-Rewrite/releases).
-> The original sketch of 2023 by AWSW is unchanged in [`Code/`](Code/), and the description below belongs to it.
+![The web interface with a live view of the clock](docs/images/desktop.png)
 
-Code for the <a href="https://www.printables.com/de/model/350568-wordclock-16x16-led-matrix-2023-v1">WordClock 16x16 LED matrix (2023-V1)</a> and <a href="https://www.printables.com/de/model/361861-wordclock-16x16-led-matrix-2023-v2">WordClock 16x16 LED matrix (2023-V2)</a> 3D print on <a href="https://www.printables.com">www.printables.com</a>
+**[Download](https://github.com/onceuponatime78/WordClock-16x16-LED-matrix-Rewrite/releases)** ·
+**[Installation](firmware/README.md#ready-made-files)** ·
+**[Changes](firmware/CHANGELOG.md)**
 
-Both designs are available in German, English, Dutch and Swedish. Happy printing =)
+## The clock to print
 
-<hr>
+The case and the front plates are made by AWSW and are on Printables:
 
-Images of 2023-V1 with stencil font and 2023-V2 with regular font:
+| Model | Front plates |
+|---|---|
+| [WordClock 16x16 - 2025](https://www.printables.com/model/1125181) | German, English, Spanish, French, Italian, Dutch, Swedish |
+| [WordClock 16x16 - 2024](https://www.printables.com/model/768062) | Polish |
+| [WordClock 16x16 LED matrix 2023-V1](https://www.printables.com/model/350568-wordclock-16x16-led-matrix-2023-v1) and [2023-V2](https://www.printables.com/model/361861-wordclock-16x16-led-matrix-2023-v2) | German, English, Dutch, Swedish |
 
-<img src="./Images/IMG_0691.jpg">
+This firmware supports the plates in this table. Choose yours under *Settings → Front plate*.
 
-<img src="./Images/A0B50A9B-8A43-4066-939B-C25B38242FDF.jpeg">
+## Functions
 
-<img src="./Images/IMG_0780.jpg">
+<p>
+  <img src="docs/images/phone-home.png" width="32%" alt="Start page on the phone">
+  <img src="docs/images/phone-animation.png" width="32%" alt="Choice of the animation">
+  <img src="docs/images/phone-colors.png" width="32%" alt="Colours, light appearance">
+</p>
 
-<img src="./Images/IMG_0782.jpg">
+**Time**
+- Time in words in steps of five minutes, single minutes in the last row (can be switched off)
+- Time in large digits on request or every half hour
+- Time from the internet with a time server and time zone of your choice, summer time included
 
-Image of 2023-V2 with regular font and Backcolor in German:
+**Colours and brightness**
+- Colour and brightness of the words and of the background
+- Separate colours and brightness at night, with your own times
+- A new colour every minute, soft transitions
 
-<img src="./Images/IMG20230219141608.jpg">
+**Animations**
+- 209 effects and 73 colour palettes of [WLED](https://github.com/wled/WLED) behind the words, with speed, intensity and the other controls of each effect
+- A dark edge around the words keeps the time readable
+- Automatic change of the effect after a time of your choice
+- Show: the animation without words for a short time, on request or at every full hour
 
-<img src="./Images/Backcolor_Settings.png">
+**Words and messages**
+- Up to 16 extra words per plate, such as ALARM, BIRTHDAY or GARBAGE, each with its own colour
+- Your own messages as scrolling text
 
-<img src="./Images/04F3C646-BF92-463D-916B-8CA1D0746592.jpeg">
+**Web interface**
+- Live view of the clock with the letters of your front plate
+- For phone and computer, dark and light, in English and German
+- No app, no cloud, no telemetry
 
-<img src="./Images/A12FEE7D-2579-4C27-B388-DBDE1936FC87.jpeg">
+**Smart home**
+- Simple addresses for Home Assistant, Shelly, shortcuts and others: display, brightness, colours, words, text, animation, show, status as JSON
+- See the [list of commands](firmware/README.md#smart-home)
 
-<hr>
+**WiFi and security**
+- Setup by phone; a new clock explains it in scrolling text
+- Works without a router too, with its own WiFi
+- Optional password, and a key for the smart home addresses
+- Firmware update in the browser; if the new version does not start properly, the clock returns to the old one
+
+## Installation
+
+1. Download `wordclock-…-usb.bin` from the [releases](https://github.com/onceuponatime78/WordClock-16x16-LED-matrix-Rewrite/releases) and write it to the ESP32 by USB.
+2. Connect your phone to the WiFi **WordClock** and choose your WiFi.
+3. Choose your front plate in the settings.
+
+Details, the backup of the existing firmware and building it yourself: [firmware/README.md](firmware/README.md).
+
+## Origin and licence
+
+The WordClock 16x16 is a project by **AWSW** ([Printables](https://www.printables.com/@AWSW), [GitHub](https://github.com/AWSW-de)). This is an
+independent rebuild based on AWSW's GPL-3 program of 2023, which is unchanged in [`Code/`](Code/) together with its [description and photos](Code/README.md).
+
+The firmware is licensed under the [GPL-3.0](LICENSE), the effects of WLED under the EUPL-1.2. The other libraries are listed in
+[firmware/README.md](firmware/README.md#origin-and-licence). The 3D models have their own licence on Printables.
