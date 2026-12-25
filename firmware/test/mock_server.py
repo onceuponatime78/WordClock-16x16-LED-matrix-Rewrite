@@ -2,16 +2,17 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """A pretended clock to try the web page: python3 mock_server.py, then open http://localhost:8016
 
-It uses the real settings, words and renderer of the firmware (compiled for this computer); effects are only hinted at.
+It uses the real settings, words, effects and renderer of the firmware, compiled for this computer.
 """
 import argparse
 import json
+import os
 import random
-import re
 import subprocess
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
@@ -31,30 +32,33 @@ options = options.parse_args()
 
 
 def build_core():
-    (HERE / "build").mkdir(exist_ok=True)
-    target = HERE / "build" / "mock_core"
-    names = ("plates", "font", "settings", "renderer", "text_tools")
-    sources = [HERE / "mock_core.cpp"] + [ROOT / "src" / f"{name}.cpp" for name in names]
-    subprocess.run(["g++", "-std=c++17", "-O1", f"-I{ROOT / 'src'}", *map(str, sources), "-o", str(target)], check=True)
-    return subprocess.Popen([str(target)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
+    """Compiles what has changed. The first time takes a while because of the effects."""
+    build = HERE / "build" / "mock"
+    build.mkdir(parents=True, exist_ok=True)
+    library = ROOT / "lib" / "wled_fx" / "src"
+    folders = [HERE / "host", ROOT / "src", library]
+    headers = max(path.stat().st_mtime for folder in folders for path in folder.rglob("*.h"))
+    names = ("plates", "font", "settings", "renderer", "text_tools", "animation")
+    sources = [HERE / "mock_core.cpp", *(ROOT / "src" / f"{name}.cpp" for name in names), *library.rglob("*.cpp")]
 
+    def compile_file(source):
+        target = build / f"{source.stem}.o"
+        if not target.exists() or target.stat().st_mtime < max(source.stat().st_mtime, headers):
+            quiet = ["-w"] if library in source.parents else ["-Wall"]
+            subprocess.run(["g++", "-std=gnu++17", "-O1", *quiet, *(f"-I{folder}" for folder in folders), "-c", str(source), "-o", str(target)], check=True)
+        return str(target)
 
-def read_effects():
-    source = ROOT / "lib" / "wled_fx" / "src"
-    numbers = dict(re.findall(r"#define FX_MODE_(\w+)\s+(\d+)", (source / "FX.h").read_text(encoding="utf-8")))
-    code = (source / "FX.cpp").read_text(encoding="utf-8")
-    info = dict(re.findall(r'_data_FX_MODE_(\w+)\[\] PROGMEM = "([^"]*)"', code))
-    added = re.findall(r"addEffect\(FX_MODE_(\w+),", code)
-    effects = [[int(numbers[name]), info[name]] for name in ["STATIC", *added] if name in info and name in numbers]
-    palettes = (source / "palette_names.cpp").read_text(encoding="utf-8").split('=====(')[1].split(")=====")[0]
-    return {"effects": sorted({e[0]: e for e in effects}.values()), "palettes": json.loads(palettes)}
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        objects = list(pool.map(compile_file, sources))
+    subprocess.run(["g++", *objects, "-o", str(build / "core")], check=True)
+    return subprocess.Popen([str(build / "core")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
 
 
 class Clock:
     def __init__(self):
         self.core = build_core()
         self.lock = threading.Lock()
-        self.effects = read_effects()
+        self.effects = self.command("effects")
         self.revision = 1
         self.start = time.monotonic()
         self.offset = 0
@@ -70,7 +74,7 @@ class Clock:
         self.offline = False
         self.wifi_result = ""
         self.ssid = "Zuhause" if self.online else ""
-        self.last = [""] * 4
+        self.last = [""] * 5
         self.scan_until = 0
         if options.set:
             self.command("set " + options.set)
@@ -85,8 +89,8 @@ class Clock:
         now = time.localtime(time.time() + self.offset)
         ms = int((time.monotonic() - self.start) * 1000)
         line = f"frame {ms} {int(self.time_valid)} {now.tm_hour} {now.tm_min} {now.tm_sec} {random.getrandbits(31)}"
-        moving, night, limit, pixels, *sentence = self.command(line).split(" ", 4)
-        status = [night, limit, sentence[0] if sentence else "", now.tm_min]
+        moving, night, limit, effect, pixels, *sentence = self.command(line).split(" ", 5)
+        status = [night, limit, effect, sentence[0] if sentence else "", now.tm_min]
         if status != self.last:
             self.last = status
             self.revision += 1
@@ -94,7 +98,7 @@ class Clock:
 
     def state(self):
         self.frame()
-        night, limit, sentence, _ = self.last
+        night, limit, effect, sentence, _ = self.last
         now = time.localtime(time.time() + self.offset)
         settings = json.loads(self.command("settings"))
         settings.update(ssid=self.ssid, offline=self.offline)
@@ -104,7 +108,7 @@ class Clock:
             "settings": settings,
             "status": {
                 "version": "mock", "time": time.strftime("%H:%M", now) if self.time_valid else "", "timeValid": self.time_valid,
-                "sentence": sentence, "night": night == "1", "effect": settings["fxId"], "limit": int(limit),
+                "sentence": sentence, "night": night == "1", "effect": int(effect), "limit": int(limit),
                 "network": network, "wifiResult": self.wifi_result, "address": "192.168.4.1" if network != "online" else "192.168.1.42",
                 "ssid": self.ssid, "signal": -58, "scanning": time.monotonic() < self.scan_until,
                 "hasPassword": bool(self.password), "hasApPassword": False, "uptime": int(time.monotonic() - self.start), "memory": 143210,
@@ -202,13 +206,6 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():
             return self.answer(401, {"error": "login"})
         if path == "/api/settings":
-            if "fxId" in params:  # like loadEffectDefaults()
-                info = next((e[1] for e in clock.effects["effects"] if e[0] == int(params["fxId"])), "")
-                found = dict(re.findall(r"(\w+)=(\d+)", info.rsplit(";", 1)[-1]))
-                names = {"sx": ("fxSpeed", 128), "ix": ("fxIntensity", 128), "c1": ("fxC1", 128), "c2": ("fxC2", 128), "c3": ("fxC3", 16),
-                         "o1": ("fxO1", 0), "o2": ("fxO2", 0), "o3": ("fxO3", 0), "pal": ("fxPalette", 11)}
-                for short, (name, standard) in names.items():
-                    params.setdefault(name, found.get(short, standard))
             wrong = clock.command("set " + urlencode(params))
             if wrong:
                 return self.answer(400, {"error": wrong})

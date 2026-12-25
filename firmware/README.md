@@ -9,7 +9,8 @@ GPL-3 sketch of 2023 in [`../Code`](../Code).
 - WiFi setup by phone, operation without a router, optional password, firmware upload in the browser
 - No cloud, no telemetry, no automatic updates
 
-> This firmware builds and its host tests pass, but it has not been tried on a real clock yet.
+> Runs on a real clock with the English plate of 2025: display, effects, WiFi setup by phone, time from the internet and
+> firmware upload.
 
 ## Build
 
@@ -25,7 +26,7 @@ The result is `.pio/build/wordclock/firmware.bin`. The web page in `web/` is pac
 
 1. Connect the ESP32 to the computer.
 2. Run `pio run -t upload`. Some boards need the BOOT button held while the upload starts.
-3. The clock opens the WiFi **WordClock** (no password). Connect your phone. If the setup page does not appear, open `http://192.168.4.1`.
+3. The clock opens the WiFi **WordClock** (no password) and shows this as scrolling text. Connect your phone. If the setup page does not appear, open `http://192.168.4.1`.
 4. Choose your WiFi and enter its password. The page then shows the address of the clock; `http://wordclock.local` works in most networks too.
 5. Choose the front plate under *Settings*.
 
@@ -74,7 +75,7 @@ test/run.sh accept                         # stores changed sentences in test/se
 python3 test/mock_server.py --time 10:22   # the web page without a clock, at http://localhost:8016
 ```
 
-The mock server uses the real settings, words and drawing code. Effects are only hinted at. `--setup` starts like a new
+The mock server uses the real settings, words, effects and drawing code. Its first start takes a moment to compile them. `--setup` starts like a new
 clock, `--password` sets a password.
 
 | Path | Content |

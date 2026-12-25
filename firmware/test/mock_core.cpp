@@ -1,26 +1,48 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // The hardware independent part of the firmware for mock_server.py: one command per line, one answer per line.
-#include <math.h>
+#include <Arduino.h>
+#include <esp_random.h>
 #include <stdio.h>
 
 #include <iostream>
+#include <random>
 #include <sstream>
 
+#include "animation.h"
 #include "renderer.h"
 
 static Renderer renderer;
+static Animation animation;
+static const uint32_t *effectFrame = nullptr;  // belongs to the animation
 static Settings settings = defaultSettings();
 
-static const uint32_t *fakeEffect(uint32_t now) {
-    static uint32_t frame[Renderer::PIXELS];
-    const float t = now / 1000.0f * (0.3f + settings.fxSpeed / 128.0f);
-    for (int i = 0; i < Renderer::PIXELS; i++) {
-        const float x = i % SIZE, y = i / SIZE;
-        const float v = sinf(x / 3 + t) + sinf(y / 4 - t * 0.7f) + sinf((x + y) / 5 + t * 0.5f + settings.fxId);
-        const uint32_t g = 90 + 70 * sinf(v * 1.4f), b = 120 + 100 * sinf(v * 1.4f + 1.5f), r = 60 + 60 * sinf(v * 1.4f + 3);
-        frame[i] = r << 16 | g << 8 | b;
+unsigned long mockMillis = 0;
+MockEsp ESP;
+uint32_t esp_random() {
+    static std::mt19937 generator{std::random_device{}()};
+    return generator();
+}
+
+// The effects count their frames, so the ones between two requests are calculated as well.
+static const uint32_t *drawEffect(uint32_t now) {
+    constexpr uint32_t FRAME_MS = 23, MAX_PAUSE_MS = 1000;
+    static uint32_t last = 0;
+    if (!effectFrame || now - last > MAX_PAUSE_MS) last = now - FRAME_MS;
+    while (now - last >= FRAME_MS) {
+        last += FRAME_MS;
+        mockMillis = last;
+        effectFrame = animation.render(last, esp_random());
     }
-    return frame;
+    return effectFrame;
+}
+
+static std::string effectsJson() {
+    std::string text;
+    for (int i = 0; i < WledFx::effectCount(); i++)
+        if (const char *info = WledFx::info(i)) text += (text.empty() ? "[" : ",[") + std::to_string(i) + "," + jsonString(info) + "]";
+    std::string palettes = WledFx::paletteNames();
+    palettes.erase(std::remove(palettes.begin(), palettes.end(), '\n'), palettes.end());  // an answer is one line
+    return "{\"effects\":[" + text + "],\"palettes\":" + palettes + "}";
 }
 
 static std::string platesJson() {
@@ -38,6 +60,7 @@ static std::string platesJson() {
 
 int main() {
     renderer.configure(settings);
+    animation.configure(settings, 0);
     std::string line;
     while (std::getline(std::cin, line)) {
         const std::string command = line.substr(0, line.find(' '));
@@ -45,8 +68,11 @@ int main() {
         std::istringstream in(rest);
         if (command == "set") {
             std::string wrong;
-            const bool good = changeSettings(settings, parseForm(rest), wrong);
+            const Params params = parseForm(rest);
+            const bool good = changeSettings(settings, params, wrong);
+            if (good && findParam(params, "fxId")) loadEffectDefaults(settings, params);
             renderer.configure(settings);
+            animation.configure(settings, mockMillis);
             std::cout << (good ? "" : wrong);
         } else if (command == "settings") {
             Json json;
@@ -54,6 +80,8 @@ int main() {
             std::cout << json.str();
         } else if (command == "plates") {
             std::cout << platesJson();
+        } else if (command == "effects") {
+            std::cout << effectsJson();
         } else if (command == "text") {
             renderer.showText(rest, settings.textColor, settings.textBri);
         } else if (command == "show") {
@@ -67,9 +95,16 @@ int main() {
         } else if (command == "frame") {
             Moment m{};
             in >> m.now >> m.timeValid >> m.hour >> m.minute >> m.second >> m.random;
-            const bool animated = renderer.update(m);
-            renderer.compose(animated ? fakeEffect(m.now) : nullptr);
-            printf("%d %d %d ", renderer.moving(), renderer.isNight(), renderer.brightnessLimit());
+            renderer.setStatus(m.timeValid ? Renderer::Status::Connecting : Renderer::Status::Setup);
+            const uint32_t *effect = nullptr;
+            if (renderer.update(m)) effect = drawEffect(m.now);
+            else {
+                animation.release();
+                effectFrame = nullptr;
+            }
+            mockMillis = m.now;
+            renderer.compose(effect);
+            printf("%d %d %d %d ", renderer.moving(), renderer.isNight(), renderer.brightnessLimit(), animation.effect());
             for (int i = 0; i < Renderer::PIXELS; i++) printf("%02x%02x%02x", renderer.frame()[i].r, renderer.frame()[i].g, renderer.frame()[i].b);
             printf(" %s", renderer.sentence().c_str());
             fflush(stdout);

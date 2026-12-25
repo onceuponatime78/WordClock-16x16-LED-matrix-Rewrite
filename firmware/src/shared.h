@@ -10,7 +10,7 @@
 #include "settings.h"
 
 constexpr char HOSTNAME[] = "wordclock";
-constexpr char VERSION[] = "1.0.0";
+constexpr char VERSION[] = "1.1.0";  // see CHANGELOG.md
 
 struct Command {
     enum Type : uint8_t {

@@ -6,7 +6,6 @@
 
 #include <map>
 
-constexpr char AP_NAME[] = "WordClock";
 constexpr uint32_t AP_AFTER_MS = 60000;           // without the router
 constexpr uint32_t AP_LINGER_MS = 60000;          // so that the phone can still read the new address
 constexpr uint32_t RETRY_MS = 30000;

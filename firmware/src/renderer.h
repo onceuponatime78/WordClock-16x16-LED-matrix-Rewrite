@@ -25,7 +25,7 @@ struct Moment {
 class Renderer {
 public:
     static constexpr int PIXELS = SIZE * SIZE;
-    enum class Status : uint8_t { None, Connecting, Setup };  // colour of the word WLAN/WIFI while there is no time
+    enum class Status : uint8_t { None, Connecting, Setup };  // what is shown while there is no time
 
     void configure(const Settings &settings);
 
@@ -70,7 +70,7 @@ private:
     std::vector<uint16_t> text;
     uint32_t textColor = 0, textStart = 0;
     int textBrightness = 0, textStep = 0;
-    bool textPending = false;
+    bool textPending = false, setupText = false;
 
     bool digitalPending = false, digital = false, showPending = false, show = false;
     uint32_t digitalUntil = 0, showUntil = 0;

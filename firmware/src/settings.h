@@ -8,6 +8,7 @@
 
 #include "text_tools.h"
 
+constexpr char AP_NAME[] = "WordClock";  // the clock's own WiFi
 constexpr int MAX_BRIGHTNESS = 50;  // of 255, in every mode. 256 white LEDs at 50 already take about 3 A.
 
 struct Settings {

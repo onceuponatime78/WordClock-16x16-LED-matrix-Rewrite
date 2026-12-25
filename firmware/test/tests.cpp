@@ -351,6 +351,61 @@ static void testRenderer() {
     check(colors.size() > 200, "many colours");
 }
 
+// A new clock without time explains the setup in scrolling text, again and again, on every plate the same.
+static void testSetupText() {
+    static Renderer clocks[2];
+    for (int i = 0; i < 2; i++) {
+        Settings s = defaultSettings();
+        s.plate = i;
+        clocks[i].configure(s);
+        clocks[i].setStatus(Renderer::Status::Setup);
+    }
+    Moment m{};
+    int lit = 0;
+    bool same = true, moving = true;
+    for (m.now = 1000; m.now < 60000; m.now += 23) {
+        for (Renderer &r : clocks) r.update(m), r.compose(nullptr);
+        same &= std::equal(clocks[0].frame(), clocks[0].frame() + Renderer::PIXELS, clocks[1].frame());
+        moving &= clocks[0].moving();
+        if (m.now > 40000) lit += litPixels(clocks[0]) > 0;
+    }
+    check(same, "setup text does not depend on the plate");
+    check(moving && lit > 400, "setup text is repeated");
+
+    // Without the router a clock that is already set up shows a shorter text.
+    auto frames = [](const char *ssid) {
+        Renderer clock;
+        Settings s = defaultSettings();
+        copyText(s.ssid, ssid);
+        clock.configure(s);
+        clock.setStatus(Renderer::Status::Setup);
+        Moment moment{};
+        std::vector<Rgb> all;
+        for (moment.now = 1000; moment.now < 9000; moment.now += 60) {
+            clock.update(moment), clock.compose(nullptr);
+            all.insert(all.end(), clock.frame(), clock.frame() + Renderer::PIXELS);
+        }
+        return all;
+    };
+    check(!(frames("") == frames("Home")), "different text with and without a stored WiFi");
+
+    Renderer &r = clocks[0];
+    r.showText("Hi", 0x00ff00, 50);
+    bool green = false;
+    const uint32_t end = m.now + 5000;
+    for (; m.now < end; m.now += 23) {
+        r.update(m), r.compose(nullptr);
+        green |= std::any_of(r.frame(), r.frame() + Renderer::PIXELS, [](const Rgb &p) { return p.g && !p.r; });
+    }
+    check(green, "another text comes first");
+    r.update(m), r.compose(nullptr);
+    check(litPixels(r) > 0 && r.moving(), "then the setup text again");
+
+    m.timeValid = true, m.hour = 13;
+    r.update(m), r.compose(nullptr);
+    check(!r.sentence().empty(), "the time ends the setup text at once");
+}
+
 static void writeSentences(const char *file) {
     std::ofstream out(file);
     for (const Plate &plate : plates) {
@@ -375,6 +430,7 @@ int main(int, char **arguments) {
     testTextTools();
     testFont();
     testRenderer();
+    testSetupText();
     writeSentences(arguments[1]);
     printf("%d checks, %d failures\n", checks, failures);
     return failures > 0;

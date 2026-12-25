@@ -11,6 +11,13 @@
 constexpr uint32_t FADE_MS = 300, TEXT_STEP_MS = 60, DIGITAL_MS = 15000;
 constexpr uint8_t EDGE_OPACITY = 225;
 
+// Scrolls because a new clock does not know its plate yet: a word could light up the wrong letters.
+static std::string setupMessage(const Settings &settings) {
+    const std::string name = AP_NAME, address = " > 192.168.4.1";
+    const bool isNew = !*settings.ssid && !settings.offline;
+    return (isNew ? "Connect to " + name + " WiFi to set up" : "WiFi: " + name) + address;
+}
+
 static bool reached(uint32_t now, uint32_t time) { return int32_t(now - time) >= 0; }
 
 Rgb ledColor(uint32_t color, int brightness) {
@@ -41,6 +48,7 @@ void Renderer::showText(const std::string &message, uint32_t color, int brightne
     textColor = color;
     textBrightness = std::min(brightness, MAX_BRIGHTNESS);
     textPending = true;
+    setupText = false;
 }
 
 void Renderer::showAnimation(int seconds) {
@@ -62,6 +70,15 @@ void Renderer::setProgress(int percent, uint32_t color) {
 }
 
 Renderer::Mode Renderer::chooseMode(const Moment &moment) {
+    const bool setup = !moment.timeValid && status == Status::Setup;
+    if (setupText && !setup) {
+        text.clear();
+        setupText = false;
+    }
+    if (setup && text.empty() && !textPending) {
+        showText(setupMessage(settings), 0xff8c1a, settings.wordDayBri);
+        setupText = true;
+    }
     if (textPending) {
         textStart = now;
         textStep = -1;
@@ -69,7 +86,10 @@ Renderer::Mode Renderer::chooseMode(const Moment &moment) {
     }
     if (!text.empty()) {
         const int step = (now - textStart) / TEXT_STEP_MS;
-        if (step >= int(text.size()) + SIZE) text.clear();
+        if (step >= int(text.size()) + SIZE) {
+            if (setupText) textStart = now;  // again
+            else text.clear();
+        }
         if (step != textStep) dirty = true;
         textStep = step;
     }
@@ -170,7 +190,7 @@ void Renderer::buildScene(const Moment &moment) {
         case Mode::Waiting: {
             Mask mask;
             findWords(plate, plate.wifi, mask);
-            paint(mask, status == Status::Setup ? 0xff8c1a : 0x4d9dff, wordBrightness);
+            paint(mask, 0x4d9dff, wordBrightness);
             break;
         }
         case Mode::Time: {
