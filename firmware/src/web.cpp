@@ -159,7 +159,7 @@ Json statusJson(const Report &report, const Settings &settings) {
     json.add("version", VERSION).add("time", report.time).add("timeValid", report.timeValid).add("sentence", report.sentence);
     json.add("night", report.night).add("effect", report.effect).add("limit", report.brightnessLimit).add("reminded", report.reminded);
     json.add("timer", report.timer).add("alarm", report.alarm).add("dayStart", report.day.start).add("dayEnd", report.day.end);
-    json.raw("temperature", report.temperature).add("weather", report.weather);
+    json.raw("temperature", report.temperature).add("weather", report.weather).add("game", report.game).add("score", report.score);
     json.add("mqtt", report.mqtt).add("hasMqttPassword", *settings.mqttPassword != 0);
     json.add("network", report.network).add("wifiResult", report.wifiResult).add("address", report.address);
     json.add("ssid", report.ssid).add("signal", report.signal).add("scanning", report.scanning);
@@ -176,10 +176,11 @@ void sendState(Request *request) {
     Report report = shared.report;
     report.mqtt = shared.mqtt;
     const uint32_t revision = shared.revision;
+    shared.visitedAt = millis();
     lock.unlock();
 
     Json values, json;
-    values.reserve(3500);
+    values.reserve(4500);
     addSettings(values, *settings);
     const std::string text = values.take(), status = statusJson(report, *settings).take();
     json.reserve(text.size() + status.size() + report.networks.size() + 200);
@@ -269,6 +270,10 @@ void handlePost(Request *request, const std::string &url, const Params &params) 
         int seconds;
         if (!parseNumber(value(params, "seconds"), 0, 3600, seconds)) return sendError(request, 400, "seconds");
         return sendDone(request, sendCommand({Command::Show, seconds}));
+    }
+    if (url == "/api/act" || url == "/api/spell" || url == "/api/game" || url == "/api/key") {
+        const std::string wrong = runAction(url.substr(5), params);
+        return wrong.empty() ? sendJson(request, Json()) : sendError(request, 400, wrong);
     }
     if (url == "/api/timer") {
         int seconds;
@@ -476,9 +481,7 @@ private:
         const bool get = request->method() == HTTP_GET, post = request->method() == HTTP_POST;
         if (get && url == "/") return sendPage(request);
         if (get && url.compare(0, 4, "/do/") == 0) {
-            Params params;
-            for (size_t i = 0; i < request->params(); i++)
-                params.emplace_back(request->getParam(i)->name().c_str(), request->getParam(i)->value().c_str());
+            const Params params = addressParams(request);
             if (smartHomeAllowed(request, params)) handleSmartHome(request, url.substr(4), params);
             return;
         }
@@ -487,7 +490,8 @@ private:
         if (post && !request->hasHeader("X-WordClock")) return sendError(request, 403, "header");
 
         const char *body = static_cast<const char *>(request->_tempObject);
-        const Params params = parseForm(post && body ? body : "");
+        // The keys of a game stand in the address: a body comes in a second packet, and that costs a quarter of a second.
+        const Params params = url == "/api/key" ? addressParams(request) : parseForm(post && body ? body : "");
         if (post && url == "/api/login") return login(request, params);
         const std::string session = sessionId(request);
         if (!storedPassword().empty() && !validSession(session)) return sendError(request, 401, "login");
@@ -505,6 +509,13 @@ private:
         if (url == "/api/plates") return sendPlates(request);
         if (url == "/api/effects") return sendEffects(request);
         sendError(request, 404, "url");
+    }
+
+    static Params addressParams(Request *request) {
+        Params params;
+        for (size_t i = 0; i < request->params(); i++)
+            params.emplace_back(request->getParam(i)->name().c_str(), request->getParam(i)->value().c_str());
+        return params;
     }
 
     static bool hostOk(Request *request) { return hostAllowed(request->host().c_str(), HOSTNAME); }

@@ -10,7 +10,7 @@
 #include "settings.h"
 
 constexpr char HOSTNAME[] = "wordclock";
-constexpr char VERSION[] = "1.5.0";  // see CHANGELOG.md
+constexpr char VERSION[] = "1.6.0";  // see CHANGELOG.md
 
 struct Command {
     enum Type : uint8_t {
@@ -18,6 +18,10 @@ struct Command {
         Show,         // value = seconds
         Digital,
         Temperature,
+        Act,          // value = see Act
+        Spell,        // text
+        Game,         // value = Game::Kind
+        Key,          // value = Game::Key, time = player
         Timer,        // value = seconds, 0 = stop
         Dismiss,      // value = extra word whose reminder is done
         Brightness,   // value = limit or -1
@@ -52,6 +56,8 @@ struct Report {
     bool alarm = false;
     DayTimes day{};
     std::string temperature = "null";     // JSON, degrees Celsius
+    const char *game = "";                // the one that runs
+    std::string score;
     const char *weather = "off";          // off, waiting, ok, failed
     const char *mqtt = "";                // copied from Shared::mqtt
     int effect = 0;                       // the one that runs, may differ from the setting
@@ -65,6 +71,7 @@ struct Shared {
     Report report;
     Rgb frame[Renderer::PIXELS] = {};
     const char *mqtt = "off";             // off, connecting, connected, password, unreachable, paused; by the MQTT task
+    uint32_t visitedAt = 0;               // when somebody last had the page open, milliseconds
     int uploadPercent = -1;               // firmware upload, written by the web server
 
     // Called with the mutex held

@@ -63,6 +63,7 @@ std::string mqttDiscovery(const Settings &s, const std::string &id, const std::s
         append(name, word);
     }
     append("text", entity("text", "text").add("name", "Message").add("icon", "mdi:message-text").add("command_topic", set + "text").add("max", 255));
+    append("spell", entity("text", "spell").add("name", "Secret message").add("icon", "mdi:ghost").add("command_topic", set + "spell").add("max", 80));
     append("timer", entity("number", "timer").add("name", "Timer").add("icon", "mdi:timer-outline").add("command_topic", set + "timer")
                         .add("value_template", value("timer")).add("min", 0).add("max", 99).add("mode", "box").add("unit_of_measurement", "min"));
     append("alarm", entity("binary_sensor", "alarm").add("name", "Timer finished").add("icon", "mdi:timer-alert").add("value_template", value("alarm")));
@@ -124,6 +125,9 @@ bool mqttCommand(const std::string &command, const std::string &payload, bool ni
         params = {{"name", std::to_string(number)}, {"on", on ? "1" : "0"}};
     } else if (command == "text") {
         action = "text";
+        params = {{"text", payload}};
+    } else if (command == "spell") {
+        action = "spell";
         params = {{"text", payload}};
     } else if (command == "timer") {
         action = "timer";

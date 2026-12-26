@@ -12,7 +12,7 @@ constexpr char AP_NAME[] = "WordClock";  // the clock's own WiFi
 constexpr int MAX_BRIGHTNESS = 50;  // of 255, in every mode. 256 white LEDs at 50 already take about 3 A.
 
 // How the words change with the time
-enum class Transition : uint8_t { None, Fade, Fall, Dissolve, Type, Last = Type };
+enum class Transition : uint8_t { None, Fade, Fall, Dissolve, Type, Last = Type, Pacman };  // Pacman only at the full hour
 
 struct Settings {
     uint8_t plate;
@@ -51,6 +51,12 @@ struct Settings {
     uint8_t weatherEvery;  // minutes, 0 = only on request
     uint8_t weatherShow;   // seconds
     bool weatherColor;     // from blue to red
+
+    bool skyFx;            // rain, snow and thunderstorms behind the words
+
+    bool ghost, pacman, pet, tipsy, newYear;
+    bool moody;
+    char comments[640];  // see comments.h
 
     char ntp[64], tz[64];
     bool offline;  // own access point instead of a router

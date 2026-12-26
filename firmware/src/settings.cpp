@@ -3,6 +3,7 @@
 
 #include <string.h>
 
+#include "comments.h"
 #include "plates.h"
 #include "reminders.h"
 #include "sun.h"
@@ -111,6 +112,15 @@ const Field fields[] = {
     FIELD(weatherEvery, U8, User, 0, 60, 5),
     FIELD(weatherShow, U8, User, 3, 30, 8),
     SWITCH(weatherColor, true),
+    SWITCH(skyFx, false),
+
+    SWITCH(ghost, false),
+    SWITCH(pacman, false),
+    SWITCH(pet, false),
+    SWITCH(tipsy, false),
+    SWITCH(newYear, true),
+    SWITCH(moody, false),
+    TEXT(comments, User, "", validComments),
 
     TEXT(ntp, User, "pool.ntp.org", validHost),
     TEXT(tz, User, "CET-1CEST,M3.5.0,M10.5.0/3", validTimeZone),

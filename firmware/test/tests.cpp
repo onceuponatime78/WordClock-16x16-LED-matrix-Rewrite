@@ -8,15 +8,18 @@
 #include <set>
 #include <sstream>
 
+#include "comments.h"
 #include "font.h"
+#include "games.h"
+#include "led_colors.h"
+#include "mqtt_messages.h"
 #include "plates.h"
 #include "renderer.h"
-#include "mqtt_messages.h"
-#include "sun.h"
-#include "weather.h"
 #include "settings.h"
 #include "sketch_2023.h"
+#include "sun.h"
 #include "text_tools.h"
+#include "weather.h"
 
 static int checks = 0, failures = 0;
 
@@ -641,7 +644,7 @@ static void testMqtt() {
     check(run("color", "1,2") == "-" && run("color", "1,2,300") == "-" && run("color", "") == "-", "wrong colours");
     check(run("effect", "Polar Lights") == "effect name=Polar Lights" && run("effect", "off").find("effect/off") == 0, "effect");
     check(run("word/3", "ON") == "word name=3 on=1" && run("word/17", "ON") == "-" && run("word/", "ON") == "-", "word");
-    check(run("text", "Hi") == "text text=Hi" && run("timer", "5") == "timer minutes=5" && run("show", "PRESS") == "show" && run("digits", "PRESS") == "time" && run("temperature", "PRESS") == "temperature" && run("reset", "1") == "-", "others");
+    check(run("text", "Hi") == "text text=Hi" && run("timer", "5") == "timer minutes=5" && run("show", "PRESS") == "show" && run("digits", "PRESS") == "time" && run("temperature", "PRESS") == "temperature" && run("spell", "HI") == "spell text=HI" && run("reset", "1") == "-", "others");
     for (int brightness = 0; brightness <= MAX_BRIGHTNESS; brightness++) {
         s.wordDayBri = brightness;
         const int percent = brightness * 100 / MAX_BRIGHTNESS;
@@ -657,13 +660,14 @@ static void testMqtt() {
 }
 
 static void testWeather() {
-    check(weatherUrl("52.524,-13.4") == "http://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=-13.40&current=temperature_2m", "rounded place");
+    check(weatherUrl("52.524,-13.4") == "http://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=-13.40&current=temperature_2m,weather_code", "rounded place");
     check(weatherUrl("").empty() && weatherUrl("91,0").empty(), "no place, no question");
     float t = 99;
+    int code = 0;
     const std::string units = "{\"current_units\":{\"temperature_2m\":\"C\"},";
-    check(parseTemperature(units + "\"current\":{\"interval\":900,\"temperature_2m\":-6.4}}", t) && fabsf(t + 6.4f) < 0.01f, "temperature");
-    for (const char *bad : {"", "\"current\":{\"temperature_2m\":null}}", "\"current\":{\"temperature_2m\":", "\"current\":{\"temperature_2m\":6", "\"current\":{\"temperature_2m\":900}}", "\"current\":{\"temperature_2m\":nan}}", "\"current\":{}}"})
-        check(!parseTemperature(units + bad, t), std::string("bad answer ") + bad);
+    check(parseWeather(units + "\"current\":{\"interval\":900,\"temperature_2m\":-6.4,\"weather_code\":73}}", t, code) && code == 73 && fabsf(t + 6.4f) < 0.01f, "temperature");
+    for (const char *bad : {"", "\"current\":{\"temperature_2m\":null}}", "\"current\":{\"temperature_2m\":", "\"current\":{\"temperature_2m\":6", "\"current\":{\"temperature_2m\":900,\"weather_code\":1}}", "\"current\":{\"temperature_2m\":9}}", "\"current\":{\"temperature_2m\":9,\"weather_code\":null}}", "\"current\":{\"temperature_2m\":nan}}", "\"current\":{}}"})
+        check(!parseWeather(units + bad, t, code), std::string("bad answer ") + bad);
 
     for (int celsius = -60; celsius <= 60; celsius++) {
         const Mask digits = temperatureDigits(celsius, 9);
@@ -717,6 +721,263 @@ static void testWeather() {
     check((temperatureColor(-10) & 255) > (temperatureColor(-10) >> 16) && (temperatureColor(35) >> 16) > (temperatureColor(35) & 255), "blue in frost, red in heat");
 }
 
+static void testComments() {
+    std::vector<Comment> list;
+    check(parseComments("1,420,MONDAY? / ALREADY, REALLY\n31,60,GO TO BED", list) && list.size() == 2 && list[1].minute == 60, "comments");
+    const int monday = dayNumber(2026, 12, 28), saturday = dayNumber(2027, 1, 2);
+    check(weekday(monday) == 0 && weekday(saturday) == 5, "weekdays");
+    check(commentFor(list, monday, 420, 0) == "MONDAY?" && commentFor(list, monday, 420, 1) == "ALREADY, REALLY", "texts take turns");
+    check(commentFor(list, monday + 1, 420, 0).empty() && commentFor(list, saturday, 60, 0).empty() && commentFor(list, monday, 61, 0).empty(), "only at its time");
+    for (const char *bad : {"x", "1,2", "0,5,A", "128,5,A", "1,1440,A", "1,-1,A", "1,5,", "1,5,A\n\n1,6,B", "1,5,A\tB"}) check(!validComments(bad), std::string("bad comment ") + bad);
+    std::string many;
+    for (int i = 0; i < 13; i++) many += (i ? "\n" : "") + std::string("1,5,A");
+    check(!validComments(many) && validComments(many.substr(6)) && validComments(""), "at most twelve");
+}
+
+// A clock whose time runs on, 50 pictures per second
+struct Run {
+    Renderer r;
+    Settings s = defaultSettings();
+    Moment m{1000, true, 10, 24, 0, 7, dayNumber(2026, 7, 15), 120};
+    long long start;
+    explicit Run(int day, int hour, int minute, int second) {
+        s.plate = 1, s.night = false, s.newYear = false;
+        start = (day * 1440LL + hour * 60 + minute) * 60 + second;
+        at(0);
+    }
+    void at(uint32_t ms) {
+        const long long seconds = start + ms / 1000;
+        m.now = 1000 + ms, m.day = seconds / 86400, m.hour = seconds / 3600 % 24, m.minute = seconds / 60 % 60, m.second = seconds % 60, m.random = ms * 7919 + 5;
+    }
+    void play(uint32_t from, uint32_t to) {
+        for (uint32_t ms = from; ms < to; ms += 20) at(ms), r.update(m), r.compose(nullptr);
+    }
+    void begin() { r.configure(s), play(0, 20); }
+    bool shows(const Mask &mask) const {  // exactly these letters
+        for (int i = 0; i < Renderer::PIXELS; i++)
+            if (mask.test(i / SIZE, i % SIZE) != (r.frame()[i].r || r.frame()[i].g || r.frame()[i].b)) return false;
+        return true;
+    }
+    bool showsTime() const { return shows(timeMask(plates[s.plate], m.hour, m.minute, s.minutes)); }
+};
+
+static void testActs() {
+    const int summer = dayNumber(2026, 7, 15);  // a Wednesday
+    for (const char *name : {"ghost", "pet", "pacman", "tipsy", "newyear", "rain", "snow", "storm"}) {
+        Run run(summer, 10, 24, 1);
+        run.begin();
+        run.play(20, 1000);
+        const Act act = actByName(name);
+        check(act != Act::None && run.showsTime(), std::string(name) + " starts with the time");
+        run.r.startAct(act);
+        int different = 0, bright = 0;
+        for (uint32_t ms = 1000; ms < 57000; ms += 20) {
+            run.play(ms, ms + 20);
+            different += !run.showsTime();
+            for (int i = 0; i < Renderer::PIXELS; i++) bright = std::max({bright, int(run.r.frame()[i].r), int(run.r.frame()[i].g), int(run.r.frame()[i].b)});
+        }
+        check(different > 100 && bright <= MAX_BRIGHTNESS, std::string(name) + " is to be seen");
+        check(run.showsTime() && !run.r.moving(), std::string(name) + " ends with the time");
+    }
+    check(actByName("spell") == Act::None && actByName("") == Act::None, "unknown act");
+
+    // By itself: when does it begin?
+    const auto begins = [](bool Settings::*what, int day, int hour, int minute, bool night = false) {
+        Run run(day, hour, minute, 50);
+        run.s.*what = true;
+        run.s.night = night, run.s.dayStart = 420, run.s.dayEnd = 1320;
+        run.s.wordNightBri = 20;
+        run.begin();
+        run.play(20, 9900);
+        run.play(9900, 13000);
+        const bool result = !run.showsTime() || run.r.moving();
+        run.play(13000, 31000);
+        return result && run.showsTime();
+    };
+    const int saturday = dayNumber(2026, 7, 18), halloween = dayNumber(2026, 10, 31);
+    check(begins(&Settings::ghost, summer, 23, 59, true) && !begins(&Settings::ghost, summer, 20, 59) && begins(&Settings::ghost, halloween, 20, 59) && !begins(&Settings::ghost, halloween, 14, 59), "ghost hour");
+    check(begins(&Settings::pacman, summer, 14, 59) && !begins(&Settings::pacman, summer, 14, 58) && !begins(&Settings::pacman, summer, 23, 59, true), "Pac-Man at the full hour");
+    check(begins(&Settings::tipsy, saturday, 2, 10) && !begins(&Settings::tipsy, summer, 2, 10) && !begins(&Settings::tipsy, saturday, 14, 10), "drunk at the weekend");
+    {
+        Run run(summer, 14, 12, 0);
+        run.s.pet = true;
+        run.begin();
+        run.play(20, 14000);
+        check(run.showsTime(), "no pet yet");
+        run.play(14000, 20000);
+        check(!run.showsTime(), "the pet drops in");
+        run.play(20000, 40000);
+        check(run.showsTime(), "the pet has gone");
+    }
+    {
+        Run run(summer, 0, 59, 50);
+        run.s.moody = true;
+        copyText(run.s.comments, "4,60,BED");
+        run.begin();
+        run.play(20, 11200);
+        check(!run.showsTime() && run.r.sentence().empty(), "comment scrolls");
+        run.play(11200, 25000);
+        check(run.showsTime(), "comment is over");
+    }
+    {  // digits and Pac-Man at the same minute: one after the other
+        Run run(summer, 13, 59, 55);
+        run.s.pacman = run.s.digital = true;
+        run.begin();
+        run.play(20, 5000 + PACMAN_MS + 1000);
+        check(run.shows(digitalTime(14, 0)), "digits after Pac-Man");
+    }
+}
+
+static void testNewYear() {
+    Run run(dayNumber(2026, 12, 31), 23, 58, 55);
+    run.s.newYear = true;
+    run.begin();
+    run.play(20, 4500);
+    check(run.showsTime(), "still the old year");
+    run.play(4500, 5500);
+    check(run.shows(bigNumber(60)), "sixty");
+    run.play(5500, 60500);
+    check(run.shows(bigNumber(5)), "five");
+    run.play(60500, 64900);
+    check(run.shows(bigNumber(1)), "one");
+    run.play(64900, 70000);
+    int digits = 0;
+    const Mask year = digitalTime(20, 27);
+    for (int i = 0; i < Renderer::PIXELS; i++) digits += year.test(i / SIZE, i % SIZE) && run.r.frame()[i].r && run.r.frame()[i].r == run.r.frame()[i].b;
+    int wanted = 0;
+    for (uint16_t row : year.rows) wanted += __builtin_popcount(row);
+    check(digits == wanted, "the new year in digits");
+    run.play(70000, 112000);
+    check(run.showsTime(), "time after the fireworks");
+
+    Run off(dayNumber(2026, 12, 31), 23, 59, 30);
+    off.begin();
+    off.play(20, 5000);
+    check(off.showsTime(), "switched off");
+    Run late(dayNumber(2027, 1, 1), 0, 0, 20);
+    late.s.newYear = true;
+    late.begin();
+    late.play(20, 24000);
+    check(!late.showsTime(), "switched on during the fireworks");
+    late.play(24000, 26000);
+    check(late.showsTime(), "and they end in time");
+    for (int number = 0; number < 100; number++) {
+        const Mask mask = bigNumber(number);
+        check(!mask.rows[0] && !mask.rows[15] && mask.rows[1] && mask.rows[14], "big number");
+    }
+}
+
+static void testSpelling() {
+    for (const Plate &plate : plates) {
+        std::vector<uint32_t> grid;
+        for (int row = 0; row < plate.letterRows; row++)
+            for (uint32_t code : decodeUtf8(plate.grid[row])) grid.push_back(code);
+        check(grid.size() == size_t(plate.letterRows * SIZE), std::string(plate.id) + " 16 letters in every row");
+        const std::string text = "Restaurant";
+        const auto letters = findLetters(plate, text, 12345);
+        check(letters.size() == text.size(), std::string(plate.id) + " spells");
+        for (size_t i = 0; i < letters.size(); i++) {
+            int lit = 0, place = 0;
+            for (int row = SIZE - 1; row >= 0; row--)
+                for (int column = 0; column < SIZE; column++)
+                    if (letters[i].test(row, column)) lit++, place = row * plate.letterRows / SIZE * SIZE + column;
+            check(lit == SIZE / plate.letterRows && sameLetter(grid[place], text[i], false), std::string(plate.id) + " right letter");
+        }
+    }
+    const Plate &en = plateById("en2025");
+    check(findLetters(en, "é ß", 1).size() == 2 && findLetters(en, "€ ~", 1).empty() && findLetters(en, "", 1).empty(), "other letters");
+    const auto twice = findLetters(en, "EE", 3);
+    check(twice.size() == 2 && memcmp(&twice[0], &twice[1], sizeof(Mask)), "a double letter moves");
+    Run run(dayNumber(2026, 7, 15), 10, 24, 1);
+    run.begin();
+    run.r.spell("HI");
+    run.play(20, 400);
+    check(litPixels(run.r) == 1, "one letter");
+    run.play(400, 2500);
+    check(litPixels(run.r) == 2, "both at the end");
+    run.play(2500, 6000);
+    check(run.showsTime(), "time after the message");
+}
+
+static void testSky() {
+    check(skyFor(0) == Sky::None && skyFor(3) == Sky::None && skyFor(45) == Sky::None && skyFor(61) == Sky::Rain && skyFor(80) == Sky::Rain && skyFor(75) == Sky::Snow && skyFor(86) == Sky::Snow && skyFor(95) == Sky::Storm, "weather codes");
+    Run run(dayNumber(2026, 7, 15), 10, 24, 1);
+    run.s.skyFx = true;
+    run.begin();
+    run.r.setSky(Sky::Rain);
+    bool effect = false;
+    for (uint32_t ms = 20; ms < 2000; ms += 20) run.at(ms), effect |= run.r.update(run.m), run.r.compose(nullptr);
+    check(!run.showsTime() && run.r.moving() && !effect, "rain without the effects of WLED");
+    const Mask time = timeMask(plates[1], 10, 24, true);
+    int words = 0, wanted = 0;
+    const Rgb color = ledColor(run.s.wordDay, run.s.wordDayBri);
+    for (int i = 0; i < Renderer::PIXELS; i++) wanted += time.test(i / SIZE, i % SIZE), words += time.test(i / SIZE, i % SIZE) && run.r.frame()[i] == color;
+    check(words == wanted, "the words stay in front of the rain");
+    run.r.setSky(Sky::None);
+    run.play(2000, 3000);
+    check(run.showsTime() && !run.r.moving(), "dry again");
+    run.s.night = true, run.s.dayStart = 1200, run.s.dayEnd = 1201, run.s.wordNightBri = 20;
+    run.r.configure(run.s);
+    run.r.setSky(Sky::Snow);
+    run.play(3000, 5000);
+    check(run.showsTime(), "not at night");
+}
+
+static void testGames() {
+    using Key = Game::Key;
+    Game::Kind kind;
+    Key key;
+    check(Game::kindByName("off", kind) && kind == Game::Kind::None && !Game::kindByName("chess", kind) && Game::keyByName("drop", key) && key == Key::Drop && !Game::keyByName("x", key), "names");
+    // Random keys for many games: they must always end, stay in their memory (the sanitizers watch) and give a result.
+    for (int which = 1; which <= 3; which++) {
+        for (uint32_t seed = 1; seed <= 40; seed++) {
+            Game game;
+            uint32_t now = 4294967000u;  // the milliseconds overflow during the game
+            game.start(Game::Kind(which), now, seed);
+            Overlay overlay;
+            uint32_t dice = seed;
+            int steps = 0;
+            for (; game.running() && steps < 200000; steps++) {
+                now += 23;
+                dice = dice * 1664525u + 1013904223u;
+                if (dice >> 28 < 3) game.press(Key(dice >> 8 & 7 ? (dice >> 8 & 7) % 6 : 0), dice >> 16 & 1, now);
+                game.step(now);
+                if (steps % 50 == 0) game.draw(overlay, now);
+            }
+            const std::string result = game.takeResult();
+            check(!game.running() && !result.empty() && (which == 3) == (result.find(':') != std::string::npos), std::string("game ends ") + game.name() + std::to_string(which));
+            check(game.takeResult().empty(), "one result only");
+        }
+        Game game;
+        game.start(Game::Kind(which), 0, 5);
+        for (uint32_t now = 0; now < 62000; now += 20) game.step(now);
+        check(!game.running() && game.score().empty(), "ends without a player");
+    }
+    Game snake;
+    snake.start(Game::Kind::Snake, 0, 9);
+    snake.press(Key::Left, 0, 0);  // cannot turn round
+    for (uint32_t now = 0; now < 20000; now += 20) snake.step(now);
+    check(snake.running() && snake.score() != "", "the snake runs through the edges");
+
+    Run run(dayNumber(2026, 7, 15), 10, 24, 1);
+    run.begin();
+    run.r.startGame(Game::Kind::Tetris);
+    run.play(20, 200);
+    check(run.r.currentGame().running() && !run.showsTime() && run.r.moving(), "game on the clock");
+    run.r.showText("HI", 0xffffff, 20);
+    run.play(200, 1000);
+    check(run.r.currentGame().running(), "a text waits");
+    run.r.startGame(Game::Kind::None);
+    run.play(1000, 9000);
+    check(run.showsTime(), "time after the game");
+    run.r.startGame(Game::Kind::Snake);
+    run.play(9000, 9500);
+    run.s.on = false;
+    run.r.configure(run.s);
+    run.play(9500, 11000);
+    check(!run.r.currentGame().running() && !litPixels(run.r), "switched off");
+}
+
 static void writeSentences(const char *file) {
     std::ofstream out(file);
     for (const Plate &plate : plates) {
@@ -730,6 +991,12 @@ static void writeSentences(const char *file) {
 }
 
 int main(int, char **arguments) {
+    testComments();
+    testActs();
+    testNewYear();
+    testSpelling();
+    testSky();
+    testGames();
     testGrids();
     testWords();
     testReadingOrder();

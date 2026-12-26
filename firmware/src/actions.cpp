@@ -103,6 +103,49 @@ std::string startShow(const Params &params) {
     return sendCommand({Command::Show, seconds}) ? "" : "busy";
 }
 
+bool displayOn() {
+    Lock lock(shared.mutex);
+    return shared.settings.on;
+}
+
+std::string startAct(const Params &params) {
+    const Act act = actByName(value(params, "name"));
+    if (act == Act::None) return "wrong value: name";
+    if (!displayOn()) return "display is off";
+    return sendCommand({Command::Act, int(act)}) ? "" : "busy";
+}
+
+std::string spellText(const Params &params) {
+    Command command{Command::Spell};
+    command.text = value(params, "text");
+    if (command.text.empty() || command.text.size() > 80) return "wrong value: text";
+    if (!displayOn()) return "display is off";
+    int plate;
+    {
+        Lock lock(shared.mutex);
+        plate = shared.settings.plate;
+    }
+    if (findLetters(plates[plate], command.text, 0).empty()) return "letters are not on the plate";
+    return sendCommand(std::move(command)) ? "" : "busy";
+}
+
+std::string startGame(const Params &params) {
+    Game::Kind kind;
+    if (!Game::kindByName(value(params, "name"), kind)) return "wrong value: name";
+    if (!displayOn()) return "display is off";
+    return sendCommand({Command::Game, int(kind)}) ? "" : "busy";
+}
+
+std::string pressKey(const Params &params) {
+    Game::Key key;
+    int player = 0;
+    if (!Game::keyByName(value(params, "key"), key)) return "wrong value: key";
+    if (findParam(params, "player") && !parseNumber(value(params, "player"), 0, 1, player)) return "wrong value: player";
+    Command command{Command::Key, int(key)};
+    command.time = player;
+    return sendCommand(std::move(command)) ? "" : "busy";
+}
+
 std::string startTimer(const Params &params) {
     int minutes = 0, seconds = 0;
     if (findParam(params, "minutes") && !parseNumber(value(params, "minutes"), 0, MAX_TIMER / 60, minutes)) return "wrong value: minutes";
@@ -130,6 +173,10 @@ std::string runAction(const std::string &action, const Params &params) {
         }
         return sendCommand({Command::Temperature}) ? "" : "busy";
     }
+    if (action == "act") return startAct(params);
+    if (action == "spell") return spellText(params);
+    if (action == "game") return startGame(params);
+    if (action == "key") return pressKey(params);
     if (action == "timer") return startTimer(params);
     if (action == "timer/off") return sendCommand({Command::Timer, 0}) ? "" : "busy";
     return UNKNOWN_ACTION;

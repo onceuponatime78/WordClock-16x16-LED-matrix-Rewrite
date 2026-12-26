@@ -21,6 +21,7 @@ enum class Request : uint8_t { None, Running, Good, Failed };
 std::atomic<Request> request{Request::None};
 std::string url;
 float answer = 0;
+int answerCode = 0;
 
 bool fetch() {
     esp_http_client_config_t config{};
@@ -36,7 +37,7 @@ bool fetch() {
     esp_http_client_cleanup(client);
     if (length <= 0) return false;
     text.resize(length);
-    return parseTemperature(text, answer);
+    return parseWeather(text, answer, answerCode);
 }
 
 void run(void *) {
@@ -53,13 +54,13 @@ void run(void *) {
 
 Weather updateWeather(const Settings &settings, bool online, uint32_t now) {
     static std::string wanted, asked;
-    static Weather weather{false, 0, "off"};
+    static Weather weather{false, 0, 0, "off"};
     static uint32_t askedAt = 0, pause = 0, goodAt = 0;
 
-    const char *place = settings.weather ? settings.place : "";
+    const char *place = settings.weather || settings.skyFx || settings.pet ? settings.place : "";
     if (wanted != place) {
         wanted = place;
-        weather = {false, 0, wanted.empty() ? "off" : "waiting"};
+        weather = {false, 0, 0, wanted.empty() ? "off" : "waiting"};
         pause = 0;
     }
     if (request == Request::Good || request == Request::Failed) {
@@ -71,6 +72,7 @@ Weather updateWeather(const Settings &settings, bool online, uint32_t now) {
             if (good) {
                 weather.known = true;
                 weather.celsius = answer;
+                weather.code = answerCode;
                 goodAt = now;
             }
         }

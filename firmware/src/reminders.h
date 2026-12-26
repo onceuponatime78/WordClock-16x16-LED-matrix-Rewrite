@@ -23,5 +23,7 @@ struct Reminder {
 constexpr int MAX_REMINDERS = 12;
 
 int dayNumber(int year, int month, int day);  // days since 1970
+void dateOf(int number, int &year, int &month, int &day);
+inline int weekday(int day) { return (day + 3) % 7; }  // 0 = Monday
 bool parseReminders(const std::string &text, std::vector<Reminder> &list);
 bool validReminders(const std::string &text);

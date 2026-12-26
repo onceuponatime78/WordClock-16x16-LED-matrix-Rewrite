@@ -31,7 +31,7 @@ static Renderer renderer;
 static Animation animation;
 static WifiLink network;
 static Store store;
-static Weather weather{false, 0, "off"};
+static Weather weather{false, 0, 0, "off"};
 static Settings settings;  // copy of shared.settings for this task
 static uint32_t knownRevision = 0, restartAt = 0;
 static bool erased = false;  // by the factory reset: nothing may be saved any more
@@ -80,6 +80,10 @@ static void execute(const Command &command, uint32_t now) {
         case Command::Show: renderer.showAnimation(command.value); break;
         case Command::Digital: renderer.showDigital(); break;
         case Command::Temperature: renderer.showTemperature(); break;
+        case Command::Act: renderer.startAct(Act(command.value)); break;
+        case Command::Spell: renderer.spell(command.text); break;
+        case Command::Game: renderer.startGame(Game::Kind(command.value)); break;
+        case Command::Key: renderer.pressKey(Game::Key(command.value), command.time); break;
         case Command::Timer: renderer.startTimer(command.value); break;
         case Command::Dismiss: renderer.dismissReminder(command.value); break;
         case Command::Brightness: renderer.limitBrightness(command.value); break;
@@ -206,6 +210,8 @@ static void report(const Moment &moment) {
     report.alarm = renderer.alarm();
     report.day = renderer.day();
     report.weather = weather.status;
+    report.game = renderer.currentGame().name();
+    report.score = renderer.currentGame().score();
     if (weather.known) {
         char text[12];
         snprintf(text, sizeof(text), "%.1f", weather.celsius);
@@ -220,11 +226,27 @@ static void report(const Moment &moment) {
                       old.brightnessLimit != report.brightnessLimit || old.effect != report.effect ||
                       old.reminded != report.reminded || old.timerEnd != report.timerEnd || old.alarm != report.alarm ||
                       old.day.start != report.day.start || old.day.end != report.day.end ||
-                      old.temperature != report.temperature || strcmp(old.weather, report.weather);
+                      old.temperature != report.temperature || strcmp(old.weather, report.weather) ||
+                      strcmp(old.game, report.game) || old.score != report.score;
     // Settings stay as they are, so this task does not have to take them over again.
     if (news && knownRevision == shared.revision) knownRevision++;
     if (news) shared.changed();
     shared.report = std::move(report);
+}
+
+// Nobody has opened the page for three days. Stays true until somebody does, even when the milliseconds overflow.
+static bool isBored(uint32_t now) {
+    static uint32_t visit = 0;
+    static bool bored = false;
+    uint32_t last;
+    {
+        Lock lock(shared.mutex);
+        last = shared.visitedAt;
+    }
+    if (last != visit) bored = false;
+    else if (now - last > 3 * 24 * 3600000u && int32_t(now - last) > 0) bored = true;
+    visit = last;
+    return bored;
 }
 
 static void showAddressOnce() {
@@ -252,6 +274,8 @@ static void step(uint32_t now) {
     network.update(settings, now);
     weather = updateWeather(settings, network.online(), now);
     renderer.setTemperature(weather.known, weather.celsius);
+    renderer.setSky(weather.known ? skyFor(weather.code) : Sky::None);
+    renderer.setBored(isBored(now));
     showAddressOnce();
     showProgress(now);
     const Moment moment = currentMoment(now);

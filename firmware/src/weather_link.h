@@ -8,6 +8,7 @@
 struct Weather {
     bool known;          // and not too old
     float celsius;
+    int code;            // of the weather, see skyFor()
     const char *status;  // off, waiting, ok, failed
 };
 

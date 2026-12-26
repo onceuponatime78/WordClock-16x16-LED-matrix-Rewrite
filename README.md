@@ -54,20 +54,36 @@ This firmware supports the plates in this table. Choose yours under *Settings â†
 - Kitchen timer with a countdown in large digits
 - Outside temperature every few minutes, for the place of your choice, from blue in frost to red in heat
 
+**Fun**
+
+<img src="docs/images/fun.png" alt="The pet, Pac-Man, the New Year countdown and Tetris on the front plate">
+
+- New Year: countdown of the last minute of the year in large digits, then fireworks and the new year
+- Secret message: the clock spells your text letter by letter with the letters of its front plate
+- Games: Snake, Tetris and Pong, controlled by phone or with the arrow keys; Pong also for two players with two phones
+- Real weather: rain, snow and thunderstorms behind the words when it is like that outside
+- Pac-Man eats the old time at every full hour, with a ghost behind him
+- Ghost hour: at midnight, and at Halloween every hour of the evening
+- Pet: a cat that drops in twice an hour during the day. It shivers in frost, sweats in the heat and sulks when nobody opens the web page for three days. At night it sleeps, and you only see it when you call it
+- Comments: texts of your own at chosen times and days, several take turns at random
+- Tipsy: in the nights to Saturday and Sunday the words stagger when the time changes
+
+Each of them can be switched on separately and tried out at once. Only New Year is on from the start.
+
 **Web interface**
 - Live view of the clock with the letters of your front plate
 - For phone and computer, dark and light, in English and German
-- No app, no account, no telemetry. The only outside services are the time server and, if you switch it on, [Open-Meteo](https://open-meteo.com/) for the temperature
+- No app, no account, no telemetry. The only outside services are the time server and, if you switch it on, [Open-Meteo](https://open-meteo.com/) for the weather
 
 **Smart home**
-- [MQTT](firmware/README.md#mqtt-and-home-assistant): Home Assistant finds the clock by itself, with display, brightness, colour, effects, words, text and timer
-- Simple addresses for Home Assistant, Shelly, shortcuts and others: display, brightness, colours, words, text, animation, show, status as JSON
+- [MQTT](firmware/README.md#mqtt-and-home-assistant): Home Assistant finds the clock by itself, with display, brightness, colour, effects, words, text, secret messages and timer
+- Simple addresses for Home Assistant, Shelly, shortcuts and others: display, brightness, colours, words, text, animation, show, secret messages, performances, games, status as JSON
 - See the [list of commands](firmware/README.md#smart-home)
 
 **WiFi, security and backup**
 - Setup by phone; a new clock explains it in scrolling text
 - Works without a router too, with its own WiFi
-- Optional password, and a key for the smart home addresses
+- Optional password, and a key for the smart home addresses; the browser stays signed in, also after a restart of the clock
 - All settings can be saved to a file and loaded again
 - Firmware update in the browser; if the new version does not start properly, the clock returns to the old one
 

@@ -195,3 +195,23 @@ Mask temperatureDigits(int celsius, int top) {
         for (int row = 0; row < HEIGHT; row++) mask.rows[top + row] |= (columns[x] >> row & 1) << (left + x);
     return mask;
 }
+
+Mask bigNumber(int number) {
+    Mask mask;
+    const bool two = number > 9;
+    for (int row = 0; row < 2 * HEIGHT; row++) {
+        const char *ones = glyphRow('0' + number % 10, row / 2), *tens = glyphRow('0' + number / 10 % 10, row / 2);
+        for (int x = 0; x < WIDTH; x++) {
+            if (two && tens[x] == '#') mask.rows[row + 1] |= 3u << (1 + x);
+            if (ones[x] == '#') mask.rows[row + 1] |= two ? 3u << (9 + x) : 3u << (3 + 2 * x);
+        }
+    }
+    return mask;
+}
+
+bool sameLetter(uint32_t a, uint32_t b, bool withAccent) {
+    const Letter first = letterFor(a), second = letterFor(b);
+    if (!first.base || first.base == ' ') return false;
+    if (first.base == second.base) return !withAccent || first.accent == second.accent;
+    return !withAccent && first.base == 'S' && second.base == 's';  // ß
+}

@@ -178,3 +178,11 @@ dialog button { min-height: 44px; padding: 0 18px; border-radius: 12px; backgrou
 }
 @media (max-height: 560px) and (max-width: 899px) { .inner #stage { position: relative; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.presets.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.score { text-align: center; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* The keys of a game */
+.pad { display: grid; grid-template: repeat(3, 76px) / repeat(3, 76px); gap: 8px; justify-content: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pad .button { display: grid; place-items: center; padding: 0; touch-action: none; -webkit-touch-callout: none; }
+.pad .button:active { background: var(--accent); color: var(--on-accent); }
+.pad .icon { width: 32px; height: 32px; }
+.pad .n { grid-area: 1 / 2; } .pad .w { grid-area: 2 / 1; } .pad .m { grid-area: 2 / 2; } .pad .e { grid-area: 2 / 3; } .pad .s { grid-area: 3 / 2; }

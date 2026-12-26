@@ -91,6 +91,27 @@ int main() {
         } else if (command == "temperature") {
             if (rest.empty()) renderer.showTemperature();
             else renderer.setTemperature(rest != "none", atof(rest.c_str()));
+        } else if (command == "act") {
+            const Act act = actByName(rest);
+            if (act == Act::None) std::cout << "wrong value: name";
+            else renderer.startAct(act);
+        } else if (command == "spell") {
+            if (findLetters(plates[settings.plate], rest, 0).empty()) std::cout << "letters are not on the plate";
+            else renderer.spell(rest);
+        } else if (command == "game") {
+            Game::Kind kind;
+            if (Game::kindByName(rest, kind)) renderer.startGame(kind);
+            else std::cout << "wrong value: name";
+        } else if (command == "key") {
+            std::string name;
+            int player = 0;
+            in >> name >> player;
+            Game::Key key;
+            if (Game::keyByName(name, key)) renderer.pressKey(key, player & 1);
+        } else if (command == "bored") {
+            renderer.setBored(rest == "1");
+        } else if (command == "sky") {
+            renderer.setSky(skyFor(atoi(rest.c_str())));
         } else if (command == "timer") {
             renderer.startTimer(atoi(rest.c_str()));
         } else if (command == "dismiss") {
@@ -113,6 +134,8 @@ int main() {
             renderer.compose(effect);
             printf("%d %d %d %d %d ", renderer.moving(), renderer.isNight(), renderer.brightnessLimit(), animation.effect(), renderer.remindedWords());
             printf("%d %u %d %d %d ", renderer.timerLeft(), renderer.timerEndsAt(), renderer.alarm(), renderer.day().start, renderer.day().end);
+            const std::string score = renderer.currentGame().score();
+            printf("%s %s ", renderer.currentGame().running() ? renderer.currentGame().name() : "-", score.empty() ? "-" : score.c_str());
             for (int i = 0; i < Renderer::PIXELS; i++) printf("%02x%02x%02x", renderer.frame()[i].r, renderer.frame()[i].g, renderer.frame()[i].b);
             printf(" %s", renderer.sentence().c_str());
             fflush(stdout);

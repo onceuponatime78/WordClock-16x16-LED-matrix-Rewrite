@@ -4,4 +4,4 @@
 #include <string>
 
 std::string weatherUrl(const std::string &place);  // empty if the place is not valid
-bool parseTemperature(const std::string &answer, float &celsius);
+bool parseWeather(const std::string &answer, float &celsius, int &code);  // code of the WMO: rain, snow ...

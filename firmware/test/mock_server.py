@@ -29,6 +29,8 @@ options.add_argument("--time", help="start time, for example 10:24")
 options.add_argument("--setup", action="store_true", help="new clock without WiFi")
 options.add_argument("--password", default="", help="web password")
 options.add_argument("--set", default="", help="settings, for example 'plate=1&fx=on'")
+options.add_argument("--weather", type=int, default=0, help="weather code of the WMO, for example 61 = rain, 73 = snow, 95 = thunderstorm")
+options.add_argument("--date", type=date.fromisoformat, help="for example 2026-12-31")
 options.add_argument("--temperature", type=float, default=6.4, help="outside, in degrees Celsius")
 options = options.parse_args()
 
@@ -40,7 +42,7 @@ def build_core():
     library = ROOT / "lib" / "wled_fx" / "src"
     folders = [HERE / "host", ROOT / "src", library]
     headers = max(path.stat().st_mtime for folder in folders for path in folder.rglob("*.h"))
-    names = ("plates", "font", "settings", "reminders", "sun", "renderer", "text_tools", "animation")
+    names = ("plates", "font", "settings", "reminders", "sun", "renderer", "text_tools", "animation", "acts", "led_colors", "comments", "games")
     sources = [HERE / "mock_core.cpp", *(ROOT / "src" / f"{name}.cpp" for name in names), *library.rglob("*.cpp")]
 
     def compile_file(source):
@@ -68,6 +70,8 @@ class Clock:
             hour, minute = map(int, options.time.split(":"))
             now = time.localtime()
             self.offset = (hour * 60 + minute) * 60 - (now.tm_hour * 60 + now.tm_min) * 60 - now.tm_sec
+        if options.date:
+            self.offset += (options.date - date.today()).days * 86400
         self.password = options.password
         self.token = "0123456789abcdef0123456789abcdef"
         self.sessions = set()
@@ -76,7 +80,7 @@ class Clock:
         self.offline = False
         self.wifi_result = ""
         self.ssid = "Zuhause" if self.online else ""
-        self.last = [""] * 10
+        self.last = [""] * 12
         self.scan_until = 0
         self.timer = 0
         self.mqtt_password = False
@@ -91,16 +95,17 @@ class Clock:
 
     def temperature(self):
         settings = json.loads(self.command("settings"))
-        return options.temperature if settings["weather"] and settings["place"] else "none"
+        return options.temperature if (settings["weather"] or settings["skyFx"] or settings["pet"]) and settings["place"] else "none"
 
     def frame(self):
         self.command(f"temperature {self.temperature()}")
+        self.command(f"sky {0 if self.temperature() == 'none' else options.weather}")
         now = time.localtime(time.time() + self.offset)
         ms = int((time.monotonic() - self.start) * 1000)
         line = f"frame {ms} {int(self.time_valid)} {now.tm_hour} {now.tm_min} {now.tm_sec} {random.getrandbits(31)} {date(now.tm_year, now.tm_mon, now.tm_mday).toordinal() - 719163} {now.tm_gmtoff // 60}"
-        moving, night, limit, effect, reminded, timer, timer_end, alarm, day_start, day_end, pixels, *sentence = self.command(line).split(" ", 11)
+        moving, night, limit, effect, reminded, timer, timer_end, alarm, day_start, day_end, game, score, pixels, *sentence = self.command(line).split(" ", 13)
         self.timer = int(timer)
-        status = [night, limit, effect, reminded, timer_end, alarm, day_start, day_end, sentence[0] if sentence else "", now.tm_min]
+        status = [night, limit, effect, reminded, timer_end, alarm, day_start, day_end, sentence[0] if sentence else "", game.strip("-"), score.strip("-"), now.tm_min]
         if status != self.last:
             self.last = status
             self.revision += 1
@@ -108,7 +113,7 @@ class Clock:
 
     def state(self):
         self.frame()
-        night, limit, effect, reminded, _, alarm, day_start, day_end, sentence, _ = self.last
+        night, limit, effect, reminded, _, alarm, day_start, day_end, sentence, game, score, _ = self.last
         now = time.localtime(time.time() + self.offset)
         settings = json.loads(self.command("settings"))
         settings.update(ssid=self.ssid, offline=self.offline)
@@ -121,6 +126,7 @@ class Clock:
                 "sentence": sentence, "night": night == "1", "effect": int(effect), "limit": int(limit), "reminded": int(reminded),
                 "timer": self.timer, "alarm": alarm == "1", "dayStart": int(day_start), "dayEnd": int(day_end),
                 "temperature": None if self.temperature() == "none" else self.temperature(), "weather": "off" if self.temperature() == "none" else "ok",
+                "game": game, "score": score,
                 "mqtt": ("connected" if settings["mqttHost"] != "nowhere" else "unreachable") if settings["mqtt"] and settings["mqttHost"] else "off",
                 "hasMqttPassword": self.mqtt_password,
                 "network": network, "wifiResult": self.wifi_result, "address": "192.168.4.1" if network != "online" else "192.168.1.42",
@@ -209,12 +215,12 @@ class Handler(BaseHTTPRequestHandler):
         body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         if "X-WordClock" not in self.headers:
             return self.answer(403, {"error": "header"})
-        path = self.path
+        path = urlsplit(self.path).path
         if path == "/api/firmware":
             if not clock.password or not self.allowed():
                 return self.answer(401, {"error": "login"})
             return self.answer(200, {}) if body[:1] == b"\xe9" else self.answer(400, {"error": "Wrong Magic Byte"})
-        params = dict(parse_qsl(body.decode(), keep_blank_values=True))
+        params = dict(parse_qsl(urlsplit(self.path).query if path == "/api/key" else body.decode(), keep_blank_values=True))
         if path == "/api/login":
             if clock.password and params.get("password") != clock.password:
                 return self.answer(401, {"error": "password"})
@@ -229,7 +235,7 @@ class Handler(BaseHTTPRequestHandler):
                 clock.mqtt_password = bool(params["mqttPassword"])
             clock.revision += 1
             answer = {"revision": clock.revision}
-            if any(name.startswith(("mqtt", "weather", "place")) for name in params):
+            if any(name.startswith(("mqtt", "weather", "place", "skyFx", "pet")) for name in params):
                 clock.revision += 1  # the status changes a little later
             return self.answer(200, answer)
         if path == "/api/text":
@@ -240,6 +246,10 @@ class Handler(BaseHTTPRequestHandler):
             clock.command("digital")
         elif path == "/api/temperature":
             clock.command("temperature")
+        elif path in ("/api/act", "/api/spell", "/api/game", "/api/key"):
+            wrong = clock.command(f"{path[5:]} {params.get('name') or params.get('text') or params.get('key', '')} {params.get('player', '')}".rstrip())
+            if wrong:
+                return self.answer(400, {"error": wrong})
         elif path == "/api/timer":
             clock.command("timer " + params["seconds"])
         elif path == "/api/dismiss":

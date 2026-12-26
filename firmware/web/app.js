@@ -5,6 +5,14 @@
 
 const TEXTS = {
   de: {
+    fun: 'Spaß', funHint: 'Geist, Haustier, Spiele, geheime Botschaften', tryIt: 'Vorführen: {0}', funOff: 'Schalte zuerst die Anzeige ein.',
+    ghost: 'Geisterstunde', ghostNote: 'Um Mitternacht, an Halloween den ganzen Abend zu jeder Stunde', pacman: 'Pac-Man', pacmanNote: 'Frisst zu jeder vollen Stunde die alte Zeit, nicht nachts',
+    pet: 'Haustier', petNote: 'Kommt zweimal in der Stunde vorbei. Friert bei Frost, schwitzt bei Hitze und schmollt, wenn drei Tage niemand diese Seite öffnet', tipsy: 'Angetrunken', tipsyNote: 'In den Nächten auf Samstag und Sonntag bis 5 Uhr torkeln die Wörter, wenn sich die Zeit ändert',
+    newYear: 'Silvester', newYearNote: 'Zählt die letzte Minute des Jahres herunter, dann Feuerwerk', skyFx: 'Echtes Wetter', skyNote: 'Regen, Schnee und Gewitter hinter den Wörtern, wenn es draußen so ist. Nachts nur, wenn „Auch nachts“ bei der Animation an ist', skyPlace: 'Dafür braucht die Uhr deinen Ort.', skyTry: ['Regen', 'Schnee', 'Gewitter'],
+    spell: 'Geheime Botschaft', spellHint: 'Die Uhr buchstabiert mit ihren eigenen Buchstaben', spellNote: 'Die Buchstaben leuchten nacheinander auf der Frontplatte auf. Wer zusieht, muss mitlesen.', spellMissing: 'Diese Zeichen fehlen auf der Frontplatte und werden ausgelassen: {0}',
+    games: 'Spiele', gamesHint: 'Snake, Tetris und Pong, gesteuert vom Telefon', gamesNote: 'Gespielt wird auf der Uhr, gesteuert hier oder mit den Pfeiltasten. Nach einer Minute ohne Taste kommt die Uhrzeit zurück.', pongNote: 'Zu zweit öffnet jeder diese Seite auf seinem Telefon und wählt eine Seite. Fehlt jemand, spielt die Uhr.', sides: ['Links', 'Rechts'], stopGame: 'Beenden', points: 'Punkte: {0}', keys: { left: 'Links', right: 'Rechts', up: 'Hoch', down: 'Runter', turn: 'Drehen', drop: 'Fallen lassen' },
+    moody: 'Kommentare', moodyHint: 'Was die Uhr von sich aus sagt', moodyOn: 'Kommentare einschalten', moodyNote: 'Zur eingestellten Zeit läuft der Text über die Uhr. Mehrere Texte, getrennt durch „ / “, wechseln sich zufällig ab.', moodyAdd: 'Kommentar hinzufügen', moodyText: 'Text', moodyTime: 'Uhrzeit', moodyDays: 'Tage', moodyBad: 'Text, Uhrzeit und mindestens ein Tag fehlen noch.', moodyFill: 'Beispiele eintragen', everyDay: 'Jeden Tag',
+    moodySamples: '1,420,SCHON WIEDER MONTAG? / NUR NOCH FÜNF TAGE\n16,960,FEIERABEND! / WOCHENENDE!\n31,60,AB INS BETT / WEISST DU, WIE SPÄT ES IST?\n127,750,HUNGER? / MAHLZEIT!',
     on: 'An', off: 'Aus', power: 'Anzeige', animation: 'Animation', show: 'Show', digital: 'Ziffern', brightness: 'Helligkeit', extraWords: 'Zusatzwörter',
     day: 'Tag', night: 'Nacht', back: 'Zurück', displayOff: 'Anzeige aus', noTime: 'Noch keine Uhrzeit',
     limited: 'Von außen auf {0} begrenzt', unlimit: 'Aufheben',
@@ -45,6 +53,14 @@ const TEXTS = {
     lost: 'Keine Verbindung zur Uhr. Neuer Versuch läuft …', refused: 'Die Uhr hat das nicht angenommen: {0}', loading: 'Wird geladen …',
   },
   en: {
+    fun: 'Fun', funHint: 'Ghost, pet, games, secret messages', tryIt: 'Show: {0}', funOff: 'Switch the display on first.',
+    ghost: 'Ghost hour', ghostNote: 'At midnight, and at Halloween every hour of the evening', pacman: 'Pac-Man', pacmanNote: 'Eats the old time at every full hour, not at night',
+    pet: 'Pet', petNote: 'Drops in twice an hour. Shivers in frost, sweats in the heat and sulks when nobody opens this page for three days', tipsy: 'Tipsy', tipsyNote: 'In the nights to Saturday and Sunday until 5:00 the words stagger when the time changes',
+    newYear: 'New Year', newYearNote: 'Counts down the last minute of the year, then fireworks', skyFx: 'Real weather', skyNote: 'Rain, snow and thunderstorms behind the words when it is like that outside. At night only if “At night too” is on for the animation', skyPlace: 'The clock needs your place for this.', skyTry: ['Rain', 'Snow', 'Storm'],
+    spell: 'Secret message', spellHint: 'The clock spells with its own letters', spellNote: 'The letters light up one after the other on the front plate. Whoever is watching has to read along.', spellMissing: 'These characters are not on the front plate and are left out: {0}',
+    games: 'Games', gamesHint: 'Snake, Tetris and Pong, controlled by phone', gamesNote: 'The game is on the clock, the controls are here or on the arrow keys. After a minute without a key the time comes back.', pongNote: 'For two players, each opens this page on a phone and chooses a side. The clock plays for whoever is missing.', sides: ['Left', 'Right'], stopGame: 'End the game', points: 'Points: {0}', keys: { left: 'Left', right: 'Right', up: 'Up', down: 'Down', turn: 'Turn', drop: 'Drop' },
+    moody: 'Comments', moodyHint: 'What the clock says by itself', moodyOn: 'Switch comments on', moodyNote: 'The text scrolls over the clock at the chosen time. Several texts, separated by “ / ”, take turns at random.', moodyAdd: 'Add a comment', moodyText: 'Text', moodyTime: 'Time', moodyDays: 'Days', moodyBad: 'It needs a text, a time and at least one day.', moodyFill: 'Fill in examples', everyDay: 'Every day',
+    moodySamples: '1,420,MONDAY? ALREADY? / ONLY FIVE DAYS TO GO\n16,960,WEEKEND! / TIME TO GO HOME\n31,60,GO TO BED / DO YOU KNOW WHAT TIME IT IS?\n127,750,HUNGRY? / LUNCH!',
     on: 'On', off: 'Off', power: 'Display', animation: 'Animation', show: 'Show', digital: 'Digits', brightness: 'Brightness', extraWords: 'Extra words',
     day: 'Day', night: 'Night', back: 'Back', displayOff: 'Display off', noTime: 'No time yet',
     limited: 'Limited to {0} from outside', unlimit: 'Remove limit',
@@ -134,6 +150,8 @@ const ICONS = {
   firmware: 'M12 15V4M8 8l4-4 4 4M5 15v5h14v-5', about: 'M12 11v6M12 7.500h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', copy: 'M9 9h11v11H9zM15 5H4v11',
   timer: 'M9 3h6M12 3v3M12 6a7.500 7.500 0 1 0 0 15 7.500 7.500 0 0 0 0-15zM12 10v4l2.500 1.500', mqtt: 'M5 19h.01M5 13a6 6 0 0 1 6 6M5 8a11 11 0 0 1 11 11M5 3a16 16 0 0 1 16 16',
   weather: 'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v8',
+  fun: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.500 10h.01M15.500 10h.01M8 14c2 3 6 3 8 0', play: 'M8 5l11 7-11 7z', spell: 'M5 20V10a7 7 0 0 1 14 0v10l-2.300-2-2.400 2-2.300-2-2.300 2-2.400-2zM9.500 11h.01M14.500 11h.01',
+  games: 'M7 8h10a5 5 0 0 1 0 10c-2 0-2.500-2-5-2s-3 2-5 2A5 5 0 0 1 7 8zM8 11v4M6 13h4M16 12h.01M18 14h.01', moody: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5', up: 'M5 15l7-7 7 7', down: 'M5 9l7 7 7-7', turn: 'M19 12a7 7 0 1 1-2-5M19 4v4h-4', drop: 'M12 4v11M7 11l5 5 5-5M5 20h14',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h3', star: 'M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z',
 };
 function icon(name) {
@@ -172,7 +190,8 @@ function ask(text, yes) {
 let state, plates, effects;       // settings, status and so on as /api/state sends them
 let lineOfRequests = Promise.resolve();
 
-// One request at a time: the clock has little memory for connections.
+// One request at a time: the clock has little memory for connections. Only the keys of a game do not wait for the others.
+let lineOfKeys = Promise.resolve();
 function api(path, data) {
   const run = async () => {
     const options = { signal: AbortSignal.timeout(path === '/api/password' || path === '/api/login' ? 15000 : 6000) };
@@ -185,6 +204,7 @@ function api(path, data) {
     if (response.status === 401 && answer.error === 'login') showLogin();
     throw error;
   };
+  if (path.startsWith('/api/key?')) return lineOfKeys = lineOfKeys.then(run).catch(() => {});
   const result = lineOfRequests.then(run);
   lineOfRequests = result.catch(() => {});
   return result;
@@ -353,7 +373,7 @@ async function watchClock() {
       const data = new Uint8Array(await (await api('/api/frame')).arrayBuffer());
       const revision = new DataView(data.buffer).getUint32(0, true);
       face.receive(data.subarray(8));
-      wait = data[4] ? 130 : 800;
+      wait = state.status.game ? 60 : data[4] ? 130 : 800;
       if (failures > 1) await loadState();
       failures = 0;
       if (revision !== state.revision && !sending) await loadState();
@@ -566,6 +586,7 @@ const temperatureText = () => {
 const HINTS = {
   timer: () => state.status.alarm ? t('timerDone') : timerLeft() ? t('timerLeft', clockText(timerLeft())) : t('timerHint'),
   weather: () => temperatureText() || t('weatherHint'),
+  moody: () => t(state.settings.moody ? 'on' : 'moodyHint'),
   mqtt: () => t('mqttStates')[state.status.mqtt],
   calendar: () => { const count = reminders().length; return count ? t('entries')[count === 1 ? 0 : 1].replace('{0}', count) : t('calendarHint'); },
   words: () => { const on = plate().words.filter((_, i) => wordOn(i)).length; return on ? t('wordsOn', on) : t('noWords'); },
@@ -611,7 +632,7 @@ function homePage() {
     slider({ label: t('brightness'), max: state.maxBrightness, format: percent, get: () => state.settings[current()], change: value => set({ [current()]: value }) }),
     limitNotice(),
     group(t('extraWords'), words),
-    linkList(['colors', 'animation', 'words', 'calendar', 'timer', 'weather', 'text', 'smart', 'settings']),
+    linkList(['colors', 'animation', 'words', 'calendar', 'timer', 'weather', 'text', 'fun', 'smart', 'settings']),
   ];
 }
 
@@ -892,6 +913,162 @@ function textPage() {
   ];
 }
 
+const startAct = name => state.settings.on ? post('/api/act', { name }) : toast(t('funOff'));
+
+function funPage() {
+  const row = (name, hint, act) => {
+    const input = h('input', { type: 'checkbox', class: 'switch', role: 'switch', 'aria-label': t(name), onchange: () => set({ [name]: input.checked }) });
+    live(input, () => { input.checked = state.settings[name]; });
+    return h('div', { class: 'row' }, h('span', {}, t(name), h('small', {}, hint)),
+      act && h('button', { type: 'button', class: 'iconbutton', 'aria-label': t('tryIt', t(name)), title: t('tryIt', t(name)), onclick: () => startAct(act) }, icon('play')), input);
+  };
+  const place = h('p', { class: 'note' }, t('skyPlace'), ' ', h('a', { href: '#weather' }, t('weather')));
+  live(place, () => { place.hidden = !state.settings.skyFx || !!state.settings.place; });
+  return [
+    linkList(['spell', 'games', 'moody']),
+    rows(row('ghost', t('ghostNote'), 'ghost'), row('pacman', t('pacmanNote'), 'pacman'), row('pet', t('petNote'), 'pet'), row('tipsy', t('tipsyNote'), 'tipsy'), row('newYear', t('newYearNote'), 'newyear')),
+    group('', rows(row('skyFx', t('skyNote'))), place, h('div', { class: 'actions' }, ['rain', 'snow', 'storm'].map((name, i) => button(t('skyTry')[i], () => startAct(name))))),
+  ];
+}
+
+function spellPage() {
+  const [field, input] = textField(t('message'), { maxlength: '40', autocapitalize: 'characters', enterkeyhint: 'send', oninput: () => check() });
+  const missing = h('p', { class: 'note', role: 'status' });
+  const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase().replace(/ẞ|SS$/u, 'S');
+  function check() {
+    const known = new Set(plain(plate().grid.join('')));
+    const lost = [...new Set(input.value)].filter(letter => letter.trim() && ![...plain(letter)].every(part => known.has(part)));
+    missing.hidden = !lost.length;
+    missing.textContent = t('spellMissing', lost.join(' '));
+  }
+  check();
+  return [note(t('spellNote')), h('form', { class: 'group', onsubmit: async event => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    if (!state.settings.on) return toast(t('funOff'));
+    if (await post('/api/spell', { text })) toast(t('sent'));
+  } }, field, missing, h('div', { class: 'actions' }, h('button', { class: 'button main' }, t('send')))),
+  group('', rows(colorRow('textColor', t('textColor'))), swatches('textColor'), brightness('textBri', t('brightness')))];
+}
+
+function gamesPage() {
+  let player = 0;
+  const game = () => state.status.game;
+  const send = key => { if (game()) api(`/api/key?key=${key}&player=${player}`, {}); };
+  const start = name => {
+    if (!state.settings.on) return toast(t('funOff'));
+    post('/api/game', { name }).then(() => setTimeout(loadState, 300));
+  };
+  const pad = h('div', { class: 'pad' });
+  const keyButton = (key, name, label) => h('button', { type: 'button', class: `button ${name}`, 'aria-label': t('keys')[label], oncontextmenu: event => event.preventDefault(),
+    onpointerdown: event => { event.preventDefault(); hold(key); }, onpointerup: release, onpointercancel: release, onpointerleave: release,
+    onclick: event => { if (!event.detail) tap(key); } }, icon(label === 'left' ? 'back' : label === 'right' ? 'next' : label));
+  // Left, right and down are repeated in Tetris; in Pong the paddle moves until the key is let go.
+  let repeat, held = '';
+  function hold(key) {
+    release();
+    held = key;
+    send(key);
+    if (game() === 'tetris' && ['left', 'right', 'down'].includes(key)) repeat = setTimeout(() => { repeat = setInterval(() => send(key), 90); }, 220);
+  }
+  function release() {
+    clearTimeout(repeat);
+    clearInterval(repeat);
+    if (held && game() === 'pong') send('stop');
+    held = '';
+  }
+  function tap(key) { send(key); if (game() === 'pong') setTimeout(() => send('stop'), 150); }
+  const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', ' ': 'drop' };
+  const down = event => { const key = KEYS[event.key]; if (!key || !game()) return; event.preventDefault(); if (!event.repeat) hold(key); };
+  const up = event => { if (KEYS[event.key] && KEYS[event.key] === held) release(); };
+  addEventListener('keydown', down);
+  addEventListener('keyup', up);
+  leavePage = () => { release(); removeEventListener('keydown', down); removeEventListener('keyup', up); };
+
+  let shown;
+  live(pad, () => {
+    pad.hidden = !game();
+    if (shown === game()) return;
+    shown = game();
+    release();
+    pad.replaceChildren(...{
+      snake: () => [keyButton('up', 'n', 'up'), keyButton('left', 'w', 'left'), keyButton('right', 'e', 'right'), keyButton('down', 's', 'down')],
+      tetris: () => [keyButton('up', 'n', 'turn'), keyButton('left', 'w', 'left'), keyButton('right', 'e', 'right'), keyButton('down', 'm', 'down'), keyButton('drop', 's', 'drop')],
+      pong: () => [keyButton('up', 'n', 'up'), keyButton('down', 's', 'down')],
+    }[shown]?.() || []);
+  });
+  const side = h('div', { class: 'group' }, segments(t('sides').map((name, i) => [i, name]), () => player, value => { release(); player = value; sync(); }, 'Pong'), note(t('pongNote')));
+  live(side, () => { side.hidden = game() !== 'pong'; });
+  const points = h('p', { class: 'score', 'aria-live': 'polite' });
+  live(points, () => { points.hidden = !game(); points.textContent = game() === 'pong' ? state.status.score : t('points', state.status.score); });
+  const end = h('div', { class: 'actions' }, button(t('stopGame'), () => start('off'), 'danger'));
+  live(end, () => { end.hidden = !game(); });
+  return [
+    h('div', { class: 'presets three' }, [['snake', 'Snake'], ['tetris', 'Tetris'], ['pong', 'Pong']].map(([name, label]) =>
+      live(button(label, () => start(name)), element => element.classList.toggle('main', game() === name)))),
+    points, pad, side, end, note(t('gamesNote')),
+  ];
+}
+
+/* Comments of the clock, stored as text: see src/comments.h */
+const comments = () => state.settings.comments.split('\n').filter(Boolean).map(line => {
+  const [days, minute, ...text] = line.split(',');
+  return { days: +days, minute: +minute, text: text.join(',') };
+});
+
+function moodyPage() {
+  const list = h('div', { class: 'rows' }), form = h('form', { class: 'group', hidden: true }), fill = h('div', { class: 'actions' });
+  const dayName = (i, weekday) => showDate(4 + i, { weekday });  // 5 January 1970 was a Monday
+  const daysText = days => days === 127 ? t('everyDay') : [0, 1, 2, 3, 4, 5, 6].filter(i => days >> i & 1).map(i => dayName(i, 'short')).join(', ');
+  let shown;
+  live(list, () => {
+    if (state.settings.comments === shown) return;
+    shown = state.settings.comments;
+    list.replaceChildren(...comments().map((entry, i) => h('button', { type: 'button', class: 'row entry', 'aria-label': `${t('edit')}: ${entry.text}`, onclick: () => open(entry, i) },
+      h('span', {}, entry.text, h('small', {}, `${clockText(entry.minute)}, ${daysText(entry.days)}`)), icon('next'))));
+    list.hidden = !list.children.length;
+  });
+  function save(entries) {
+    const text = entries.map(({ days, minute, text }) => `${days},${minute},${text}`).join('\n');
+    if (entries.length > 12 || new TextEncoder().encode(text).length > 639) return toast(t('full'));
+    set({ comments: text });
+    form.hidden = true;
+  }
+  function open(entry, index) {
+    const [textLabel, text] = textField(t('moodyText'), { maxlength: '120', autocapitalize: 'characters' });
+    text.value = entry.text;
+    const time = h('input', { type: 'time', class: 'input', required: true });
+    time.value = clockText(entry.minute);
+    let days = entry.days;
+    const choice = h('div', { class: 'segments', role: 'group', 'aria-label': t('moodyDays') }, [0, 1, 2, 3, 4, 5, 6].map(i => {
+      const day = h('button', { type: 'button', 'aria-label': dayName(i, 'long'), 'aria-pressed': `${(days >> i & 1) === 1}`, onclick: () => { days ^= 1 << i; day.setAttribute('aria-pressed', (days >> i & 1) === 1); } }, dayName(i, 'short'));
+      return day;
+    }));
+    const error = h('p', { class: 'note error', role: 'alert' }), old = index < comments().length;
+    form.onsubmit = event => {
+      event.preventDefault();
+      const words = text.value.replace(/\s+/g, ' ').trim();
+      error.textContent = words && time.value && days ? '' : t('moodyBad');
+      if (error.textContent) return;
+      const entries = comments();
+      entries.splice(index, 1, { days, minute: minutesOf(time.value), text: words });
+      save(entries);
+    };
+    form.replaceChildren(h('h2', {}, t(old ? 'edit' : 'moodyAdd')), textLabel, h('label', { class: 'field' }, t('moodyTime'), time), choice, error,
+      h('div', { class: 'actions' }, h('button', { class: 'button main' }, t('save')), button(t('cancel'), () => { form.hidden = true; }),
+        old && button(t('remove'), () => save(comments().filter((_, i) => i !== index)), 'danger')));
+    form.hidden = false;
+    form.scrollIntoView({ block: 'nearest' });
+    text.focus({ preventScroll: true });
+  }
+  fill.append(button(t('moodyAdd'), () => open({ days: 127, minute: 720, text: '' }, comments().length)));
+  const samples = button(t('moodyFill'), () => set({ comments: t('moodySamples'), moody: true }));
+  live(samples, () => { samples.hidden = !!state.settings.comments; });
+  fill.append(samples);
+  return [note(t('moodyNote')), rows(toggle('moody', t('moodyOn'))), list, fill, form];
+}
+
 function copyText(text) {
   // navigator.clipboard exists on encrypted pages only
   const area = h('textarea', { readOnly: true });
@@ -916,7 +1093,7 @@ function smartPage() {
     const commands = [
       ['doOn', 'on'], ['doOff', 'off'], ['doBri', 'brightness?value=40'], ['doBriAuto', 'brightness/auto'], ['doColor', 'color?words=ffc58a&background=000000'],
       ['doWord', `word?name=${word}&on=1&color=ff3b30`], ['doWordOff', `word?name=${word}&on=0`], ['doText', `text?text=${encodeURIComponent(t('sampleText'))}&color=7fd4ff&brightness=60`],
-      ['doEffect', 'effect?name=Polar%20Lights'], ['doEffectOff', 'effect/off'], ['doShow', 'show?seconds=20'], ['doTime', 'time'], ['doTimer', 'timer?minutes=5'], ['doTimerOff', 'timer/off'], ['doTemperature', 'temperature'], ['doStatus', 'status'],
+      ['doEffect', 'effect?name=Polar%20Lights'], ['doEffectOff', 'effect/off'], ['doShow', 'show?seconds=20'], ['doTime', 'time'], ['doTimer', 'timer?minutes=5'], ['doTimerOff', 'timer/off'], ['doTemperature', 'temperature'], ['spell', `spell?text=${encodeURIComponent('HELLO')}`], ['ghost', 'act?name=ghost'], ['pet', 'act?name=pet'], ['doStatus', 'status'],
     ];
     list.replaceChildren(...commands.map(([label, path]) => {
       const url = `${base}/do/${path}${key ? `${path.includes('?') ? '&' : '?'}token=${key}` : ''}`;
@@ -1172,8 +1349,10 @@ function aboutPage() {
   ];
 }
 
-const PAGES = { colors: colorsPage, animation: animationPage, words: wordsPage, calendar: calendarPage, timer: timerPage, weather: weatherPage, mqtt: mqttPage, text: textPage, smart: smartPage, settings: settingsPage, wifi: wifiPage, security: securityPage, firmware: firmwarePage, about: aboutPage };
-const PARENT = { wifi: 'settings', mqtt: 'settings', security: 'settings', firmware: 'settings', about: 'settings' };
+const PAGES = { colors: colorsPage, animation: animationPage, words: wordsPage, calendar: calendarPage, timer: timerPage, weather: weatherPage, fun: funPage, spell: spellPage, games: gamesPage, moody: moodyPage, mqtt: mqttPage, text: textPage, smart: smartPage, settings: settingsPage, wifi: wifiPage, security: securityPage, firmware: firmwarePage, about: aboutPage };
+const PARENT = { spell: 'fun', games: 'fun', moody: 'fun', wifi: 'settings', mqtt: 'settings', security: 'settings', firmware: 'settings', about: 'settings' };
+
+let leavePage = () => {};  // what a page wants to do when it is left
 
 function route() {
   if (!state) return;
@@ -1181,6 +1360,8 @@ function route() {
   document.documentElement.lang = language;
   document.body.classList.toggle('inner', !!page);
   updaters = [];
+  leavePage();
+  leavePage = () => {};
   const head = page
     ? h('header', { class: 'head' }, h('a', { class: 'iconbutton', href: `#${PARENT[name] || ''}`, 'aria-label': t('back') }, icon('back')), h('h1', {}, t(name)))
     : null;

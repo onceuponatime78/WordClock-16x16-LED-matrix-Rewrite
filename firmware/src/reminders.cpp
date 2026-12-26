@@ -13,7 +13,7 @@ int dayNumber(int year, int month, int day) {
     return era * 146097 + yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear - 719468;
 }
 
-static void dateOf(int number, int &year, int &month, int &day) {
+void dateOf(int number, int &year, int &month, int &day) {
     number += 719468;
     const int era = number / 146097, dayOfEra = number - era * 146097;
     const int yearOfEra = (dayOfEra - dayOfEra / 1460 + dayOfEra / 36524 - dayOfEra / 146096) / 365;

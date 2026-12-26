@@ -7,15 +7,14 @@
 #include <string>
 #include <vector>
 
+#include "acts.h"
+#include "comments.h"
+#include "games.h"
+#include "led_colors.h"
 #include "plates.h"
 #include "reminders.h"
 #include "settings.h"
 #include "sun.h"
-
-struct Rgb {
-    uint8_t r, g, b;
-    bool operator==(const Rgb &o) const { return r == o.r && g == o.g && b == o.b; }
-};
 
 struct Moment {
     uint32_t now;  // milliseconds, may overflow
@@ -40,6 +39,13 @@ public:
     void showDigital();
     void showTemperature();           // if it is known
     void setTemperature(bool known, float celsius);
+    void setSky(Sky value) { if (sky != value) dirty = true, sky = value; }  // the weather outside
+    void setBored(bool value) { bored = value; }                             // nobody has visited the page for a long time
+    void startAct(Act wanted);
+    void spell(const std::string &text);
+    void startGame(Game::Kind kind);
+    void pressKey(Game::Key key, int player) { game.press(key, player, now); }
+    const Game &currentGame() const { return game; }
     void startTimer(int seconds);     // 0 stops it, and the alarm
     void limitBrightness(int value) { limit = value, dirty = true; }  // -1 = back to the settings
     void setStatus(Status value);
@@ -52,7 +58,7 @@ public:
     bool compose(const uint32_t *animation);
 
     const Rgb *frame() const { return pixels; }
-    bool moving() const { return animated || fading || mode == Mode::Text || mode == Mode::Timer; }
+    bool moving() const { return animated || fading || mode == Mode::Text || mode == Mode::Timer || act != Act::None || game.running(); }
     bool isNight() const { return night; }
     const DayTimes &day() const { return times; }
     int timerLeft() const { return timer ? secondsLeft : 0; }
@@ -63,7 +69,7 @@ public:
     const std::string &sentence() const { return spoken; }
 
 private:
-    enum class Mode : uint8_t { Off, Progress, Text, Digital, Temperature, Timer, Alarm, Show, Time, Waiting };
+    enum class Mode : uint8_t { Off, Progress, Game, Act, Text, Digital, Temperature, Timer, Alarm, Show, Time, Waiting };
 
     // What lies in front of the animation. Opacity 255 hides it; the colour is already multiplied by it.
     struct Cell {
@@ -72,6 +78,9 @@ private:
     };
 
     void updateTimer();
+    void updateActs(const Moment &moment, bool onTime);
+    uint32_t actMs() const;
+    bool drawOverlay();  // false: there is nothing in front
     Mode chooseMode(const Moment &moment);
     void buildScene(const Moment &moment);
     void collectReminders(const Moment &moment);
@@ -105,6 +114,22 @@ private:
     uint32_t timerEnd = 0, alarmEnd = 0;
     int timerPending = -1, secondsLeft = 0;
 
+    Act act = Act::None, actPending = Act::None;
+    uint32_t actStart = 0;
+    int petMinute = -1;
+    int year = 0;  // that begins
+    bool hungry = false;  // Pac-Man eats the old time during the next transition
+    std::string spellPending;
+    std::vector<Mask> spelling;
+    std::vector<Comment> comments;
+    Game game;
+    Game::Kind gamePending = Game::Kind::None;
+    bool gameChange = false, bored = false;
+    Sky sky = Sky::None, skyPreview = Sky::None, skyNow = Sky::None, skyShown = Sky::None;
+    uint32_t skyUntil = 0;
+    Overlay overlay;
+    uint32_t skyFrame[PIXELS] = {};
+
     DayTimes times{0, 0};
     int timesMinute = -1;  // for which they were calculated
 
@@ -131,8 +156,3 @@ private:
     Cell scene[PIXELS] = {}, before[PIXELS] = {}, visible[PIXELS] = {};
     Rgb pixels[PIXELS] = {};
 };
-
-// Values for the LED: gamma corrected and dimmed.
-Rgb ledColor(uint32_t color, int brightness);
-uint32_t readableColor(int hue);  // 0..359, bright enough on a dark plate
-uint32_t temperatureColor(int celsius);  // blue in frost, green, yellow, red in heat

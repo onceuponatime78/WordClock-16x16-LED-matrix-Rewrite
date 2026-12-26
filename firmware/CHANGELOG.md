@@ -4,6 +4,20 @@ This firmware has its own version numbers. They have nothing to do with the V1 t
 The last number stands for corrections, the middle one for new functions, the first one for changes after which the
 clock has to be set up again.
 
+## 1.6.0
+
+New page *Fun*. Everything there is off at first, except New Year. The arrow beside each entry shows it at once.
+
+- New Year: countdown of the last minute of the year, then fireworks
+- Secret messages: the clock spells a text with the letters of its front plate, also by MQTT and `/do/spell`
+- Snake, Tetris and Pong, controlled by phone or keyboard; Pong for two players with two phones
+- Real weather: rain, snow and thunderstorms behind the words when it is like that outside
+- Pac-Man eats the old time at every full hour
+- Ghost hour at midnight and on Halloween
+- A pet that shivers, sweats, sleeps or sulks
+- Comments: texts of your own at chosen times and days
+- Tipsy: words that stagger in the nights at the weekend
+
 ## 1.5.0
 
 - Browsers stay signed in when the clock restarts or gets an update. This holds for the six latest sign-ins, until you

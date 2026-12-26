@@ -6,6 +6,7 @@ GPL-3 sketch of 2023 in [`../Code`](../Code).
 - Time in words on 12 front plates: the 2023 plates (DE, EN, NL, SV), the 2025 plates (DE, EN, ES, FR, IT, NL, SV) and the Polish plate of 2024
 - Own colours and brightness for day and night, extra words such as ALARM or URLAUB in their own colour
 - The effects of WLED behind the words, scrolling text, large digits
+- Fun: New Year countdown, secret messages, games, real weather behind the words, ghost, pet, Pac-Man, comments
 - MQTT with discovery for Home Assistant, kitchen timer, calendar
 - WiFi setup by phone, operation without a router, optional password, firmware upload in the browser
 - No cloud, no telemetry, no automatic updates
@@ -78,6 +79,9 @@ Every command is a simple GET request that answers `OK` or a short error. The pa
 | `/do/time` | time in large digits |
 | `/do/timer?minutes=5&seconds=30`, `/do/timer/off` | kitchen timer; one of the two values is enough |
 | `/do/temperature` | outside temperature, if it is known |
+| `/do/spell?text=HELLO` | secret message with the letters of the front plate |
+| `/do/act?name=ghost` | performance: `ghost`, `pet`, `pacman`, `tipsy`, `newyear`, `rain`, `snow`, `storm` |
+| `/do/game?name=snake`, `/do/key?key=left&player=0` | game: `snake`, `tetris`, `pong`, `off`; keys: `left`, `right`, `up`, `down`, `drop`, `stop` |
 | `/do/status` | state as JSON |
 
 With a password set, add `token=…` from the page *Smart Home* (it can be renewed there), or use HTTP Basic with any user name and the password.
@@ -102,6 +106,7 @@ Other programs can use the same topics. `<id>` are the last six digits of the MA
 | `wordclock/<id>/set/effect` | name of the effect or `off` |
 | `wordclock/<id>/set/word/<n>` | extra word number n of the plate, `ON`, `OFF` |
 | `wordclock/<id>/set/text` | scrolling text |
+| `wordclock/<id>/set/spell` | secret message |
 | `wordclock/<id>/set/timer` | minutes, `0` stops the timer |
 | `wordclock/<id>/set/show`, `.../digits`, `.../temperature` | anything: show, time in digits, outside temperature |
 
@@ -109,7 +114,7 @@ The connection is not encrypted, so the broker should be in your own network.
 
 ## Outside temperature
 
-Switch it on under *Outside temperature* and search for your place. The clock then asks [Open-Meteo](https://open-meteo.com/) every 15 minutes, by plain
+Switch it on under *Outside temperature* and search for your place. *Real weather* and the pet use the same place. The clock then asks [Open-Meteo](https://open-meteo.com/) every 15 minutes, by plain
 HTTP, and sends only the place, rounded to two decimals (about a kilometre). The search by name goes from your browser to the same service. If there is no answer for two
 hours, the clock shows no temperature instead of an old one. Open-Meteo is free for non-commercial use, its data are licensed under CC BY 4.0.
 
@@ -135,6 +140,7 @@ clock, `--password` sets a password.
 | `src/wifi_link.*` | WiFi, access point, setup |
 | `src/plates.*` | letters, words and sentences of the plates |
 | `src/renderer.*`, `src/font.*`, `src/animation.*` | what the LEDs show |
+| `src/acts.*`, `src/games.*`, `src/comments.*` | ghost, pet, New Year, weather pictures ...; games; what the clock says by itself |
 | `src/reminders.*`, `src/sun.*` | calendar, sunrise and sunset |
 | `src/weather.*`, `src/weather_link.*` | outside temperature: question and answer, connection |
 | `src/settings.*`, `src/store.*` | all settings in one table, saving |
