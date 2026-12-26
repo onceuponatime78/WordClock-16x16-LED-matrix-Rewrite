@@ -151,7 +151,7 @@ void step() {
         const Report &report = shared.report;
         online = !strcmp(report.network, "online");
         address = report.address;
-        status = {report.night, "", report.reminded, report.timer, report.alarm};
+        status = {report.night, "", report.reminded, report.timer, report.alarm, report.energy.solar, report.energy.battery, report.energy.car};
         if (settings.fx) status.effect = effectName(report.effect);
     }
     const std::string wanted = settings.mqtt && *settings.mqttHost && online

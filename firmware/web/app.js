@@ -5,7 +5,18 @@
 
 const TEXTS = {
   de: {
-    fun: 'Spaß', funHint: 'Geist, Haustier, Spiele, geheime Botschaften', tryIt: 'Vorführen: {0}', funOff: 'Schalte zuerst die Anzeige ein.',
+    wake: 'Lichtwecker', wakeHint: 'Sonnenaufgang vor dem Aufstehen', wakeNote: 'Vor der Weckzeit wird das Licht hinter den Wörtern langsam heller, von Dunkelrot bis Warmweiß. Es bleibt danach zehn Minuten an, zusammen mit dem Wort für Alarm, falls deine Frontplatte eins hat. Das geht auch bei ausgeschalteter Anzeige.', wakeOn: 'Mit Licht wecken', wakeTime: 'Weckzeit', wakeLight: 'Wird hell in', wakeBri: 'Helligkeit am Ende', wakeStop: 'Für heute beenden', wakeAt: 'Um {0}',
+    energy: 'Energie', energyHint: 'Solarleistung, Hausakku und Auto', energyNote: 'Zeigt zwischendurch, wie viel die Sonne liefert und wie voll die Akkus sind. Die Werte schickt dein Smart Home: über MQTT erscheinen in Home Assistant die Felder Solar power, House battery und Car battery, oder über die Adresse unter Smart Home. Ohne neue Werte vergisst die Uhr die alten nach einer Stunde.', energyOn: 'Von selbst zeigen', energyEvery: 'Wie oft', energyNames: ['Solarleistung', 'Hausakku', 'Auto'], energyNone: 'Noch keine Werte', doEnergy: 'Energiewerte setzen',
+    signals: 'Signale', signalsHint: 'Bild und Text für Ereignisse im Haus', signalsNote: 'Ein Bild erscheint, danach läuft der Text. Gedacht für Meldungen wie „Waschmaschine fertig“ aus Home Assistant. Mehrere Signale kommen nacheinander.', signalPick: 'Bild', signalText: 'Text, wenn du magst', signalTry: 'Auf der Uhr zeigen', signalUrl: 'Adresse für dieses Signal', signalMqtt: 'Oder als Text an das Feld „Signal“ in Home Assistant',
+    signalNames: 'Waschmaschine|Klingel|Fenster|Tür|Post|Telefon|Auto|Akku|Sonne|Regenschirm|Wasser|Feuer|Warnung|Müll|Kaffee|Erledigt|Stern|Torte|Herz|Osterei|Kürbis|Tannenbaum|Mond',
+    pictures: 'Eigene Bilder', picturesHint: 'Mit dem Finger malen, auf der Uhr zeigen', picturesNote: 'Male mit dem Finger oder der Maus. Während das Bild auf der Uhr zu sehen ist, malst du dort live mit. Es wird von selbst gespeichert.', pictureNumber: 'Bild {0}', pictureCanvas: 'Malfläche mit 16 mal 16 Punkten. Pfeiltasten bewegen den Stift, die Leertaste malt.', pictureShow: 'Auf der Uhr zeigen', pictureEnd: 'Uhrzeit zeigen', pictureClear: 'Leeren', pictureClearAsk: 'Dieses Bild löschen?', pictureEmpty: 'Male zuerst etwas.', pictureLoad: 'Bild hochladen', pictureLoadNote: 'Dein Browser rechnet das Bild auf 16 × 16 Punkte und 16 Farben um. Am besten wirken einfache Motive wie Logos, Symbole und Pixelbilder. Danach kannst du es weiter bearbeiten.', pictureReplace: 'Das gemalte Bild ersetzen?', pictureReplaceYes: 'Ersetzen', pictureBad: 'Dieses Bild kann der Browser nicht öffnen.', pictureBlank: 'Von diesem Bild bleibt nichts übrig.', pictureWhole: 'Ganzes Bild', pictureWholeHint: 'Sonst wird die Mitte quadratisch ausgeschnitten', pictureNoBack: 'Hintergrund weglassen', pictureNoBackHint: 'Die einfarbige Fläche am Rand bleibt dunkel', pictureLong: 'So lange', lengths: [[10, '10 Sekunden'], [60, '1 Minute'], [600, '10 Minuten'], [3600, '1 Stunde']], eraser: 'Radierer', paintNames: 'Radierer|Weiß|Grau|Rot|Orange|Gelb|Hellgrün|Grün|Türkis|Hellblau|Blau|Violett|Rosa|Braun|Dunkelgrau|Haut',
+    quiz: 'Wörterrätsel', quizHint: 'Buchstaben auf der Uhr, das Wort rätst du hier', quizNote: 'Die Uhr zeigt alle Buchstaben eines Wortes, aber durcheinander. Welches Wort ist es?', quizNew: 'Neues Wort', quizGuess: 'Dein Tipp', quizCheck: 'Prüfen', quizHelp: 'Tipp geben', quizGive: 'Auflösen', quizRight: 'Richtig! Es war {0}.', quizWrong: 'Leider nicht. Versuch es noch einmal.', quizWas: 'Es war {0}.', quizStart: 'beginnt mit {0}', quizLength: '{0} Buchstaben', quizScore: 'Gelöst: {0}',
+    quizWords: 'APFEL AUGE BANANE BAUM BIRNE BLUME BRILLE BROT BUCH DACH ELEFANT ENTE ESEL FEDER FENSTER FEUER FISCH FLASCHE GABEL GARTEN GELD GITARRE HAMMER HAND HASE HAUS HERBST HIMMEL HUND IGEL INSEL KATZE KERZE KIRSCHE KUCHEN LAMPE LEITER LICHT LINEAL MAUS MESSER MOND NASE NEBEL OMA PFERD PILZ REGEN REISE RING ROSE SCHIFF SCHNEE SCHULE SEIFE SOMMER SONNE SPIEGEL STERN STUHL TASSE TIGER TISCH TOMATE UHR VOGEL WAGEN WALD WASSER WINTER WOLKE ZEBRA ZITRONE ZUCKER ZUG ZWIEBEL',
+    oracle: 'Orakel', oracleHint: 'Ja, nein oder vielleicht', oracleNote: 'Stell eine Frage, die man mit Ja oder Nein beantworten kann. Deine Frage bleibt auf diesem Gerät, die Antwort kommt auf der Uhr.', oracleQuestion: 'Deine Frage', oracleAsk: 'Orakel befragen', oracleLook: 'Schau auf die Uhr …',
+    moon: 'Mond', moonNote: 'Zweimal in der Stunde der echte Mond, nur nachts', festive: 'Festtage', festiveNote: 'Tannenbaum im Advent und Schnee an Weihnachten, Herz am Valentinstag, Osterei, Kürbis an Halloween', festiveTry: ['Tannenbaum', 'Herz', 'Osterei', 'Kürbis'],
+    rainWarn: 'Vor Regen warnen', rainNote: 'Ein Regenschirm, eine Stunde lang alle fünf Minuten, wenn es in den nächsten zwölf Stunden wahrscheinlich regnet', rainTime: 'Ab',
+    scores: 'Bestenliste', scoreNew: 'Du bist in der Bestenliste!', scoreName: 'Deine Initialen', scoreReset: 'Bestenliste löschen', scoreAsk: 'Alle Ergebnisse löschen?',
+    fun: 'Spaß', funHint: 'Spiele, Bilder, Rätsel, Orakel, Geist und Haustier', tryIt: 'Vorführen: {0}', funOff: 'Schalte zuerst die Anzeige ein.',
     ghost: 'Geisterstunde', ghostNote: 'Um Mitternacht, an Halloween den ganzen Abend zu jeder Stunde', pacman: 'Pac-Man', pacmanNote: 'Frisst zu jeder vollen Stunde die alte Zeit, nicht nachts',
     pet: 'Haustier', petNote: 'Kommt zweimal in der Stunde vorbei. Friert bei Frost, schwitzt bei Hitze und schmollt, wenn drei Tage niemand diese Seite öffnet', tipsy: 'Angetrunken', tipsyNote: 'In den Nächten auf Samstag und Sonntag bis 5 Uhr torkeln die Wörter, wenn sich die Zeit ändert',
     newYear: 'Silvester', newYearNote: 'Zählt die letzte Minute des Jahres herunter, dann Feuerwerk', skyFx: 'Echtes Wetter', skyNote: 'Regen, Schnee und Gewitter hinter den Wörtern, wenn es draußen so ist. Nachts nur, wenn „Auch nachts“ bei der Animation an ist', skyPlace: 'Dafür braucht die Uhr deinen Ort.', skyTry: ['Regen', 'Schnee', 'Gewitter'],
@@ -53,7 +64,18 @@ const TEXTS = {
     lost: 'Keine Verbindung zur Uhr. Neuer Versuch läuft …', refused: 'Die Uhr hat das nicht angenommen: {0}', loading: 'Wird geladen …',
   },
   en: {
-    fun: 'Fun', funHint: 'Ghost, pet, games, secret messages', tryIt: 'Show: {0}', funOff: 'Switch the display on first.',
+    wake: 'Wake-up light', wakeHint: 'A sunrise before you get up', wakeNote: 'Before the wake-up time the light behind the words slowly grows, from deep red to warm white. It stays on for ten minutes afterwards, together with the word for alarm if your front plate has one. This also works with the display switched off.', wakeOn: 'Wake me with light', wakeTime: 'Wake-up time', wakeLight: 'Gets bright within', wakeBri: 'Brightness at the end', wakeStop: 'End it for today', wakeAt: 'At {0}',
+    energy: 'Energy', energyHint: 'Solar power, house battery and car', energyNote: 'Shows now and then how much the sun delivers and how full the batteries are. Your smart home sends the values: with MQTT, Home Assistant gets the fields Solar power, House battery and Car battery, or use the address under Smart home. Without new values the clock forgets the old ones after an hour.', energyOn: 'Show by itself', energyEvery: 'How often', energyNames: ['Solar power', 'House battery', 'Car'], energyNone: 'No values yet', doEnergy: 'Set the energy values',
+    signals: 'Signals', signalsHint: 'Picture and text for events at home', signalsNote: 'A picture appears, then the text scrolls. Made for messages such as “washing machine done” from Home Assistant. Several signals come one after the other.', signalPick: 'Picture', signalText: 'Text, if you like', signalTry: 'Show on the clock', signalUrl: 'Address for this signal', signalMqtt: 'Or as text for the field “Signal” in Home Assistant',
+    signalNames: 'Washing machine|Doorbell|Window|Door|Mail|Phone|Car|Battery|Sun|Umbrella|Water|Fire|Warning|Trash|Coffee|Done|Star|Cake|Heart|Easter egg|Pumpkin|Christmas tree|Moon',
+    pictures: 'Your pictures', picturesHint: 'Draw with a finger, show on the clock', picturesNote: 'Draw with a finger or the mouse. While the picture is on the clock, you draw there live. It is saved by itself.', pictureNumber: 'Picture {0}', pictureCanvas: 'Canvas with 16 by 16 dots. The arrow keys move the pen, the space bar draws.', pictureShow: 'Show on the clock', pictureEnd: 'Show the time', pictureClear: 'Clear', pictureClearAsk: 'Delete this picture?', pictureEmpty: 'Draw something first.', pictureLoad: 'Upload an image', pictureLoadNote: 'Your browser turns the image into 16 × 16 dots and 16 colours. Simple subjects such as logos, symbols and pixel art look best. You can edit it afterwards.', pictureReplace: 'Replace the picture you have drawn?', pictureReplaceYes: 'Replace', pictureBad: 'The browser cannot open this image.', pictureBlank: 'Nothing is left of this image.', pictureWhole: 'Whole image', pictureWholeHint: 'Otherwise the middle is cut out as a square', pictureNoBack: 'Leave out the background', pictureNoBackHint: 'The plain area at the edge stays dark', pictureLong: 'For', lengths: [[10, '10 seconds'], [60, '1 minute'], [600, '10 minutes'], [3600, '1 hour']], eraser: 'Eraser', paintNames: 'Eraser|White|Grey|Red|Orange|Yellow|Light green|Green|Turquoise|Light blue|Blue|Purple|Pink|Brown|Dark grey|Skin',
+    quiz: 'Word quiz', quizHint: 'Letters on the clock, guess the word here', quizNote: 'The clock shows all letters of a word, but scrambled. Which word is it?', quizNew: 'New word', quizGuess: 'Your guess', quizCheck: 'Check', quizHelp: 'Give me a hint', quizGive: 'Solve it', quizRight: 'Right! It was {0}.', quizWrong: 'Not quite. Try again.', quizWas: 'It was {0}.', quizStart: 'starts with {0}', quizLength: '{0} letters', quizScore: 'Solved: {0}',
+    quizWords: 'APPLE AUTUMN BANANA BEACH BIRD BOTTLE BREAD BRIDGE BUTTER CANDLE CASTLE CHAIR CHERRY CIRCLE CLOUD COFFEE DRAGON EAGLE ELEPHANT FEATHER FINGER FIRE FLOWER FOREST GARDEN GHOST GIRAFFE GUITAR HAMMER HONEY HORSE HOUSE ISLAND KITCHEN LADDER LEMON LETTER LION MIRROR MONKEY MOON MOUNTAIN MOUSE NEEDLE OCEAN ORANGE PENCIL PEPPER PIRATE PLANET POCKET RABBIT RAINBOW RIVER ROBOT ROCKET SCHOOL SILVER SNOW SPIDER SPOON SPRING STAR STREET SUGAR SUMMER TABLE TIGER TOMATO TRAIN TURTLE UMBRELLA VIOLIN WATER WINDOW WINTER',
+    oracle: 'Magic ball', oracleHint: 'Yes, no or maybe', oracleNote: 'Ask a question that can be answered with yes or no. Your question stays on this device, the answer comes on the clock.', oracleQuestion: 'Your question', oracleAsk: 'Ask the magic ball', oracleLook: 'Look at the clock …',
+    moon: 'Moon', moonNote: 'The real moon twice an hour, only at night', festive: 'Holidays', festiveNote: 'A tree in Advent and snow at Christmas, a heart on Valentine’s Day, an Easter egg, a pumpkin at Halloween', festiveTry: ['Tree', 'Heart', 'Egg', 'Pumpkin'],
+    rainWarn: 'Warn of rain', rainNote: 'An umbrella every five minutes for an hour if rain is likely within the next twelve hours', rainTime: 'From',
+    scores: 'High scores', scoreNew: 'You made it into the high scores!', scoreName: 'Your initials', scoreReset: 'Delete the high scores', scoreAsk: 'Delete all results?',
+    fun: 'Fun', funHint: 'Games, pictures, quiz, magic ball, ghost and pet', tryIt: 'Show: {0}', funOff: 'Switch the display on first.',
     ghost: 'Ghost hour', ghostNote: 'At midnight, and at Halloween every hour of the evening', pacman: 'Pac-Man', pacmanNote: 'Eats the old time at every full hour, not at night',
     pet: 'Pet', petNote: 'Drops in twice an hour. Shivers in frost, sweats in the heat and sulks when nobody opens this page for three days', tipsy: 'Tipsy', tipsyNote: 'In the nights to Saturday and Sunday until 5:00 the words stagger when the time changes',
     newYear: 'New Year', newYearNote: 'Counts down the last minute of the year, then fireworks', skyFx: 'Real weather', skyNote: 'Rain, snow and thunderstorms behind the words when it is like that outside. At night only if “At night too” is on for the animation', skyPlace: 'The clock needs your place for this.', skyTry: ['Rain', 'Snow', 'Storm'],
@@ -152,6 +174,9 @@ const ICONS = {
   weather: 'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v8',
   fun: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.500 10h.01M15.500 10h.01M8 14c2 3 6 3 8 0', play: 'M8 5l11 7-11 7z', spell: 'M5 20V10a7 7 0 0 1 14 0v10l-2.300-2-2.400 2-2.300-2-2.300 2-2.400-2zM9.500 11h.01M14.500 11h.01',
   games: 'M7 8h10a5 5 0 0 1 0 10c-2 0-2.500-2-5-2s-3 2-5 2A5 5 0 0 1 7 8zM8 11v4M6 13h4M16 12h.01M18 14h.01', moody: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5', up: 'M5 15l7-7 7 7', down: 'M5 9l7 7 7-7', turn: 'M19 12a7 7 0 1 1-2-5M19 4v4h-4', drop: 'M12 4v11M7 11l5 5 5-5M5 20h14',
+  wake: 'M4 18h16M7 18a5 5 0 0 1 10 0M12 4v5M9.500 6.500 12 4l2.500 2.500M4.500 11.500l1.500 1.500M19.500 11.500 18 13', energy: 'M13 3 6 13.500h5L10.500 21 18 10h-5.500z', signals: 'M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10.500 21h3', pictures: 'M4 20c3 0 4-1 4-3a2.500 2.500 0 0 1 5 0c0 3-4 3.500-9 3zM11.500 14.500 19 5l1.500 1.500-8 9',
+  quiz: 'M4 4h7v7H4zM13 13h7v7h-7zM15 5h5M17.500 5v6M5 20l2.500-6 2.500 6M6 18h3', oracle: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM8.500 9.500a4 4 0 0 1 3-2',
+  erase: 'M9 19h11M5 14l8-9 6 5-8 9H9z',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h3', star: 'M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z',
 };
 function icon(name) {
@@ -587,6 +612,8 @@ const HINTS = {
   timer: () => state.status.alarm ? t('timerDone') : timerLeft() ? t('timerLeft', clockText(timerLeft())) : t('timerHint'),
   weather: () => temperatureText() || t('weatherHint'),
   moody: () => t(state.settings.moody ? 'on' : 'moodyHint'),
+  wake: () => state.settings.wake ? t('wakeAt', `${clockText(state.settings.wakeTime)}, ${daysText(state.settings.wakeDays)}`) : t('wakeHint'),
+  energy: () => energyText().map(([, value]) => value).join(', ') || t('energyHint'),
   mqtt: () => t('mqttStates')[state.status.mqtt],
   calendar: () => { const count = reminders().length; return count ? t('entries')[count === 1 ? 0 : 1].replace('{0}', count) : t('calendarHint'); },
   words: () => { const on = plate().words.filter((_, i) => wordOn(i)).length; return on ? t('wordsOn', on) : t('noWords'); },
@@ -632,7 +659,7 @@ function homePage() {
     slider({ label: t('brightness'), max: state.maxBrightness, format: percent, get: () => state.settings[current()], change: value => set({ [current()]: value }) }),
     limitNotice(),
     group(t('extraWords'), words),
-    linkList(['colors', 'animation', 'words', 'calendar', 'timer', 'weather', 'text', 'fun', 'smart', 'settings']),
+    linkList(['colors', 'animation', 'words', 'calendar', 'timer', 'wake', 'weather', 'energy', 'text', 'fun', 'smart', 'settings']),
   ];
 }
 
@@ -913,6 +940,7 @@ function textPage() {
   ];
 }
 
+const showSignal = (icon, seconds = 6) => state.settings.on ? post('/api/signal', { icon, seconds }) : toast(t('funOff'));
 const startAct = name => state.settings.on ? post('/api/act', { name }) : toast(t('funOff'));
 
 function funPage() {
@@ -920,21 +948,24 @@ function funPage() {
     const input = h('input', { type: 'checkbox', class: 'switch', role: 'switch', 'aria-label': t(name), onchange: () => set({ [name]: input.checked }) });
     live(input, () => { input.checked = state.settings[name]; });
     return h('div', { class: 'row' }, h('span', {}, t(name), h('small', {}, hint)),
-      act && h('button', { type: 'button', class: 'iconbutton', 'aria-label': t('tryIt', t(name)), title: t('tryIt', t(name)), onclick: () => startAct(act) }, icon('play')), input);
+      act && h('button', { type: 'button', class: 'iconbutton', 'aria-label': t('tryIt', t(name)), title: t('tryIt', t(name)), onclick: () => typeof act === 'function' ? act() : startAct(act) }, icon('play')), input);
   };
   const place = h('p', { class: 'note' }, t('skyPlace'), ' ', h('a', { href: '#weather' }, t('weather')));
   live(place, () => { place.hidden = !state.settings.skyFx || !!state.settings.place; });
   return [
-    linkList(['spell', 'games', 'moody']),
-    rows(row('ghost', t('ghostNote'), 'ghost'), row('pacman', t('pacmanNote'), 'pacman'), row('pet', t('petNote'), 'pet'), row('tipsy', t('tipsyNote'), 'tipsy'), row('newYear', t('newYearNote'), 'newyear')),
+    linkList(['games', 'pictures', 'quiz', 'oracle', 'spell', 'moody']),
+    rows(row('ghost', t('ghostNote'), 'ghost'), row('pacman', t('pacmanNote'), 'pacman'), row('pet', t('petNote'), 'pet'), row('tipsy', t('tipsyNote'), 'tipsy'), row('newYear', t('newYearNote'), 'newyear'),
+      row('moon', t('moonNote'), () => showSignal('moon')), row('festive', t('festiveNote'))),
+    h('div', { class: 'actions' }, ['tree', 'heart', 'egg', 'pumpkin'].map((name, i) => button(t('festiveTry')[i], () => showSignal(name)))),
     group('', rows(row('skyFx', t('skyNote'))), place, h('div', { class: 'actions' }, ['rain', 'snow', 'storm'].map((name, i) => button(t('skyTry')[i], () => startAct(name))))),
   ];
 }
 
+const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase().replace(/ẞ|SS$/u, 'S');
+
 function spellPage() {
   const [field, input] = textField(t('message'), { maxlength: '40', autocapitalize: 'characters', enterkeyhint: 'send', oninput: () => check() });
   const missing = h('p', { class: 'note', role: 'status' });
-  const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase().replace(/ẞ|SS$/u, 'S');
   function check() {
     const known = new Set(plain(plate().grid.join('')));
     const lost = [...new Set(input.value)].filter(letter => letter.trim() && ![...plain(letter)].every(part => known.has(part)));
@@ -950,6 +981,25 @@ function spellPage() {
     if (await post('/api/spell', { text })) toast(t('sent'));
   } }, field, missing, h('div', { class: 'actions' }, h('button', { class: 'button main' }, t('send')))),
   group('', rows(colorRow('textColor', t('textColor'))), swatches('textColor'), brightness('textBri', t('brightness')))];
+}
+
+const scores = () => state.settings.scores.split(';').filter(Boolean).map(entry => { const [game, name, points] = entry.split(','); return { game, name, points }; });
+
+function scoreList() {
+  const [field, input] = textField(t('scoreName'), { maxlength: '3', autocapitalize: 'characters', autocomplete: 'off', required: true, pattern: '[A-Za-z0-9]{1,3}' });
+  const form = h('form', { class: 'group', onsubmit: async event => {
+    event.preventDefault();
+    if (await post('/api/score', { name: input.value.trim() })) { input.value = ''; await loadState(); }
+  } }, h('h2', {}, t('scoreNew')), field, h('div', { class: 'actions' }, h('button', { class: 'button main' }, t('save'))));
+  live(form, () => { form.hidden = !scores().some(score => score.name === '???'); });
+  const list = h('div', { class: 'scores' });
+  live(list, () => list.replaceChildren(...[['snake', 'Snake'], ['tetris', 'Tetris']].map(([game, title]) => {
+    const best = scores().filter(score => score.game === game);
+    return best.length ? h('div', {}, h('h3', {}, title), h('ol', {}, best.map(({ name, points }) => h('li', {}, h('b', {}, name), h('span', {}, points))))) : '';
+  })));
+  const all = group(t('scores'), list, h('div', { class: 'actions' }, button(t('scoreReset'), async () => { if (await ask(t('scoreAsk'), t('remove')) && await post('/api/score/reset')) loadState(); }, 'danger')));
+  live(all, () => { all.hidden = !scores().length; });
+  return h('div', { class: 'group' }, form, all);
 }
 
 function gamesPage() {
@@ -1007,7 +1057,7 @@ function gamesPage() {
   return [
     h('div', { class: 'presets three' }, [['snake', 'Snake'], ['tetris', 'Tetris'], ['pong', 'Pong']].map(([name, label]) =>
       live(button(label, () => start(name)), element => element.classList.toggle('main', game() === name)))),
-    points, pad, side, end, note(t('gamesNote')),
+    points, pad, side, end, scoreList(), note(t('gamesNote')),
   ];
 }
 
@@ -1017,10 +1067,15 @@ const comments = () => state.settings.comments.split('\n').filter(Boolean).map(l
   return { days: +days, minute: +minute, text: text.join(',') };
 });
 
+const dayName = (i, weekday) => showDate(4 + i, { weekday });  // 5 January 1970 was a Monday
+const daysText = days => days === 127 ? t('everyDay') : [0, 1, 2, 3, 4, 5, 6].filter(i => days >> i & 1).map(i => dayName(i, 'short')).join(', ');
+// Seven buttons, one bit each
+const dayChoice = (get, change) => h('div', { class: 'segments', role: 'group', 'aria-label': t('moodyDays') }, [0, 1, 2, 3, 4, 5, 6].map(i =>
+  live(h('button', { type: 'button', 'aria-label': dayName(i, 'long'), onclick: event => { change(get() ^ 1 << i); event.currentTarget.setAttribute('aria-pressed', (get() >> i & 1) === 1); } }, dayName(i, 'short')),
+    element => element.setAttribute('aria-pressed', (get() >> i & 1) === 1))));
+
 function moodyPage() {
   const list = h('div', { class: 'rows' }), form = h('form', { class: 'group', hidden: true }), fill = h('div', { class: 'actions' });
-  const dayName = (i, weekday) => showDate(4 + i, { weekday });  // 5 January 1970 was a Monday
-  const daysText = days => days === 127 ? t('everyDay') : [0, 1, 2, 3, 4, 5, 6].filter(i => days >> i & 1).map(i => dayName(i, 'short')).join(', ');
   let shown;
   live(list, () => {
     if (state.settings.comments === shown) return;
@@ -1041,10 +1096,7 @@ function moodyPage() {
     const time = h('input', { type: 'time', class: 'input', required: true });
     time.value = clockText(entry.minute);
     let days = entry.days;
-    const choice = h('div', { class: 'segments', role: 'group', 'aria-label': t('moodyDays') }, [0, 1, 2, 3, 4, 5, 6].map(i => {
-      const day = h('button', { type: 'button', 'aria-label': dayName(i, 'long'), 'aria-pressed': `${(days >> i & 1) === 1}`, onclick: () => { days ^= 1 << i; day.setAttribute('aria-pressed', (days >> i & 1) === 1); } }, dayName(i, 'short'));
-      return day;
-    }));
+    const choice = dayChoice(() => days, value => { days = value; });
     const error = h('p', { class: 'note error', role: 'alert' }), old = index < comments().length;
     form.onsubmit = event => {
       event.preventDefault();
@@ -1059,6 +1111,7 @@ function moodyPage() {
       h('div', { class: 'actions' }, h('button', { class: 'button main' }, t('save')), button(t('cancel'), () => { form.hidden = true; }),
         old && button(t('remove'), () => save(comments().filter((_, i) => i !== index)), 'danger')));
     form.hidden = false;
+    sync();
     form.scrollIntoView({ block: 'nearest' });
     text.focus({ preventScroll: true });
   }
@@ -1093,7 +1146,7 @@ function smartPage() {
     const commands = [
       ['doOn', 'on'], ['doOff', 'off'], ['doBri', 'brightness?value=40'], ['doBriAuto', 'brightness/auto'], ['doColor', 'color?words=ffc58a&background=000000'],
       ['doWord', `word?name=${word}&on=1&color=ff3b30`], ['doWordOff', `word?name=${word}&on=0`], ['doText', `text?text=${encodeURIComponent(t('sampleText'))}&color=7fd4ff&brightness=60`],
-      ['doEffect', 'effect?name=Polar%20Lights'], ['doEffectOff', 'effect/off'], ['doShow', 'show?seconds=20'], ['doTime', 'time'], ['doTimer', 'timer?minutes=5'], ['doTimerOff', 'timer/off'], ['doTemperature', 'temperature'], ['spell', `spell?text=${encodeURIComponent('HELLO')}`], ['ghost', 'act?name=ghost'], ['pet', 'act?name=pet'], ['doStatus', 'status'],
+      ['doEffect', 'effect?name=Polar%20Lights'], ['doEffectOff', 'effect/off'], ['doShow', 'show?seconds=20'], ['doTime', 'time'], ['doTimer', 'timer?minutes=5'], ['doTimerOff', 'timer/off'], ['doTemperature', 'temperature'], ['spell', `spell?text=${encodeURIComponent('HELLO')}`], ['doEnergy', 'energy?solar=3200&battery=80&car=55'], ['wakeStop', 'wake/off'], ['oracle', 'oracle'], ['ghost', 'act?name=ghost'], ['pet', 'act?name=pet'], ['doStatus', 'status'],
     ];
     list.replaceChildren(...commands.map(([label, path]) => {
       const url = `${base}/do/${path}${key ? `${path.includes('?') ? '&' : '?'}token=${key}` : ''}`;
@@ -1105,7 +1158,7 @@ function smartPage() {
     if (await post('/api/token')) { await loadState(); toast(t('tokenDone')); }
   })));
   live(secret, () => { secret.hidden = !state.status.hasPassword; });
-  return [note(t('smartNote')), secret, list];
+  return [linkList(['signals']), note(t('smartNote')), secret, list];
 }
 
 function settingsPage() {
@@ -1130,7 +1183,7 @@ function settingsPage() {
 }
 
 /* Backup: the settings as /api/state sends them. The clock checks every value when they come back. */
-const NOT_IN_BACKUP = ['ssid', 'offline'];
+const NOT_IN_BACKUP = ['ssid', 'offline', 'scores'];
 function saveBackup() {
   const settings = Object.fromEntries(Object.entries(state.settings).filter(([name]) => !NOT_IN_BACKUP.includes(name) && name !== 'mqttPassword'));
   const url = URL.createObjectURL(new Blob([JSON.stringify({ wordclock: 1, version: state.status.version, settings }, null, 1)], { type: 'application/json' }));
@@ -1193,8 +1246,255 @@ function weatherPage() {
     slider({ name: 'weatherShow', label: t('weatherShow'), min: 3, max: 30, format: value => t('seconds', value) }),
     rows(toggle('weatherColor', t('weatherColor'), t('weatherColorNote'))), h('div', { class: 'actions' }, show));
   live(options, () => { options.hidden = !state.settings.weather; });
-  return [note(t('weatherNote')), rows(toggle('weather', t('weatherOn'))), status, options,
+  const rainTime = timeInput('rainTime', t('rainTime')), rainPlace = placeField();
+  live(rainTime, () => { rainTime.hidden = !state.settings.rainWarn; });
+  live(rainPlace, () => { rainPlace.hidden = !state.settings.rainWarn || state.settings.weather; });  // otherwise it is above
+  const rain = h('div', { class: 'group' }, rows(toggle('rainWarn', t('rainWarn'), t('rainNote'))), rainTime, rainPlace);
+  return [note(t('weatherNote')), rows(toggle('weather', t('weatherOn'))), status, options, rain,
     h('p', { class: 'note' }, `${t('weatherSource')} `, h('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener noreferrer' }, 'Open-Meteo.com'), ' (CC BY 4.0)')];
+}
+
+function wakePage() {
+  const stop = h('div', { class: 'actions' }, button(t('wakeStop'), () => post('/api/wake/off'), 'main'));
+  live(stop, () => { stop.hidden = !state.status.waking; });
+  const options = h('div', { class: 'group' }, timeInput('wakeTime', t('wakeTime')), dayChoice(() => state.settings.wakeDays, value => { if (value) set({ wakeDays: value }); }),
+    slider({ name: 'wakeLight', label: t('wakeLight'), min: 5, max: 60, step: 5, format: value => t('minutes', value) }), brightness('wakeBri', t('wakeBri')));
+  live(options, () => { options.hidden = !state.settings.wake; });
+  return [note(t('wakeNote')), stop, rows(toggle('wake', t('wakeOn'))), options, h('div', { class: 'actions' }, button(t('tryIt', t('wake')), () => startAct('sunrise')))];
+}
+
+const energyText = () => {
+  const { solar, battery, car } = state.status, kilowatts = (solar / 1000).toLocaleString(language, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  return [[solar, `${kilowatts} kW`], [battery, `${battery} %`], [car, `${car} %`]].map(([value, text], i) => [t('energyNames')[i], text, value]).filter(([, , value]) => value >= 0);
+};
+
+function energyPage() {
+  const none = note(t('energyNone')), values = facts(energyText), show = button(t('weatherNow'), () => startAct('energy'), 'main');
+  live(none, () => { none.hidden = !!energyText().length; });
+  live(show, () => { show.disabled = !energyText().length; });
+  const [often, minute, , hour] = t('everyMinutes');
+  const every = h('label', { class: 'field' }, t('energyEvery'), select([1, 2, 5, 10, 15, 30, 60].map(value => [value, value === 1 ? minute : value === 60 ? hour : often.replace('{0}', value)]),
+    () => state.settings.energyEvery, value => set({ energyEvery: +value }), t('energyEvery')));
+  live(every, () => { every.hidden = !state.settings.energy; });
+  return [note(t('energyNote')), none, values, rows(toggle('energy', t('energyOn'), t('notNight'))), every, h('div', { class: 'actions' }, show),
+    h('p', { class: 'note' }, h('a', { href: '#mqtt' }, 'MQTT'), ', ', h('a', { href: '#smart' }, t('smart')))];
+}
+
+const SIGNALS = 'washer bell window door mail phone car battery sun umbrella drop fire warning trash coffee check star cake heart egg pumpkin tree moon'.split(' ');
+
+function signalsPage() {
+  const names = t('signalNames').split('|');
+  const pick = h('select', { class: 'input', onchange: () => describe() }, SIGNALS.map((name, i) => h('option', { value: name }, names[i])));
+  const [field, input] = textField(t('signalText'), { maxlength: '120', oninput: () => describe() });
+  const url = h('code'), mqtt = h('code');
+  const row = (label, code) => h('div', { class: 'url' }, h('span', {}, label), code, h('button', { type: 'button', class: 'iconbutton', 'aria-label': `${t('copy')}: ${label}`, onclick: () => copyText(code.textContent) }, icon('copy')));
+  function describe() {
+    const text = input.value.trim(), { status, token } = state;
+    url.textContent = `${status.network === 'online' ? `http://${status.address}` : location.origin}/do/signal?icon=${pick.value}${text ? `&text=${encodeURIComponent(text)}` : ''}${status.hasPassword ? `&token=${token}` : ''}`;
+    mqtt.textContent = `${pick.value}${text ? `: ${text}` : ''}`;
+  }
+  live(url, describe);
+  return [note(t('signalsNote')), h('form', { class: 'group', onsubmit: event => {
+    event.preventDefault();
+    if (!state.settings.on) return toast(t('funOff'));
+    const text = input.value.trim();
+    post('/api/signal', { icon: pick.value, ...(text && { text }) });
+  } }, h('label', { class: 'field' }, t('signalPick'), pick), field, h('div', { class: 'actions' }, h('button', { class: 'button main' }, t('signalTry')))),
+  h('div', { class: 'rows' }, row(t('signalUrl'), url), row(t('signalMqtt'), mqtt))];
+}
+
+const PAINTS = '000000 ffffff 8a8a8a ff2d2d ff8c1a ffd800 a6ff4d 1fc24a 1fd6c0 5ec8ff 2f6bff 9a4dff ff5fb0 9a5420 3c3c3c ffc58a'.split(' ');
+
+// Colours to compare, made from linear light: OKLab with the saturation instead of the strength of the colour, so that
+// dark blue becomes blue and not grey.
+function labOf([r, g, b]) {
+  const [l, m, s] = [[.4122, .5363, .0515], [.2119, .6807, .1074], [.0883, .2817, .6300]].map(([x, y, z]) => Math.cbrt(x * r + y * g + z * b));
+  const light = .2105 * l + .7936 * m - .0041 * s, dark = light + .1;
+  return [.5 * light, (1.9780 * l - 2.4286 * m + .4506 * s) / dark, (.0259 * l + .7828 * m - .8087 * s) / dark];
+}
+const linear = value => (value / 255) ** 2.2;
+const PAINT_LABS = PAINTS.map(color => labOf([0, 2, 4].map(i => linear(parseInt(color.slice(i, i + 2), 16)))));
+function nearestPaint(light) {
+  const lab = labOf(light), far = PAINT_LABS.map(other => Math.hypot(...lab.map((v, i) => v - other[i])));
+  return far.indexOf(Math.min(...far));
+}
+
+// An image as 256 paints. Each dot gets its most frequent paint; the average would blur edges.
+function paintsOf(image, { whole, noBack }) {
+  const FINE = 8, size = 16 * FINE, { width, height } = image, side = (whole ? Math.max : Math.min)(width, height);
+  const context = h('canvas', { width: size, height: size }).getContext('2d', { willReadFrequently: true });
+  context.imageSmoothingEnabled = side > size;  // pixel art stays sharp
+  context.imageSmoothingQuality = 'high';
+  const scale = size / side;
+  context.drawImage(image, (size - width * scale) / 2, (size - height * scale) / 2, width * scale, height * scale);
+  const { data } = context.getImageData(0, 0, size, size), known = new Map();
+  const dots = Array.from({ length: 256 }, (_, dot) => {
+    const votes = Array(16).fill(0);
+    let solid = 0;
+    for (let i = 0; i < FINE * FINE; i++) {
+      const at = 4 * (((dot >> 4) * FINE + Math.floor(i / FINE)) * size + dot % 16 * FINE + i % FINE);
+      if (data[at + 3] < 128) continue;
+      solid++;
+      const color = [data[at], data[at + 1], data[at + 2]];
+      const key = color[0] >> 3 << 10 | color[1] >> 3 << 5 | color[2] >> 3;
+      if (!known.has(key)) known.set(key, nearestPaint(color.map(linear)));
+      votes[known.get(key)]++;
+    }
+    return solid * 2 < FINE * FINE ? 0 : votes.indexOf(Math.max(...votes));
+  });
+  if (noBack) {
+    const corners = [0, 15, 240, 255].map(i => dots[i]), back = corners.find((dot, i) => dot && corners.indexOf(dot) !== i);
+    const todo = back ? dots.map((_, i) => i).filter(i => i < 16 || i >= 240 || i % 16 === 0 || i % 16 === 15) : [];
+    while (todo.length) {
+      const i = todo.pop();
+      if (dots[i] !== back) continue;
+      dots[i] = 0;
+      if (i >= 16) todo.push(i - 16);
+      if (i < 240) todo.push(i + 16);
+      if (i % 16) todo.push(i - 1);
+      if (i % 16 < 15) todo.push(i + 1);
+    }
+  }
+  return dots;
+}
+
+function picturesPage() {
+  let image = null;
+  const how = { whole: false, noBack: false };
+  let number = 1, paint = 3, last = null, cursor = 0, seconds = 60, dots = [];
+  const name = () => `picture${number}`;
+  const canvas = h('canvas', { class: 'easel', width: 640, height: 640, tabindex: '0', role: 'img', 'aria-label': t('pictureCanvas') });
+  const context = canvas.getContext('2d');
+  function draw() {
+    context.fillStyle = '#0b0a09';
+    context.fillRect(0, 0, 640, 640);
+    dots.forEach((dot, i) => {
+      context.fillStyle = dot ? `#${PAINTS[dot]}` : '#1d1b19';
+      context.beginPath();
+      context.roundRect(i % 16 * 40 + 3, (i >> 4) * 40 + 3, 34, 34, 8);
+      context.fill();
+    });
+    if (!canvas.matches(':focus-visible')) return;
+    context.strokeStyle = '#fff';
+    context.lineWidth = 4;
+    context.strokeRect(cursor % 16 * 40 + 2, (cursor >> 4) * 40 + 2, 36, 36);
+  }
+  const load = () => { dots = [...(state.settings[name()] || '0'.repeat(256))].map(digit => parseInt(digit, 16)); draw(); };
+  const save = () => { const text = dots.map(dot => dot.toString(16)).join(''); set({ [name()]: /[^0]/.test(text) ? text : '' }); };
+  // Also the dots between two positions of a fast finger
+  function strokeTo(event) {
+    const box = canvas.getBoundingClientRect(), at = [event.clientX - box.left, event.clientY - box.top].map(v => Math.floor(v / box.width * 16));
+    const from = last || at, steps = Math.max(Math.abs(at[0] - from[0]), Math.abs(at[1] - from[1]), 1);
+    for (let i = 0; i <= steps; i++) {
+      const [x, y] = [0, 1].map(k => Math.round(from[k] + (at[k] - from[k]) * i / steps));
+      if (x >= 0 && x < 16 && y >= 0 && y < 16) dots[y * 16 + x] = paint;
+    }
+    last = at;
+    draw();
+  }
+  function convert() {
+    dots = paintsOf(image, how);
+    draw();
+    save();
+    if (!dots.some(Boolean)) toast(t('pictureBlank'));
+  }
+  const file = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async () => {
+    const [chosen] = file.files;
+    file.value = '';  // the same file may be chosen again
+    if (!chosen) return;
+    let opened;
+    try { opened = await createImageBitmap(chosen); } catch { return toast(t('pictureBad')); }
+    if (!image && dots.some(Boolean) && !await ask(t('pictureReplace'), t('pictureReplaceYes'))) return;
+    image = opened;
+    convert();
+    sync();
+  } });
+  const option = (name, label, hint) => {
+    const input = h('input', { type: 'checkbox', class: 'switch', role: 'switch', onchange: () => { how[name] = input.checked; convert(); } });
+    return h('label', { class: 'row' }, h('span', {}, label, h('small', {}, hint)), input);
+  };
+  const options = rows(option('whole', t('pictureWhole'), t('pictureWholeHint')), option('noBack', t('pictureNoBack'), t('pictureNoBackHint')));
+  live(options, () => { options.hidden = !image; });
+  const drawn = () => { if (image) { image = null; sync(); } };  // the options would undo the strokes
+  canvas.onpointerdown = event => { event.preventDefault(); drawn(); canvas.setPointerCapture(event.pointerId); last = null; strokeTo(event); };
+  canvas.onpointermove = event => { if (last) strokeTo(event); };
+  canvas.onpointerup = canvas.onpointercancel = () => { if (last) save(); last = null; };
+  canvas.onfocus = canvas.onblur = draw;
+  canvas.onkeydown = event => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -16, ArrowDown: 16 }[event.key];
+    if (!step && event.key !== ' ') return;
+    event.preventDefault();
+    if (step) cursor = (cursor + step + 256) % 256;
+    else { drawn(); dots[cursor] = paint; save(); }
+    draw();
+  };
+  live(canvas, () => { if (!last) load(); });
+  const names = t('paintNames').split('|');
+  const colors = h('div', { class: 'paints', role: 'group', 'aria-label': t('textColor') }, PAINTS.map((color, i) => {
+    const element = h('button', { type: 'button', 'aria-label': names[i], title: names[i], onclick: () => { paint = i; sync(); } }, i ? '' : icon('erase'));
+    element.style.setProperty('--c', `#${color}`);
+    return live(element, () => element.setAttribute('aria-pressed', paint === i));
+  }));
+  return [
+    note(t('picturesNote')),
+    segments([1, 2, 3, 4].map(i => [i, `${i}`]), () => number, value => { number = value; image = null; sync(); }, t('pictures')),
+    canvas, colors,
+    group('', h('div', { class: 'actions' }, button(t('pictureLoad'), () => file.click()), file), options, note(t('pictureLoadNote'))),
+    h('label', { class: 'field' }, t('pictureLong'), select(t('lengths'), () => seconds, value => { seconds = +value; }, t('pictureLong'))),
+    h('div', { class: 'actions' }, button(t('pictureShow'), async () => {
+      await sendPending();
+      if (!state.settings[name()]) return toast(t('pictureEmpty'));
+      showSignal(name(), seconds);
+    }, 'main'), button(t('pictureEnd'), () => startAct('off')), button(t('pictureClear'), async () => { if (await ask(t('pictureClearAsk'), t('pictureClear'))) { image = null; set({ [name()]: '' }); sync(); } }, 'danger')),
+  ];
+}
+
+let solved = 0;
+function quizPage() {
+  let word = '', hinted = false;
+  const status = h('p', { class: 'score', role: 'status' }), hint = note('');
+  const [field, input] = textField(t('quizGuess'), { autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'done' });
+  const form = h('form', { class: 'group', hidden: true, onsubmit: event => {
+    event.preventDefault();
+    if (!input.value.trim()) return;
+    if (plain(input.value.trim()) === word) { solved++; finish(t('quizRight', word)); } else { status.textContent = t('quizWrong'); input.select(); }
+  } }, field, h('div', { class: 'actions' }, h('button', { class: 'button main' }, t('quizCheck')), button(t('quizHelp'), () => { hinted = true; describe(); }), button(t('quizGive'), () => finish(t('quizWas', word)))));
+  function describe() { hint.textContent = word ? [t('quizLength', word.length), hinted && t('quizStart', word[0])].filter(Boolean).join(', ') : solved ? t('quizScore', solved) : ''; }
+  function finish(text) {
+    status.textContent = text;
+    post('/api/spell', { text: word });  // now in the right order
+    word = '';
+    form.hidden = true;
+    describe();
+  }
+  async function next() {
+    if (!state.settings.on) return toast(t('funOff'));
+    const count = {};
+    for (const letter of plain(plate().grid.join(''))) count[letter] = (count[letter] || 0) + 1;
+    const possible = t('quizWords').split(' ').filter(entry => entry !== word && [...entry].every(letter => entry.split(letter).length - 1 <= (count[letter] || 0)));
+    const chosen = possible[Math.floor(Math.random() * possible.length)];
+    if (!await post('/api/letters', { text: chosen })) return;
+    word = chosen;
+    hinted = false;
+    status.textContent = input.value = '';
+    form.hidden = false;
+    describe();
+    input.focus({ preventScroll: true });
+  }
+  leavePage = () => { if (word) post('/api/act', { name: 'off' }); };
+  describe();
+  return [note(t('quizNote')), h('div', { class: 'actions' }, button(t('quizNew'), next, 'main')), status, hint, form];
+}
+
+function oraclePage() {
+  const [field, input] = textField(t('oracleQuestion'), { maxlength: '200', enterkeyhint: 'send' }), status = h('p', { class: 'score', role: 'status' });
+  return [note(t('oracleNote')), h('form', { class: 'group', onsubmit: async event => {
+    event.preventDefault();
+    if (!state.settings.on) return toast(t('funOff'));
+    if (!await post('/api/oracle')) return;
+    status.textContent = t('oracleLook');
+    setTimeout(() => { status.textContent = ''; input.select(); }, 6000);
+  } }, field, h('div', { class: 'actions' }, h('button', { class: 'button main' }, t('oracleAsk')))), status];
 }
 
 function mqttPage() {
@@ -1349,8 +1649,8 @@ function aboutPage() {
   ];
 }
 
-const PAGES = { colors: colorsPage, animation: animationPage, words: wordsPage, calendar: calendarPage, timer: timerPage, weather: weatherPage, fun: funPage, spell: spellPage, games: gamesPage, moody: moodyPage, mqtt: mqttPage, text: textPage, smart: smartPage, settings: settingsPage, wifi: wifiPage, security: securityPage, firmware: firmwarePage, about: aboutPage };
-const PARENT = { spell: 'fun', games: 'fun', moody: 'fun', wifi: 'settings', mqtt: 'settings', security: 'settings', firmware: 'settings', about: 'settings' };
+const PAGES = { colors: colorsPage, animation: animationPage, words: wordsPage, calendar: calendarPage, timer: timerPage, weather: weatherPage, fun: funPage, spell: spellPage, games: gamesPage, moody: moodyPage, wake: wakePage, energy: energyPage, signals: signalsPage, pictures: picturesPage, quiz: quizPage, oracle: oraclePage, mqtt: mqttPage, text: textPage, smart: smartPage, settings: settingsPage, wifi: wifiPage, security: securityPage, firmware: firmwarePage, about: aboutPage };
+const PARENT = { signals: 'smart', pictures: 'fun', quiz: 'fun', oracle: 'fun', spell: 'fun', games: 'fun', moody: 'fun', wifi: 'settings', mqtt: 'settings', security: 'settings', firmware: 'settings', about: 'settings' };
 
 let leavePage = () => {};  // what a page wants to do when it is left
 

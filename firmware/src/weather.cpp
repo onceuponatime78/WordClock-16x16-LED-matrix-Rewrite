@@ -9,8 +9,8 @@
 std::string weatherUrl(const std::string &place) {
     double latitude, longitude;
     if (!parsePlace(place, latitude, longitude)) return "";
-    char url[128];  // two decimals are exact to a kilometre, nobody has to know more
-    snprintf(url, sizeof(url), "http://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code", latitude, longitude);
+    char url[192];  // two decimals are exact to a kilometre, nobody has to know more
+    snprintf(url, sizeof(url), "http://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code&hourly=precipitation_probability&forecast_hours=12", latitude, longitude);
     return url;
 }
 
@@ -25,11 +25,21 @@ static bool findNumber(const std::string &answer, const std::string &name, float
     return end != start && (*end == ',' || *end == '}');
 }
 
-bool parseWeather(const std::string &answer, float &celsius, int &code) {
+bool parseWeather(const std::string &answer, float &celsius, int &code, int &rain) {
     float degrees, weather;
     if (!findNumber(answer, "\"temperature_2m\":", degrees) || !(degrees > -95 && degrees < 65)) return false;
     if (!findNumber(answer, "\"weather_code\":", weather) || !(weather >= 0 && weather < 100)) return false;
     celsius = degrees;
     code = int(weather);
+    rain = -1;
+    static const std::string LIST = "\"precipitation_probability\":[";
+    const size_t start = answer.find(LIST);
+    if (start == std::string::npos) return true;
+    for (const char *at = answer.c_str() + start + LIST.size(); *at && *at != ']';) {
+        char *end;
+        const long percent = strtol(at, &end, 10);
+        if (end != at && percent >= 0 && percent <= 100 && percent > rain) rain = percent;
+        at = end == at ? at + 1 : end;  // skips commas and "null"
+    }
     return true;
 }

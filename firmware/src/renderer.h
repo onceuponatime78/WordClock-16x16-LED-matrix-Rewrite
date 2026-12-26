@@ -4,6 +4,7 @@
 #pragma once
 #include <stdint.h>
 
+#include <deque>
 #include <string>
 #include <vector>
 
@@ -11,6 +12,7 @@
 #include "comments.h"
 #include "games.h"
 #include "led_colors.h"
+#include "pictures.h"
 #include "plates.h"
 #include "reminders.h"
 #include "settings.h"
@@ -24,6 +26,15 @@ struct Moment {
     int day = 0;        // days since 1970, local date
     int utcOffset = 0;  // minutes that the local time is ahead of UTC
 };
+
+// A picture for some seconds, then perhaps a text
+struct Signal {
+    int icon;  // see pictures.h
+    int seconds;
+    std::string text = {};
+    uint32_t color = 0;
+};
+constexpr int MAX_SIGNAL_S = 3600;
 
 constexpr int MAX_TIMER = 99 * 60 + 59;  // seconds
 
@@ -41,11 +52,20 @@ public:
     void setTemperature(bool known, float celsius);
     void setSky(Sky value) { if (sky != value) dirty = true, sky = value; }  // the weather outside
     void setBored(bool value) { bored = value; }                             // nobody has visited the page for a long time
-    void startAct(Act wanted);
+    void setRain(int percent) { rain = percent; }                            // probability, -1 = not known
+    void setEnergy(const Energy &values);
+    void startAct(Act wanted);         // None ends the one that runs
+    void showSignal(const Signal &signal);  // several wait in a queue
+    void showLetters(const std::string &text);  // all at once at random places
+    void askOracle();
+    void stopWaking() { wakeStopped = true; }  // until the next time
     void spell(const std::string &text);
     void startGame(Game::Kind kind);
     void pressKey(Game::Key key, int player) { game.press(key, player, now); }
     const Game &currentGame() const { return game; }
+    bool takeScore(std::string &name, int &points);  // once after the end of a game
+    bool wakes() const { return waking; }
+    const Energy &currentEnergy() const { return energy; }
     void startTimer(int seconds);     // 0 stops it, and the alarm
     void limitBrightness(int value) { limit = value, dirty = true; }  // -1 = back to the settings
     void setStatus(Status value);
@@ -78,6 +98,12 @@ private:
     };
 
     void updateTimer();
+    void updateWake(const Moment &moment);
+    void updateSignals();
+    void actByItself(const Moment &moment, bool onTime);
+    void begin(Act wanted);
+    void beginSignal(const Signal &wanted);
+    Sky chooseSky(Mode next, const Moment &moment) const;
     void updateActs(const Moment &moment, bool onTime);
     uint32_t actMs() const;
     bool drawOverlay();  // false: there is nothing in front
@@ -116,10 +142,20 @@ private:
 
     Act act = Act::None, actPending = Act::None;
     uint32_t actStart = 0;
-    int petMinute = -1;
+    int actSlot = -1;  // quarter of a minute in which something last began by itself
     int year = 0;  // that begins
     bool hungry = false;  // Pac-Man eats the old time during the next transition
-    std::string spellPending;
+    std::string spellPending, lettersPending, oracleText;
+    bool oraclePending = false;
+    std::deque<Signal> signals;
+    Signal signal{0, 0};
+    Energy energy;
+    int rain = -1;
+    double days = 0;  // since 1970, UTC, with the time of the day
+    std::string finishedGame;
+    int finishedPoints = 0;
+    bool waking = false, wakeRings = false, wakeStopped = false;
+    float wakeLevel = 0;  // 0..1
     std::vector<Mask> spelling;
     std::vector<Comment> comments;
     Game game;

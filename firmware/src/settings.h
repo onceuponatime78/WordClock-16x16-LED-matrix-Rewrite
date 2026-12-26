@@ -58,6 +58,19 @@ struct Settings {
     bool moody;
     char comments[640];  // see comments.h
 
+    bool wake;             // the light grows before this time
+    uint16_t wakeTime;
+    uint8_t wakeDays;      // bit 0 = Monday
+    uint8_t wakeLight;     // minutes
+    uint8_t wakeBri;
+    bool rainWarn;         // umbrella in the hour after rainTime
+    uint16_t rainTime;
+    bool moon, festive;
+    bool energy;
+    uint8_t energyEvery;   // minutes
+    char picture1[257], picture2[257], picture3[257], picture4[257];  // see pictures.h
+    char scores[128];      // see scores.h
+
     char ntp[64], tz[64];
     bool offline;  // own access point instead of a router
 
@@ -106,4 +119,5 @@ bool copyText(char (&to)[N], const std::string &from) {
     return true;
 }
 
+const char *pictureText(const Settings &s, int number);  // from 0 on
 bool isFavorite(const Settings &s, int effect);

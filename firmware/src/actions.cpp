@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "actions.h"
 
+#include <math.h>
+#include <stdlib.h>
 #include <strings.h>
 
 #include <memory>
 
 #include "animation.h"
+#include "scores.h"
 #include "shared.h"
 
 std::string applySettings(const Params &params, uint32_t *revision) {
@@ -109,14 +112,19 @@ bool displayOn() {
 }
 
 std::string startAct(const Params &params) {
-    const Act act = actByName(value(params, "name"));
-    if (act == Act::None) return "wrong value: name";
+    const std::string name = value(params, "name");
+    const Act act = actByName(name);
+    if (act == Act::None && name != "off") return "wrong value: name";
     if (!displayOn()) return "display is off";
+    if (act == Act::Energy) {
+        Lock lock(shared.mutex);
+        if (!shared.report.energy.count()) return "no values yet";
+    }
     return sendCommand({Command::Act, int(act)}) ? "" : "busy";
 }
 
-std::string spellText(const Params &params) {
-    Command command{Command::Spell};
+std::string spellText(const Params &params, Command::Type type) {
+    Command command{type};
     command.text = value(params, "text");
     if (command.text.empty() || command.text.size() > 80) return "wrong value: text";
     if (!displayOn()) return "display is off";
@@ -127,6 +135,65 @@ std::string spellText(const Params &params) {
     }
     if (findLetters(plates[plate], command.text, 0).empty()) return "letters are not on the plate";
     return sendCommand(std::move(command)) ? "" : "busy";
+}
+
+std::string showSignal(const Params &params) {
+    Command command{Command::Signal};
+    command.value = iconByName(value(params, "icon"));
+    if (command.value < 0) return "wrong value: icon";
+    command.text = value(params, "text");
+    if (command.text.size() > 500) return "wrong value: text";
+    int seconds = 6;
+    if (findParam(params, "seconds") && !parseNumber(value(params, "seconds"), 1, MAX_SIGNAL_S, seconds)) return "wrong value: seconds";
+    command.time = seconds;
+    {
+        Lock lock(shared.mutex);
+        command.color = shared.settings.textColor;
+        if (!shared.settings.on) return "display is off";
+        const int picture = pictureOf(command.value);
+        if (picture >= 0 && !*pictureText(shared.settings, picture)) return "this picture is empty";
+    }
+    if (findParam(params, "color") && !parseColor(value(params, "color"), command.color)) return "wrong value: color";
+    return sendCommand(std::move(command)) ? "" : "busy";
+}
+
+std::string setEnergy(const Params &params) {
+    static const char *const names[] = {"solar", "battery", "car"};
+    bool any = false;
+    for (int i = 0; i < 3; i++) {
+        const std::string *text = findParam(params, names[i]);
+        if (!text) continue;
+        char *end;
+        const double number = strtod(text->c_str(), &end);  // sensors like to send decimals
+        if (end == text->c_str() || *end || !(number > -100000 && number <= (i ? 100 : 99000))) return std::string("wrong value: ") + names[i];
+        Command command{Command::Energy, i};
+        command.time = lround(fmax(number, 0));  // at night an inverter takes a few watts itself
+        if (!sendCommand(std::move(command))) return "busy";
+        any = true;
+    }
+    return any ? "" : "wrong value: solar, battery or car";
+}
+
+std::string setWaking(const Params &params) {
+    Params settings;
+    if (const std::string *on = findParam(params, "on")) settings.emplace_back("wake", *on);
+    if (const std::string *time = findParam(params, "time")) {
+        int hour, minute;
+        const size_t colon = time->find(':');
+        if (colon == std::string::npos || !parseNumber(time->substr(0, colon), 0, 23, hour) || !parseNumber(time->substr(colon + 1), 0, 59, minute)) return "wrong value: time";
+        settings.emplace_back("wakeTime", std::to_string(hour * 60 + minute));
+    }
+    return settings.empty() || !applySettings(settings).empty() ? "wrong value: on or time" : "";
+}
+
+std::string changeScores(const std::string *name) {  // nullptr = delete all
+    Lock lock(shared.mutex);
+    std::string scores = shared.settings.scores;
+    if (!name) scores.clear();
+    else if (!nameScore(scores, *name)) return "wrong value: name";
+    copyText(shared.settings.scores, scores);
+    shared.changed();
+    return "";
 }
 
 std::string startGame(const Params &params) {
@@ -174,7 +241,18 @@ std::string runAction(const std::string &action, const Params &params) {
         return sendCommand({Command::Temperature}) ? "" : "busy";
     }
     if (action == "act") return startAct(params);
-    if (action == "spell") return spellText(params);
+    if (action == "spell") return spellText(params, Command::Spell);
+    if (action == "letters") return spellText(params, Command::Letters);
+    if (action == "oracle") return !displayOn() ? "display is off" : sendCommand({Command::Oracle}) ? "" : "busy";
+    if (action == "signal") return showSignal(params);
+    if (action == "energy") return setEnergy(params);
+    if (action == "wake") return setWaking(params);
+    if (action == "wake/off") return sendCommand({Command::StopWaking}) ? "" : "busy";
+    if (action == "score") {
+        const std::string name = value(params, "name");
+        return changeScores(&name);
+    }
+    if (action == "score/reset") return changeScores(nullptr);
     if (action == "game") return startGame(params);
     if (action == "key") return pressKey(params);
     if (action == "timer") return startTimer(params);

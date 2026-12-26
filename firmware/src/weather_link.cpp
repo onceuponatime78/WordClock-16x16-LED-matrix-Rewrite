@@ -13,7 +13,7 @@ namespace {
 
 constexpr uint32_t PERIOD_MS = 15 * 60000, RETRY_MS = 2 * 60000, MAX_AGE_MS = 2 * 3600000;
 constexpr int TIMEOUT_MS = 10000;
-constexpr size_t MAX_ANSWER = 1023;  // the real one has about 330 bytes
+constexpr size_t MAX_ANSWER = 2047;  // the real one has about 880 bytes
 
 enum class Request : uint8_t { None, Running, Good, Failed };
 
@@ -21,7 +21,7 @@ enum class Request : uint8_t { None, Running, Good, Failed };
 std::atomic<Request> request{Request::None};
 std::string url;
 float answer = 0;
-int answerCode = 0;
+int answerCode = 0, answerRain = -1;
 
 bool fetch() {
     esp_http_client_config_t config{};
@@ -37,7 +37,7 @@ bool fetch() {
     esp_http_client_cleanup(client);
     if (length <= 0) return false;
     text.resize(length);
-    return parseWeather(text, answer, answerCode);
+    return parseWeather(text, answer, answerCode, answerRain);
 }
 
 void run(void *) {
@@ -57,7 +57,7 @@ Weather updateWeather(const Settings &settings, bool online, uint32_t now) {
     static Weather weather{false, 0, 0, "off"};
     static uint32_t askedAt = 0, pause = 0, goodAt = 0;
 
-    const char *place = settings.weather || settings.skyFx || settings.pet ? settings.place : "";
+    const char *place = settings.weather || settings.skyFx || settings.pet || settings.rainWarn ? settings.place : "";
     if (wanted != place) {
         wanted = place;
         weather = {false, 0, 0, wanted.empty() ? "off" : "waiting"};
@@ -73,6 +73,7 @@ Weather updateWeather(const Settings &settings, bool online, uint32_t now) {
                 weather.known = true;
                 weather.celsius = answer;
                 weather.code = answerCode;
+                weather.rain = answerRain;
                 goodAt = now;
             }
         }

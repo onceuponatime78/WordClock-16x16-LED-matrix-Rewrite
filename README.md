@@ -52,6 +52,10 @@ This firmware supports the plates in this table. Choose yours under *Settings â†
 - Calendar: the word for trash day lights up from the evening before in the colour of the bin, every 1 to 4 weeks; also for birthdays and single dates. Tap the word when it is done
 - Your own messages as scrolling text
 - Kitchen timer with a countdown in large digits
+- Wake-up light: a sunrise behind the words before the time to get up, on the days you choose
+- Signals: a picture and a text for events at home, such as a finished washing machine or the doorbell
+- Energy: solar power, house battery and car, sent by your smart home
+- Warning of rain: an umbrella at the time you leave home if rain is likely
 - Outside temperature every few minutes, for the place of your choice, from blue in frost to red in heat
 
 **Fun**
@@ -60,11 +64,16 @@ This firmware supports the plates in this table. Choose yours under *Settings â†
 
 - New Year: countdown of the last minute of the year in large digits, then fireworks and the new year
 - Secret message: the clock spells your text letter by letter with the letters of its front plate
-- Games: Snake, Tetris and Pong, controlled by phone or with the arrow keys; Pong also for two players with two phones
+- Games: Snake, Tetris and Pong, controlled by phone or with the arrow keys, with high scores; Pong also for two players with two phones
 - Real weather: rain, snow and thunderstorms behind the words when it is like that outside
 - Pac-Man eats the old time at every full hour, with a ghost behind him
 - Ghost hour: at midnight, and at Halloween every hour of the evening
 - Pet: a cat that drops in twice an hour during the day. It shivers in frost, sweats in the heat and sulks when nobody opens the web page for three days. At night it sleeps, and you only see it when you call it
+- Your own pictures: draw with a finger on the phone and watch it live on the clock, or upload an image. The browser turns it into 16 Ã— 16 dots and 16 colours; logos, symbols and pixel art look best
+- Word quiz: the clock shows scrambled letters, you guess the word on the phone
+- Magic ball: answers questions with yes, no or maybe
+- Moon: the real moon twice an hour at night
+- Holidays: a tree in Advent, snow at Christmas, a heart on Valentine's Day, eggs at Easter, a pumpkin at Halloween
 - Comments: texts of your own at chosen times and days, several take turns at random
 - Tipsy: in the nights to Saturday and Sunday the words stagger when the time changes
 
@@ -76,8 +85,8 @@ Each of them can be switched on separately and tried out at once. Only New Year 
 - No app, no account, no telemetry. The only outside services are the time server and, if you switch it on, [Open-Meteo](https://open-meteo.com/) for the weather
 
 **Smart home**
-- [MQTT](firmware/README.md#mqtt-and-home-assistant): Home Assistant finds the clock by itself, with display, brightness, colour, effects, words, text, secret messages and timer
-- Simple addresses for Home Assistant, Shelly, shortcuts and others: display, brightness, colours, words, text, animation, show, secret messages, performances, games, status as JSON
+- [MQTT](firmware/README.md#mqtt-and-home-assistant): Home Assistant finds the clock by itself, with display, brightness, colour, effects, words, text, secret messages, signals, energy values, wake-up light and timer
+- Simple addresses for Home Assistant, Shelly, shortcuts and others: display, brightness, colours, words, text, animation, show, secret messages, signals, energy values, performances, games, status as JSON
 - See the [list of commands](firmware/README.md#smart-home)
 
 **WiFi, security and backup**

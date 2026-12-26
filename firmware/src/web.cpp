@@ -160,6 +160,7 @@ Json statusJson(const Report &report, const Settings &settings) {
     json.add("night", report.night).add("effect", report.effect).add("limit", report.brightnessLimit).add("reminded", report.reminded);
     json.add("timer", report.timer).add("alarm", report.alarm).add("dayStart", report.day.start).add("dayEnd", report.day.end);
     json.raw("temperature", report.temperature).add("weather", report.weather).add("game", report.game).add("score", report.score);
+    json.add("waking", report.waking).add("solar", report.energy.solar).add("battery", report.energy.battery).add("car", report.energy.car);
     json.add("mqtt", report.mqtt).add("hasMqttPassword", *settings.mqttPassword != 0);
     json.add("network", report.network).add("wifiResult", report.wifiResult).add("address", report.address);
     json.add("ssid", report.ssid).add("signal", report.signal).add("scanning", report.scanning);
@@ -271,7 +272,8 @@ void handlePost(Request *request, const std::string &url, const Params &params) 
         if (!parseNumber(value(params, "seconds"), 0, 3600, seconds)) return sendError(request, 400, "seconds");
         return sendDone(request, sendCommand({Command::Show, seconds}));
     }
-    if (url == "/api/act" || url == "/api/spell" || url == "/api/game" || url == "/api/key") {
+    static const char *const same[] = {"act", "spell", "letters", "oracle", "signal", "wake/off", "score", "score/reset", "game", "key"};  // as under /do/
+    if (std::any_of(std::begin(same), std::end(same), [&](const char *name) { return url.compare(5, std::string::npos, name) == 0; })) {
         const std::string wrong = runAction(url.substr(5), params);
         return wrong.empty() ? sendJson(request, Json()) : sendError(request, 400, wrong);
     }

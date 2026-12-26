@@ -15,6 +15,7 @@
 #include "mqtt_messages.h"
 #include "plates.h"
 #include "renderer.h"
+#include "scores.h"
 #include "settings.h"
 #include "sketch_2023.h"
 #include "sun.h"
@@ -626,7 +627,7 @@ static void testMqtt() {
     s.plate = 1, s.words = 1, s.wordDayBri = 25;
     const MqttStatus status{false, "Polar Lights", 2, 61, false};
     check(mqttState(s, status).find("{\"light\":\"ON\",\"brightness\":50,\"color\":\"255,197,138\",\"effect\":\"off\",\"word1\":\"ON\",\"word2\":\"ON\",\"word3\":\"OFF\"") == 0, mqttState(s, status));
-    check(mqttState(s, status).find("\"timer\":2,\"alarm\":\"OFF\"}") != std::string::npos, "minutes are rounded up");
+    check(mqttState(s, status).find("\"timer\":2,\"alarm\":\"OFF\",\"wake\":\"OFF\",\"solar\":null") != std::string::npos, "minutes are rounded up");
     s.fx = true;
     check(mqttState(s, status).find("\"effect\":\"Polar Lights\"") != std::string::npos, "effect in the state");
 
@@ -650,6 +651,8 @@ static void testMqtt() {
         const int percent = brightness * 100 / MAX_BRIGHTNESS;
         check(run("brightness", std::to_string(percent).c_str()) == " wordDayBri=" + std::to_string(brightness), "brightness comes back unchanged");
     }
+    check(run("signal", "washer: Done: 1") == "signal icon=washer text=Done: 1" && run("signal", "bell") == "signal icon=bell" && run("signal", "bell #ff0000 : X") == "signal icon=bell color=#ff0000 text=X" && run("signal", "Hello") == "-" && run("signal", "") == "-" && run("signal", "bell:") == "signal icon=bell", "signal");
+    check(run("solar", "812.5") == "energy solar=812.5" && run("wake", "ON") == "wake on=1" && run("wake", "06:45") == "wake time=06:45" && run("wake", "stop") == "wake/off", "energy and wake-up light");
     // For the check with a real JSON parser in run.sh
     FILE *file = fopen("build/discovery.jsonl", "w");
     for (int i = 0; i < PLATE_COUNT; i++) {
@@ -660,14 +663,14 @@ static void testMqtt() {
 }
 
 static void testWeather() {
-    check(weatherUrl("52.524,-13.4") == "http://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=-13.40&current=temperature_2m,weather_code", "rounded place");
+    check(weatherUrl("52.524,-13.4") == "http://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=-13.40&current=temperature_2m,weather_code&hourly=precipitation_probability&forecast_hours=12", "rounded place");
     check(weatherUrl("").empty() && weatherUrl("91,0").empty(), "no place, no question");
     float t = 99;
-    int code = 0;
+    int code = 0, rain = 0;
     const std::string units = "{\"current_units\":{\"temperature_2m\":\"C\"},";
-    check(parseWeather(units + "\"current\":{\"interval\":900,\"temperature_2m\":-6.4,\"weather_code\":73}}", t, code) && code == 73 && fabsf(t + 6.4f) < 0.01f, "temperature");
+    check(parseWeather(units + "\"current\":{\"interval\":900,\"temperature_2m\":-6.4,\"weather_code\":73}}", t, code, rain) && code == 73 && fabsf(t + 6.4f) < 0.01f, "temperature");
     for (const char *bad : {"", "\"current\":{\"temperature_2m\":null}}", "\"current\":{\"temperature_2m\":", "\"current\":{\"temperature_2m\":6", "\"current\":{\"temperature_2m\":900,\"weather_code\":1}}", "\"current\":{\"temperature_2m\":9}}", "\"current\":{\"temperature_2m\":9,\"weather_code\":null}}", "\"current\":{\"temperature_2m\":nan}}", "\"current\":{}}"})
-        check(!parseWeather(units + bad, t, code), std::string("bad answer ") + bad);
+        check(!parseWeather(units + bad, t, code, rain), std::string("bad answer ") + bad);
 
     for (int celsius = -60; celsius <= 60; celsius++) {
         const Mask digits = temperatureDigits(celsius, 9);
@@ -735,6 +738,8 @@ static void testComments() {
 }
 
 // A clock whose time runs on, 50 pictures per second
+static bool litPixel(const Renderer &r, int i) { return r.frame()[i].r || r.frame()[i].g || r.frame()[i].b; }
+
 struct Run {
     Renderer r;
     Settings s = defaultSettings();
@@ -763,7 +768,7 @@ struct Run {
 
 static void testActs() {
     const int summer = dayNumber(2026, 7, 15);  // a Wednesday
-    for (const char *name : {"ghost", "pet", "pacman", "tipsy", "newyear", "rain", "snow", "storm"}) {
+    for (const char *name : {"ghost", "pet", "pacman", "tipsy", "newyear", "rain", "snow", "storm", "sunrise"}) {
         Run run(summer, 10, 24, 1);
         run.begin();
         run.play(20, 1000);
@@ -990,7 +995,207 @@ static void writeSentences(const char *file) {
     }
 }
 
+static void testPictures() {
+    for (int icon = 0; iconName(icon); icon++) {
+        check(iconByName(iconName(icon)) == icon, "name of an icon");
+        for (const uint32_t ms : {0u, 300u, 3000u}) {
+            Overlay overlay;
+            if (isMoon(icon)) drawMoon(overlay, 0.3, false);
+            else drawIcon(overlay, icon, ms);
+            int lit = 0;
+            for (const uint32_t color : overlay.color) lit += color != 0;
+            check(lit > 25, std::string(iconName(icon)) + " is to be seen");
+        }
+    }
+    check(iconByName("") == -1 && iconByName("picture0") == -1 && iconByName("picture5") == -1 && pictureOf(iconByName("picture4")) == 3 && pictureOf(iconByName("bell")) == -1, "unknown icons");
+    check(validPicture("") && validPicture(std::string(256, 'f')) && !validPicture(std::string(255, '0')) && !validPicture(std::string(256, 'g')), "pictures");
+
+    auto phaseOn = [](int year, int month, int day, double hour) { return moonPhase(dayNumber(year, month, day) + hour / 24); };
+    check(fabs(phaseOn(2026, 12, 24, 1.5) - 0.5) < 0.03, "full moon at Christmas 2026");
+    const double eclipse = phaseOn(2026, 8, 12, 17.6);
+    check(eclipse < 0.03 || eclipse > 0.97, "new moon at the solar eclipse of 2026");
+    auto light = [](double phase, bool south, bool right) {
+        Overlay overlay;
+        drawMoon(overlay, phase, south);
+        int count = 0;
+        for (int i = 0; i < 256; i++) count += (i % 16 >= 8) == right && (overlay.color[i] >> 16 & 255) > 100;
+        return count;
+    };
+    check(light(0.25, false, true) > 70 && light(0.25, false, false) == 0 && light(0.75, false, false) > 70 && light(0.75, false, true) == 0 && light(0.25, true, false) > 70, "half moons");
+    check(!light(0, false, true) && !light(0, false, false) && light(0.5, false, true) == light(0.5, true, false), "new and full moon");
+
+    check(easterSunday(2026) == dayNumber(2026, 4, 5) && easterSunday(2027) == dayNumber(2027, 3, 28) && easterSunday(2038) == dayNumber(2038, 4, 25) && easterSunday(2000) == dayNumber(2000, 4, 23), "Easter");
+    check(festivalIcon(dayNumber(2027, 3, 29)) == iconByName("egg") && festivalIcon(dayNumber(2026, 12, 6)) == iconByName("tree") && festivalIcon(dayNumber(2027, 2, 14)) == iconByName("heart") && festivalIcon(dayNumber(2026, 7, 1)) == -1, "holidays");
+
+    for (const Energy energy : {Energy{0, -1, -1}, Energy{9949, 0, -1}, Energy{99000, 100, 100}, Energy{-1, -1, 55}})
+        for (int page = 0; page < energy.count(); page++) {
+            Overlay overlay;
+            drawEnergy(overlay, energy, page * ENERGY_PAGE_MS + 100);
+            int above = 0, below = 0;
+            for (int i = 0; i < 256; i++) (i < 128 ? above : below) += overlay.color[i] != 0;
+            check(above > 10 && below > 10 && !overlay.color[7 * 16 + 15] , "energy with picture and number");
+        }
+}
+
+static void testScores() {
+    std::string text;
+    check(addScore(text, "snake", 0) == -1 && text.empty(), "nothing is no result");
+    check(addScore(text, "snake", 12) == 0 && text == "snake,???,12", text);
+    check(!nameScore(text, "") && !nameScore(text, "A,B") && !nameScore(text, "ABCD") && nameScore(text, "ann") && text == "snake,ANN,12" && !nameScore(text, "BOB"), "initials");
+    check(addScore(text, "tetris", 5) == 0 && addScore(text, "snake", 12) == 1 && addScore(text, "snake", 20) == 0, "places");
+    check(addScore(text, "snake", 12) == -1 && addScore(text, "snake", 13) == 1, "only three places");
+    int snake = 0, unnamed = 0, before = 99999;
+    for (const Score &score : parseScores(text)) {
+        unnamed += score.name == NO_NAME;
+        if (score.game != "snake") continue;
+        check(score.points <= before, "best first");
+        before = score.points, snake++;
+    }
+    check(snake == 3 && unnamed == 1, text);
+    for (int i = 0; i < 200; i++) addScore(text, i % 2 ? "snake" : "tetris", 99000 + i * 37 % 1000);
+    check(text.size() < sizeof(Settings::scores), "fits into the setting");
+}
+
+static void testHelpers() {  // light to get up, signals, umbrella, moon, energy
+    const int friday = dayNumber(2026, 7, 17);
+    auto brightest = [](const Run &run) { int most = 0; for (int i = 0; i < 256; i++) most = std::max(most, int(run.r.frame()[i].r)); return most; };
+    {
+        Run run(friday, 6, 29, 0);
+        run.s.wake = true, run.s.on = false;
+        run.begin();
+        run.play(20, 50000);
+        check(!litPixels(run.r) && !run.r.wakes(), "dark before");
+        run.play(50000, 20 * 60000);
+        const int early = brightest(run);
+        check(run.r.wakes() && early > 3, "light grows with the display off");
+        run.play(20 * 60000, 32 * 60000);
+        Mask alarm;
+        findWords(plates[1], "3:ALARM", alarm);
+        bool rings = true;
+        for (int i = 0; i < 256; i++) rings &= !alarm.test(i / 16, i % 16) || (run.r.frame()[i].r > 20 && run.r.frame()[i].g < 20);
+        check(brightest(run) >= run.s.wakeBri - 2 && brightest(run) <= MAX_BRIGHTNESS && rings, "full light and the word ALARM");
+        run.play(32 * 60000, 42 * 60000);
+        check(!run.r.wakes() && !litPixels(run.r), "off again after ten minutes");
+    }
+    {
+        Run run(friday, 6, 40, 0);
+        run.s.wake = true;
+        run.begin();
+        run.play(20, 1000);
+        check(run.r.wakes(), "begins in the middle after a restart");
+        run.r.stopWaking();
+        run.play(1000, 120000);
+        check(!run.r.wakes() && run.showsTime(), "stopped until the next time");
+    }
+    for (const auto &when : {std::make_pair(friday + 1, false), std::make_pair(friday + 3, true)}) {  // Saturday, Monday
+        Run run(when.first, 6, 50, 0);
+        run.s.wake = true;
+        run.begin();
+        check(run.r.wakes() == when.second, "only on its days");
+    }
+    {  // over midnight: the light for Monday 00:10 begins on Sunday
+        Run run(friday + 2, 23, 50, 0);
+        run.s.wake = true, run.s.wakeTime = 10, run.s.wakeDays = 1;
+        run.begin();
+        check(run.r.wakes(), "begins on the day before");
+        run.play(20, 31 * 60000);
+        check(!run.r.wakes(), "over");
+    }
+    {
+        Run run(friday, 10, 24, 0);
+        run.begin();
+        run.r.showSignal({iconByName("washer"), 4, "OK", 0xffffff});
+        run.r.showSignal({iconByName("bell"), 4});
+        run.play(20, 3000);
+        Overlay washer, bell;
+        drawIcon(washer, iconByName("washer"), 2000);
+        drawIcon(bell, iconByName("bell"), 2000);
+        auto same = [&](const Overlay &o) { for (int i = 0; i < 256; i++) if ((o.color[i] != 0) != (litPixel(run.r, i))) return false; return true; };
+        check(same(washer), "first signal");
+        run.play(3000, 5000);
+        check(!same(washer) && !same(bell) && !run.showsTime(), "then its text");
+        run.play(5000, 9000);
+        check(same(bell), "then the second signal");
+        run.play(9000, 12000);
+        check(run.showsTime(), "and the time");
+        copyText(run.s.picture2, std::string(256, '1'));
+        run.r.configure(run.s);
+        run.r.showSignal({iconByName("picture2"), 600});
+        run.play(12000, 14000);
+        check(litPixels(run.r) == 256, "own picture");
+        run.r.showSignal({iconByName("bell"), 4});
+        run.play(14000, 16500);
+        check(same(bell), "a signal does not wait for a picture");
+        run.r.startAct(Act::None);
+        run.play(16500, 17500);
+        check(run.showsTime(), "ended by hand");
+        run.r.startGame(Game::Kind::Snake);
+        run.play(17500, 18000);
+        run.r.showSignal({iconByName("bell"), 4});
+        run.play(18000, 19000);
+        check(run.r.currentGame().running(), "a signal waits for the game");
+    }
+    auto counts = [&](auto prepare, int hour, int minute, int minutes) {  // seconds in which something else than the time is shown
+        Run run(friday, hour, minute, 0);
+        prepare(run);
+        run.begin();
+        int seconds = 0;
+        for (int i = 0; i < minutes * 60; i++) run.play(i ? i * 1000 - 400 : 20, i * 1000 + 600), seconds += !run.showsTime();
+        return seconds;
+    };
+    const auto rainy = [](Run &run) { run.s.rainWarn = true, run.r.setRain(80); };
+    check(counts(rainy, 6, 30, 30) == 0 && counts(rainy, 7, 0, 60) > 100 && counts(rainy, 8, 0, 60) == 0, "umbrella in its hour");
+    check(counts([](Run &run) { run.s.rainWarn = true, run.r.setRain(20); }, 7, 0, 30) == 0, "no umbrella without rain");
+    check(counts([](Run &run) { run.s.moon = true; }, 12, 0, 60) == 0 && counts([](Run &run) { run.s.moon = run.s.night = true, run.s.dayStart = 600, run.s.dayEnd = 601, run.s.wordNightBri = 25; }, 12, 0, 60) >= 18, "moon only at night");
+    check(counts([](Run &run) { run.s.energy = true, run.r.setEnergy({2300, 80, -1}); }, 12, 1, 20) >= 14 && counts([](Run &run) { run.s.energy = true; }, 12, 1, 20) == 0, "energy only with values");
+    {
+        Run run(dayNumber(2026, 12, 25), 12, 0, 0);
+        run.s.festive = true;
+        run.begin();
+        run.play(20, 3000);
+        check(!run.showsTime() && run.r.moving(), "snow at Christmas");
+    }
+    for (int plate = 0; plate < PLATE_COUNT; plate++) {  // spelled, or as scrolling text if the plate lacks a letter
+        std::set<std::string> answers;
+        for (uint32_t random = 0; random < 40; random++) answers.insert(oracleAnswer(plates[plate], random));
+        check(answers.size() == 3, std::string(plates[plate].id) + " has three answers");
+        Run run(friday, 10, 24, 0);
+        run.s.plate = plate, run.s.minutes = false;
+        run.begin();
+        run.r.askOracle();
+        run.play(20, ORACLE_MS + 1400);
+        check(!run.showsTime() && litPixels(run.r) > 0, std::string(plates[plate].id) + " answers");
+        run.play(ORACLE_MS + 1400, 22000);
+        check(run.showsTime(), std::string(plates[plate].id) + " has answered");
+    }
+    {
+        const std::vector<Mask> letters = findLetters(plates[1], "PIZZA", 5, true);
+        Mask all;
+        int lit = 0;
+        for (const Mask &letter : letters) all |= letter;
+        for (int row = 0; row < SIZE; row++) lit += __builtin_popcount(all.rows[row]);
+        check(lit == int(letters.size()) && lit >= 4, "every letter has its own place");
+        Run run(friday, 10, 24, 0);
+        run.begin();
+        run.r.askOracle();
+        run.play(20, 2000);
+        check(!run.showsTime(), "the oracle thinks");
+        run.play(2000, 20000);
+        check(run.showsTime(), "and is done");
+        run.r.showLetters("PIZZA");
+        run.play(20000, 22000);
+        check(litPixels(run.r) == lit, "letters of the riddle");
+    }
+    float t;
+    int code, rain;
+    const std::string now = "{\"current\":{\"temperature_2m\":9,\"weather_code\":1},\"hourly_units\":{\"precipitation_probability\":\"%\"},\"hourly\":{\"precipitation_probability\":";
+    check(parseWeather(now + "[0,null,63,12]}}", t, code, rain) && rain == 63 && parseWeather(now + "[]}}", t, code, rain) && rain == -1 && parseWeather(now + "[7", t, code, rain) && rain == 7, "probability of rain");
+}
+
 int main(int, char **arguments) {
+    testPictures();
+    testScores();
+    testHelpers();
     testComments();
     testActs();
     testNewYear();

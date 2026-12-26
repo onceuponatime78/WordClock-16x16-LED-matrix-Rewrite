@@ -42,7 +42,7 @@ def build_core():
     library = ROOT / "lib" / "wled_fx" / "src"
     folders = [HERE / "host", ROOT / "src", library]
     headers = max(path.stat().st_mtime for folder in folders for path in folder.rglob("*.h"))
-    names = ("plates", "font", "settings", "reminders", "sun", "renderer", "text_tools", "animation", "acts", "led_colors", "comments", "games")
+    names = ("plates", "font", "settings", "reminders", "sun", "renderer", "text_tools", "animation", "acts", "led_colors", "pictures", "scores", "comments", "games")
     sources = [HERE / "mock_core.cpp", *(ROOT / "src" / f"{name}.cpp" for name in names), *library.rglob("*.cpp")]
 
     def compile_file(source):
@@ -95,7 +95,7 @@ class Clock:
 
     def temperature(self):
         settings = json.loads(self.command("settings"))
-        return options.temperature if (settings["weather"] or settings["skyFx"] or settings["pet"]) and settings["place"] else "none"
+        return options.temperature if (settings["weather"] or settings["skyFx"] or settings["pet"] or settings["rainWarn"]) and settings["place"] else "none"
 
     def frame(self):
         self.command(f"temperature {self.temperature()}")
@@ -103,9 +103,9 @@ class Clock:
         now = time.localtime(time.time() + self.offset)
         ms = int((time.monotonic() - self.start) * 1000)
         line = f"frame {ms} {int(self.time_valid)} {now.tm_hour} {now.tm_min} {now.tm_sec} {random.getrandbits(31)} {date(now.tm_year, now.tm_mon, now.tm_mday).toordinal() - 719163} {now.tm_gmtoff // 60}"
-        moving, night, limit, effect, reminded, timer, timer_end, alarm, day_start, day_end, game, score, pixels, *sentence = self.command(line).split(" ", 13)
+        moving, night, limit, effect, reminded, timer, timer_end, alarm, day_start, day_end, game, score, waking, solar, battery, car, pixels, *sentence = self.command(line).split(" ", 17)
         self.timer = int(timer)
-        status = [night, limit, effect, reminded, timer_end, alarm, day_start, day_end, sentence[0] if sentence else "", game.strip("-"), score.strip("-"), now.tm_min]
+        status = [night, limit, effect, reminded, timer_end, alarm, day_start, day_end, sentence[0] if sentence else "", game.strip("-"), score.strip("-"), now.tm_min, waking, solar, battery, car]
         if status != self.last:
             self.last = status
             self.revision += 1
@@ -113,7 +113,7 @@ class Clock:
 
     def state(self):
         self.frame()
-        night, limit, effect, reminded, _, alarm, day_start, day_end, sentence, game, score, _ = self.last
+        night, limit, effect, reminded, _, alarm, day_start, day_end, sentence, game, score, _, waking, solar, battery, car = self.last
         now = time.localtime(time.time() + self.offset)
         settings = json.loads(self.command("settings"))
         settings.update(ssid=self.ssid, offline=self.offline)
@@ -126,7 +126,7 @@ class Clock:
                 "sentence": sentence, "night": night == "1", "effect": int(effect), "limit": int(limit), "reminded": int(reminded),
                 "timer": self.timer, "alarm": alarm == "1", "dayStart": int(day_start), "dayEnd": int(day_end),
                 "temperature": None if self.temperature() == "none" else self.temperature(), "weather": "off" if self.temperature() == "none" else "ok",
-                "game": game, "score": score,
+                "game": game, "score": score, "waking": waking == "1", "solar": int(solar), "battery": int(battery), "car": int(car),
                 "mqtt": ("connected" if settings["mqttHost"] != "nowhere" else "unreachable") if settings["mqtt"] and settings["mqttHost"] else "off",
                 "hasMqttPassword": self.mqtt_password,
                 "network": network, "wifiResult": self.wifi_result, "address": "192.168.4.1" if network != "online" else "192.168.1.42",
@@ -192,6 +192,7 @@ class Handler(BaseHTTPRequestHandler):
             page, policy = build_page(ROOT / "web")
             return self.answer(200, page, "text/html; charset=utf-8", Content_Security_Policy=policy)
         if url.path.startswith("/do/"):
+            clock.command(f"do {url.path[4:]} {url.query}")
             return self.answer(200, "OK", "text/plain")
         if not url.path.startswith("/api/"):
             return self.answer(404, "not found", "text/plain")
@@ -235,7 +236,7 @@ class Handler(BaseHTTPRequestHandler):
                 clock.mqtt_password = bool(params["mqttPassword"])
             clock.revision += 1
             answer = {"revision": clock.revision}
-            if any(name.startswith(("mqtt", "weather", "place", "skyFx", "pet")) for name in params):
+            if any(name.startswith(("mqtt", "weather", "place", "skyFx", "pet", "rainWarn")) for name in params):
                 clock.revision += 1  # the status changes a little later
             return self.answer(200, answer)
         if path == "/api/text":
@@ -246,6 +247,10 @@ class Handler(BaseHTTPRequestHandler):
             clock.command("digital")
         elif path == "/api/temperature":
             clock.command("temperature")
+        elif path in ("/api/signal", "/api/letters", "/api/oracle", "/api/wake/off", "/api/score", "/api/score/reset"):
+            wrong = clock.command(f"do {path[5:]} {urlencode(params)}")
+            if wrong:
+                return self.answer(400, {"error": wrong})
         elif path in ("/api/act", "/api/spell", "/api/game", "/api/key"):
             wrong = clock.command(f"{path[5:]} {params.get('name') or params.get('text') or params.get('key', '')} {params.get('player', '')}".rstrip())
             if wrong:

@@ -3,7 +3,10 @@
 
 #include <string.h>
 
+#include <memory>
+
 #include "comments.h"
+#include "pictures.h"
 #include "plates.h"
 #include "reminders.h"
 #include "sun.h"
@@ -122,6 +125,23 @@ const Field fields[] = {
     SWITCH(moody, false),
     TEXT(comments, User, "", validComments),
 
+    SWITCH(wake, false),
+    FIELD(wakeTime, U16, User, 0, 1439, 7 * 60),
+    FIELD(wakeDays, U8, User, 1, 127, 31),
+    FIELD(wakeLight, U8, User, 5, 60, 30),
+    BRIGHTNESS(wakeBri, 40),
+    SWITCH(rainWarn, false),
+    FIELD(rainTime, U16, User, 0, 1439, 7 * 60),
+    SWITCH(moon, false),
+    SWITCH(festive, false),
+    SWITCH(energy, false),
+    FIELD(energyEvery, U8, User, 1, 60, 10),
+    TEXT(picture1, User, "", validPicture),
+    TEXT(picture2, User, "", validPicture),
+    TEXT(picture3, User, "", validPicture),
+    TEXT(picture4, User, "", validPicture),
+    TEXT(scores, ReadOnly, "", nullptr),
+
     TEXT(ntp, User, "pool.ntp.org", validHost),
     TEXT(tz, User, "CET-1CEST,M3.5.0,M10.5.0/3", validTimeZone),
     FIELD(offline, Bool, ReadOnly, 0, 1, false),
@@ -197,7 +217,8 @@ Settings defaultSettings() {
 }
 
 bool changeSettings(Settings &s, const Params &params, std::string &wrong) {
-    Settings changed = s;
+    const auto copy = std::make_unique<Settings>(s);  // too large for the stack of a small task
+    Settings &changed = *copy;
     for (const auto &param : params) {
         const Field *field = nullptr;
         for (int i = 0; i < fieldCount && !field; i++)
@@ -221,6 +242,11 @@ void addSettings(Json &json, const Settings &s) {
         else if (f.type == Field::Bool) json.add(f.name, fieldNumber(s, f) != 0);
         else json.add(f.name, (int)fieldNumber(s, f));
     }
+}
+
+const char *pictureText(const Settings &s, int number) {
+    const char *const all[] = {s.picture1, s.picture2, s.picture3, s.picture4};
+    return all[number & 3];
 }
 
 bool isFavorite(const Settings &s, int effect) {

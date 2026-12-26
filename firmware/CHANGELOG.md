@@ -4,6 +4,19 @@ This firmware has its own version numbers. They have nothing to do with the V1 t
 The last number stands for corrections, the middle one for new functions, the first one for changes after which the
 clock has to be set up again.
 
+## 1.7.0
+
+Everything new is off at first.
+
+- Wake-up light: a sunrise behind the words before the wake-up time, also with the display switched off
+- Signals: one of 23 pictures and a text for events at home, by MQTT, Home Assistant or `/do/signal`
+- Energy: solar power, house battery and car, sent by the smart home
+- Warning of rain: an umbrella in the morning if rain is likely
+- Your own pictures: draw on the phone, live on the clock, or upload an image that the browser turns into 16 × 16 dots
+- Word quiz and magic ball
+- The real moon at night, and pictures for Advent, Christmas, Valentine's Day, Easter and Halloween
+- High scores for Snake and Tetris
+
 ## 1.6.0
 
 New page *Fun*. Everything there is off at first, except New Year. The arrow beside each entry shows it at once.

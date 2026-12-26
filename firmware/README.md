@@ -6,7 +6,8 @@ GPL-3 sketch of 2023 in [`../Code`](../Code).
 - Time in words on 12 front plates: the 2023 plates (DE, EN, NL, SV), the 2025 plates (DE, EN, ES, FR, IT, NL, SV) and the Polish plate of 2024
 - Own colours and brightness for day and night, extra words such as ALARM or URLAUB in their own colour
 - The effects of WLED behind the words, scrolling text, large digits
-- Fun: New Year countdown, secret messages, games, real weather behind the words, ghost, pet, Pac-Man, comments
+- Wake-up light, signals with pictures, energy values, warning of rain
+- Fun: your own pictures, word quiz, magic ball, moon, holidays, New Year countdown, secret messages, games, real weather behind the words, ghost, pet, Pac-Man, comments
 - MQTT with discovery for Home Assistant, kitchen timer, calendar
 - WiFi setup by phone, operation without a router, optional password, firmware upload in the browser
 - No cloud, no telemetry, no automatic updates
@@ -80,7 +81,12 @@ Every command is a simple GET request that answers `OK` or a short error. The pa
 | `/do/timer?minutes=5&seconds=30`, `/do/timer/off` | kitchen timer; one of the two values is enough |
 | `/do/temperature` | outside temperature, if it is known |
 | `/do/spell?text=HELLO` | secret message with the letters of the front plate |
-| `/do/act?name=ghost` | performance: `ghost`, `pet`, `pacman`, `tipsy`, `newyear`, `rain`, `snow`, `storm` |
+| `/do/signal?icon=washer&text=Done` | picture, then text. Optional: `color`, `seconds` for the picture (1 to 3600). Pictures: `washer`, `bell`, `window`, `door`, `mail`, `phone`, `car`, `battery`, `sun`, `umbrella`, `drop`, `fire`, `warning`, `trash`, `coffee`, `check`, `star`, `cake`, `heart`, `egg`, `pumpkin`, `tree`, `moon`, and your own: `picture1` to `picture4` |
+| `/do/energy?solar=3200&battery=80&car=55` | values for the energy display: watts and percent, each one optional; forgotten after an hour |
+| `/do/wake?on=1&time=06:45`, `/do/wake/off` | wake-up light; the second address ends it for today |
+| `/do/oracle` | the magic ball answers |
+| `/do/act?name=off` | ends a picture or a performance |
+| `/do/act?name=ghost` | performance: `ghost`, `pet`, `pacman`, `tipsy`, `newyear`, `energy`, `sunrise`, `rain`, `snow`, `storm` |
 | `/do/game?name=snake`, `/do/key?key=left&player=0` | game: `snake`, `tetris`, `pong`, `off`; keys: `left`, `right`, `up`, `down`, `drop`, `stop` |
 | `/do/status` | state as JSON |
 
@@ -107,6 +113,9 @@ Other programs can use the same topics. `<id>` are the last six digits of the MA
 | `wordclock/<id>/set/word/<n>` | extra word number n of the plate, `ON`, `OFF` |
 | `wordclock/<id>/set/text` | scrolling text |
 | `wordclock/<id>/set/spell` | secret message |
+| `wordclock/<id>/set/signal` | `washer`, `washer: Washing machine done` or `washer #7fd4ff: Washing machine done` |
+| `wordclock/<id>/set/solar`, `battery`, `car` | watts, percent, percent |
+| `wordclock/<id>/set/wake` | `ON`, `OFF`, a time such as `06:45`, or `stop` for today |
 | `wordclock/<id>/set/timer` | minutes, `0` stops the timer |
 | `wordclock/<id>/set/show`, `.../digits`, `.../temperature` | anything: show, time in digits, outside temperature |
 
@@ -140,7 +149,8 @@ clock, `--password` sets a password.
 | `src/wifi_link.*` | WiFi, access point, setup |
 | `src/plates.*` | letters, words and sentences of the plates |
 | `src/renderer.*`, `src/font.*`, `src/animation.*` | what the LEDs show |
-| `src/acts.*`, `src/games.*`, `src/comments.*` | ghost, pet, New Year, weather pictures ...; games; what the clock says by itself |
+| `src/acts.*`, `src/games.*`, `src/comments.*` | ghost, pet, New Year, sunrise, weather ...; games; what the clock says by itself |
+| `src/pictures.*`, `src/scores.*` | icons, own pictures, moon, holidays, energy; high scores |
 | `src/reminders.*`, `src/sun.*` | calendar, sunrise and sunset |
 | `src/weather.*`, `src/weather_link.*` | outside temperature: question and answer, connection |
 | `src/settings.*`, `src/store.*` | all settings in one table, saving |

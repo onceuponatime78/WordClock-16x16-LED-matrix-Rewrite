@@ -10,6 +10,7 @@ struct Weather {
     float celsius;
     int code;            // of the weather, see skyFor()
     const char *status;  // off, waiting, ok, failed
+    int rain = -1;       // see parseWeather()
 };
 
 // Only for the loop task

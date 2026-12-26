@@ -3,6 +3,9 @@
 
 #include <stdio.h>
 
+#include <algorithm>
+
+#include "pictures.h"
 #include "plates.h"
 
 static const char *onOff(bool on) { return on ? "ON" : "OFF"; }
@@ -18,7 +21,11 @@ std::string mqttState(const Settings &s, const MqttStatus &status) {
     const Plate &plate = plates[s.plate];
     for (int i = 0; i < extraWordCount(plate); i++)
         json.add(("word" + std::to_string(i + 1)).c_str(), onOff((s.words | status.reminded) >> i & 1));
-    json.add("timer", (status.timer + 59) / 60).add("alarm", onOff(status.alarm));
+    json.add("timer", (status.timer + 59) / 60).add("alarm", onOff(status.alarm)).add("wake", onOff(s.wake));
+    auto known = [&json](const char *name, int number) { json.raw(name, number < 0 ? "null" : std::to_string(number)); };
+    known("solar", status.solar);
+    known("battery", status.battery);
+    known("car", status.car);
     return json.str();
 }
 
@@ -27,7 +34,7 @@ std::string mqttDiscovery(const Settings &s, const std::string &id, const std::s
     const std::string set = base + "/set/", state = base + "/state";
     const Plate &plate = plates[s.plate];
     std::string text;
-    text.reserve(9000);
+    text.reserve(MAX_DISCOVERY);
 
     Json device, origin, head;
     device.add("identifiers", id).add("name", "WordClock").add("manufacturer", "AWSW").add("model", "WordClock 16x16").add("sw_version", version);
@@ -64,6 +71,15 @@ std::string mqttDiscovery(const Settings &s, const std::string &id, const std::s
     }
     append("text", entity("text", "text").add("name", "Message").add("icon", "mdi:message-text").add("command_topic", set + "text").add("max", 255));
     append("spell", entity("text", "spell").add("name", "Secret message").add("icon", "mdi:ghost").add("command_topic", set + "spell").add("max", 80));
+    append("signal", entity("text", "signal").add("name", "Signal").add("icon", "mdi:bell").add("command_topic", set + "signal").add("max", 255));
+    append("wake", entity("switch", "wake").add("name", "Wake-up light").add("icon", "mdi:weather-sunset-up").add("command_topic", set + "wake").add("value_template", value("wake")));
+    auto number = [&](const std::string &name, const char *title, const char *icon, int max, const char *unit) {
+        append(name, entity("number", name).add("name", title).add("icon", icon).add("command_topic", set + name).add("value_template", value(name))
+                         .add("min", 0).add("max", max).add("mode", "box").add("unit_of_measurement", unit));
+    };
+    number("solar", "Solar power", "mdi:solar-power", 99000, "W");
+    number("battery", "House battery", "mdi:home-battery", 100, "%");
+    number("car", "Car battery", "mdi:car-electric", 100, "%");
     append("timer", entity("number", "timer").add("name", "Timer").add("icon", "mdi:timer-outline").add("command_topic", set + "timer")
                         .add("value_template", value("timer")).add("min", 0).add("max", 99).add("mode", "box").add("unit_of_measurement", "min"));
     append("alarm", entity("binary_sensor", "alarm").add("name", "Timer finished").add("icon", "mdi:timer-alert").add("value_template", value("alarm")));
@@ -99,6 +115,26 @@ static bool parseRgb(const std::string &text, std::string &color) {
     return true;
 }
 
+// "washer", "washer: Washing machine done" or "washer #7fd4ff: Washing machine done"
+static bool parseSignal(const std::string &payload, std::string &action, Params &params) {
+    const size_t colon = std::min(payload.find(':'), payload.size());
+    std::string icon = payload.substr(0, colon), color;
+    const size_t hash = icon.find('#');
+    if (hash != std::string::npos) {
+        color = icon.substr(hash);
+        icon.resize(hash);
+        while (!color.empty() && color.back() == ' ') color.pop_back();
+    }
+    while (!icon.empty() && icon.back() == ' ') icon.pop_back();
+    if (iconByName(icon) < 0) return false;
+    action = "signal";
+    params = {{"icon", icon}};
+    if (!color.empty()) params.emplace_back("color", color);
+    const size_t text = payload.find_first_not_of(' ', colon + 1);
+    if (text != std::string::npos && colon < payload.size()) params.emplace_back("text", payload.substr(text));
+    return true;
+}
+
 bool mqttCommand(const std::string &command, const std::string &payload, bool night, std::string &action, Params &params) {
     action.clear();
     params.clear();
@@ -129,6 +165,16 @@ bool mqttCommand(const std::string &command, const std::string &payload, bool ni
     } else if (command == "spell") {
         action = "spell";
         params = {{"text", payload}};
+    } else if (command == "signal") {
+        return parseSignal(payload, action, params);
+    } else if (command == "wake") {
+        if (payload == "stop") return action = "wake/off", true;
+        action = "wake";
+        if (payload.find(':') != std::string::npos) params = {{"time", payload}};
+        else params = {{"on", payload == "ON" ? "1" : payload == "OFF" ? "0" : payload}};
+    } else if (command == "solar" || command == "battery" || command == "car") {
+        action = "energy";
+        params = {{command, payload}};
     } else if (command == "timer") {
         action = "timer";
         params = {{"minutes", payload}};

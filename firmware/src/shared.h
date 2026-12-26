@@ -10,7 +10,7 @@
 #include "settings.h"
 
 constexpr char HOSTNAME[] = "wordclock";
-constexpr char VERSION[] = "1.6.0";  // see CHANGELOG.md
+constexpr char VERSION[] = "1.7.0";  // see CHANGELOG.md
 
 struct Command {
     enum Type : uint8_t {
@@ -20,6 +20,11 @@ struct Command {
         Temperature,
         Act,          // value = see Act
         Spell,        // text
+        Signal,       // value = icon, time = seconds, text, color
+        Letters,      // text
+        Oracle,
+        Energy,       // value = 0 solar, 1 battery, 2 car; time = watts or percent
+        StopWaking,
         Game,         // value = Game::Kind
         Key,          // value = Game::Key, time = player
         Timer,        // value = seconds, 0 = stop
@@ -56,6 +61,8 @@ struct Report {
     bool alarm = false;
     DayTimes day{};
     std::string temperature = "null";     // JSON, degrees Celsius
+    bool waking = false;
+    Energy energy;
     const char *game = "";                // the one that runs
     std::string score;
     const char *weather = "off";          // off, waiting, ok, failed

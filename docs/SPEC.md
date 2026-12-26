@@ -69,6 +69,8 @@ can be switched on with its own colour. Time words are drawn on top. Up to 16 pe
 7. **Digital time**: at full and half hour for 15 s in large digits, switchable, plus a button.
    **Fun** (each one switchable, New Year on by default): ghost, pet, Pac-Man at the full hour, tipsy nights, New Year, weather behind the words, comments at chosen
    times, secret messages, three games. They start by themselves only while the clock shows the time; texts and digits wait until they are over. Alarm and firmware progress come first.
+   **Pictures** (`src/pictures.*`): 16 fixed colours, one hex digit per pixel; the page has the same lists and `test/run.sh` compares them. An uploaded image is converted by the browser (`paintsOf()` in app.js), the clock only gets the 256 digits. Signals wait for games, texts and each other.
+   **Wake-up light**: replaces everything behind the words, ignores the brightness limit and runs with the display off; ten minutes after the wake-up time it ends.
    **Outside temperature**: from Open-Meteo for the chosen place, off by default; at second 30 of every n-th minute for some seconds, with the word of the plate if it has one, and on request. Not shown if older than two hours.
 8. **Display on/off** as a setting.
 9. **Smart-Home**: simple GET URLs on the normal port under `/do/...`, each answering with short text: display on/off, brightness override and its end, colours, extra word on/off with colour, text, effect, show, status as JSON.

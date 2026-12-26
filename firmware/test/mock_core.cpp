@@ -10,6 +10,7 @@
 
 #include "animation.h"
 #include "renderer.h"
+#include "scores.h"
 
 static Renderer renderer;
 static Animation animation;
@@ -34,6 +35,35 @@ static const uint32_t *drawEffect(uint32_t now) {
         effectFrame = animation.render(last, esp_random());
     }
     return effectFrame;
+}
+
+// The newer actions, without the checks of actions.cpp
+static std::string runAction(const std::string &action, const Params &params) {
+    static Energy energy;
+    auto number = [&](const char *name, int standard) { return findParam(params, name) ? atoi(value(params, name).c_str()) : standard; };
+    std::string scores = settings.scores;
+    if (action == "signal") {
+        const int icon = iconByName(value(params, "icon"));
+        if (icon < 0) return "wrong value: icon";
+        uint32_t color = settings.textColor;
+        if (findParam(params, "color")) parseColor(value(params, "color"), color);
+        renderer.showSignal({icon, number("seconds", 6), value(params, "text"), color});
+    } else if (action == "letters") {
+        renderer.showLetters(value(params, "text"));
+    } else if (action == "oracle") {
+        renderer.askOracle();
+    } else if (action == "wake/off") {
+        renderer.stopWaking();
+    } else if (action == "energy") {
+        energy = {number("solar", energy.solar), number("battery", energy.battery), number("car", energy.car)};
+        renderer.setEnergy(energy);
+    } else if (action == "score") {
+        if (!nameScore(scores, value(params, "name"))) return "wrong value: name";
+        copyText(settings.scores, scores);
+    } else if (action == "score/reset") {
+        settings.scores[0] = 0;
+    }
+    return "";
 }
 
 static std::string effectsJson() {
@@ -93,7 +123,7 @@ int main() {
             else renderer.setTemperature(rest != "none", atof(rest.c_str()));
         } else if (command == "act") {
             const Act act = actByName(rest);
-            if (act == Act::None) std::cout << "wrong value: name";
+            if (act == Act::None && rest != "off") std::cout << "wrong value: name";
             else renderer.startAct(act);
         } else if (command == "spell") {
             if (findLetters(plates[settings.plate], rest, 0).empty()) std::cout << "letters are not on the plate";
@@ -108,6 +138,10 @@ int main() {
             in >> name >> player;
             Game::Key key;
             if (Game::keyByName(name, key)) renderer.pressKey(key, player & 1);
+        } else if (command == "do") {
+            std::string action, query;
+            in >> action >> query;
+            std::cout << runAction(action, parseForm(query));
         } else if (command == "bored") {
             renderer.setBored(rest == "1");
         } else if (command == "sky") {
@@ -132,10 +166,15 @@ int main() {
             }
             mockMillis = m.now;
             renderer.compose(effect);
+            std::string game, scores = settings.scores;
+            int points;
+            if (renderer.takeScore(game, points) && addScore(scores, game, points) >= 0) copyText(settings.scores, scores);
             printf("%d %d %d %d %d ", renderer.moving(), renderer.isNight(), renderer.brightnessLimit(), animation.effect(), renderer.remindedWords());
             printf("%d %u %d %d %d ", renderer.timerLeft(), renderer.timerEndsAt(), renderer.alarm(), renderer.day().start, renderer.day().end);
             const std::string score = renderer.currentGame().score();
             printf("%s %s ", renderer.currentGame().running() ? renderer.currentGame().name() : "-", score.empty() ? "-" : score.c_str());
+            const Energy &energy = renderer.currentEnergy();
+            printf("%d %d %d %d ", renderer.wakes(), energy.solar, energy.battery, energy.car);
             for (int i = 0; i < Renderer::PIXELS; i++) printf("%02x%02x%02x", renderer.frame()[i].r, renderer.frame()[i].g, renderer.frame()[i].b);
             printf(" %s", renderer.sentence().c_str());
             fflush(stdout);

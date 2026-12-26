@@ -14,6 +14,7 @@
 #include "mqtt_link.h"
 #include "wifi_link.h"
 #include "renderer.h"
+#include "scores.h"
 #include "shared.h"
 #include "store.h"
 #include "weather_link.h"
@@ -32,6 +33,8 @@ static Animation animation;
 static WifiLink network;
 static Store store;
 static Weather weather{false, 0, 0, "off"};
+static Energy energy;
+static uint32_t energyAt[3];  // when the values came
 static Settings settings;  // copy of shared.settings for this task
 static uint32_t knownRevision = 0, restartAt = 0;
 static bool erased = false;  // by the factory reset: nothing may be saved any more
@@ -82,6 +85,14 @@ static void execute(const Command &command, uint32_t now) {
         case Command::Temperature: renderer.showTemperature(); break;
         case Command::Act: renderer.startAct(Act(command.value)); break;
         case Command::Spell: renderer.spell(command.text); break;
+        case Command::Signal: renderer.showSignal({command.value, int(command.time), command.text, command.color}); break;
+        case Command::Letters: renderer.showLetters(command.text); break;
+        case Command::Oracle: renderer.askOracle(); break;
+        case Command::Energy:
+            (command.value == 0 ? energy.solar : command.value == 1 ? energy.battery : energy.car) = command.time;
+            energyAt[command.value] = now;
+            break;
+        case Command::StopWaking: renderer.stopWaking(); break;
         case Command::Game: renderer.startGame(Game::Kind(command.value)); break;
         case Command::Key: renderer.pressKey(Game::Key(command.value), command.time); break;
         case Command::Timer: renderer.startTimer(command.value); break;
@@ -210,6 +221,8 @@ static void report(const Moment &moment) {
     report.alarm = renderer.alarm();
     report.day = renderer.day();
     report.weather = weather.status;
+    report.waking = renderer.wakes();
+    report.energy = energy;
     report.game = renderer.currentGame().name();
     report.score = renderer.currentGame().score();
     if (weather.known) {
@@ -226,12 +239,36 @@ static void report(const Moment &moment) {
                       old.brightnessLimit != report.brightnessLimit || old.effect != report.effect ||
                       old.reminded != report.reminded || old.timerEnd != report.timerEnd || old.alarm != report.alarm ||
                       old.day.start != report.day.start || old.day.end != report.day.end ||
-                      old.temperature != report.temperature || strcmp(old.weather, report.weather) ||
+                      old.waking != report.waking || old.energy.solar != report.energy.solar || old.energy.battery != report.energy.battery ||
+                      old.energy.car != report.energy.car || old.temperature != report.temperature || strcmp(old.weather, report.weather) ||
                       strcmp(old.game, report.game) || old.score != report.score;
     // Settings stay as they are, so this task does not have to take them over again.
     if (news && knownRevision == shared.revision) knownRevision++;
     if (news) shared.changed();
     shared.report = std::move(report);
+}
+
+// Values that nobody renews are forgotten after an hour.
+static void updateEnergy(uint32_t now) {
+    int *const values[] = {&energy.solar, &energy.battery, &energy.car};
+    for (int i = 0; i < 3; i++)
+        if (now - energyAt[i] > 3600000) *values[i] = -1;
+    renderer.setEnergy(energy);
+}
+
+static void keepScore() {
+    std::string game;
+    int points;
+    if (!renderer.takeScore(game, points)) return;
+    int place;
+    {
+        Lock lock(shared.mutex);
+        std::string scores = shared.settings.scores;
+        place = addScore(scores, game, points);
+        if (place < 0 || !copyText(shared.settings.scores, scores)) return;
+        shared.changed();
+    }
+    if (place == 0) renderer.showText("HIGH SCORE " + std::to_string(points), 0xffd400, settings.wordDayBri);
 }
 
 // Nobody has opened the page for three days. Stays true until somebody does, even when the milliseconds overflow.
@@ -275,11 +312,14 @@ static void step(uint32_t now) {
     weather = updateWeather(settings, network.online(), now);
     renderer.setTemperature(weather.known, weather.celsius);
     renderer.setSky(weather.known ? skyFor(weather.code) : Sky::None);
+    renderer.setRain(weather.known ? weather.rain : -1);
     renderer.setBored(isBored(now));
+    updateEnergy(now);
     showAddressOnce();
     showProgress(now);
     const Moment moment = currentMoment(now);
     draw(moment);
+    keepScore();
     if (now - reportAt >= REPORT_MS) {
         reportAt = now;
         report(moment);

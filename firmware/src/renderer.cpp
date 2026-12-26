@@ -2,6 +2,7 @@
 #include "renderer.h"
 
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <algorithm>
@@ -12,6 +13,8 @@ constexpr uint32_t FADE_MS = 300, DISSOLVE_MS = 900, OLD_LETTERS_MS = 250, TYPE_
 constexpr int TRAIL_ROWS = 5;
 constexpr uint32_t TEXT_STEP_MS = 60, DIGITAL_MS = 15000, ALARM_MS = 60000, BLINK_MS = 500;
 constexpr uint8_t EDGE_OPACITY = 225;
+constexpr uint32_t LETTERS_MS = 180000;
+constexpr int OWN_SIGNAL_S = 10, MAX_SIGNALS = 8, WAKE_AFTER = 10 /* minutes */, RAIN_PERCENT = 50;
 
 // Scrolls because a new clock does not know its plate yet: a word could light up the wrong letters.
 static std::string setupMessage(const Settings &settings) {
@@ -56,7 +59,32 @@ void Renderer::setTemperature(bool known, float celsius) {
     degrees = rounded;
 }
 
-void Renderer::startAct(Act wanted) { actPending = wanted; }
+void Renderer::startAct(Act wanted) {
+    actPending = wanted;
+    if (wanted != Act::None) return;
+    act = Act::None;
+    skyPreview = Sky::None;
+    signals.clear();
+    dirty = true;
+}
+
+void Renderer::showSignal(const Signal &wanted) {
+    if (signals.size() < MAX_SIGNALS) signals.push_back(wanted);
+}
+
+void Renderer::showLetters(const std::string &message) { lettersPending = message; }
+
+void Renderer::askOracle() { oraclePending = true; }
+
+void Renderer::setEnergy(const Energy &values) { energy = values; }
+
+bool Renderer::takeScore(std::string &name, int &points) {
+    if (finishedGame.empty()) return false;
+    name.swap(finishedGame);
+    finishedGame.clear();
+    points = finishedPoints;
+    return true;
+}
 
 void Renderer::spell(const std::string &message) { spellPending = message; }
 
@@ -73,8 +101,53 @@ uint32_t Renderer::actMs() const {
         case Act::Tipsy: return TIPSY_MS;
         case Act::NewYear: return FIREWORKS_MS;
         case Act::Spell: return spellMs(spelling.size());
+        case Act::Image: return signal.seconds * 1000;
+        case Act::Energy: return energy.count() * ENERGY_PAGE_MS;
+        case Act::Letters: return LETTERS_MS;
+        case Act::Oracle: return ORACLE_MS + (spelling.empty() ? 0 : spellMs(spelling.size()));
         default: return 0;
     }
+}
+
+void Renderer::begin(Act wanted) {
+    act = wanted;
+    actStart = now;
+    if (wanted == Act::Pacman) hungry = true;
+    dirty = true;
+}
+
+void Renderer::beginSignal(const Signal &wanted) {
+    signal = wanted;
+    begin(Act::Image);
+}
+
+// Signals wait for games, texts and other signals, but not for a picture that the user has put up for longer.
+void Renderer::updateSignals() {
+    if (signals.empty() || game.running() || !text.empty()) return;
+    const bool wanted = pictureOf(signals.front().icon) >= 0;
+    if (act == Act::Image ? pictureOf(signal.icon) < 0 && !wanted : act != Act::None && !wanted) return;
+    beginSignal(signals.front());
+    signals.pop_front();
+    digital = show = temperature = false;
+}
+
+// The light before the time to get up. Also runs with the display switched off.
+void Renderer::updateWake(const Moment &moment) {
+    const int minute = moment.hour * 60 + moment.minute;
+    bool active = false;
+    if (settings.wake && moment.timeValid) {
+        for (int away = -1; away <= 1; away++) {  // the light may begin on the day before
+            const int passed = minute - settings.wakeTime - away * 1440;
+            if (passed < -settings.wakeLight || passed >= WAKE_AFTER || !(settings.wakeDays >> weekday(moment.day + away) & 1)) continue;
+            active = true;
+            wakeRings = passed >= 0;
+            wakeLevel = std::min(1.0f, (passed * 60 + moment.second + settings.wakeLight * 60) / (settings.wakeLight * 60.0f));
+        }
+    }
+    if (!active) wakeStopped = wakeRings = false;
+    const bool wakesNow = active && !wakeStopped;
+    if (wakesNow != waking) dirty = true;
+    waking = wakesNow;
 }
 
 // What the clock does by itself, and what has been asked for. `onTime`: a new minute has just begun.
@@ -89,14 +162,23 @@ void Renderer::updateActs(const Moment &moment, bool onTime) {
         act = Act::None;
         actPending = Act::None;
         spellPending.clear();
+        lettersPending.clear();
+        oraclePending = false;
+        signals.clear();
         skyPreview = Sky::None;
         return;
     }
+    const std::string playing = game.name();
     game.step(now);
     const std::string result = game.takeResult();
-    if (!result.empty()) showText(result, 0xffd400, settings.wordDayBri);
+    if (!result.empty()) {
+        showText(result, 0xffd400, settings.wordDayBri);
+        if (playing != "pong") finishedGame = playing, finishedPoints = atoi(result.c_str());
+    }
 
     if (act != Act::None && int32_t(now - actStart) >= int32_t(actMs())) {
+        if (act == Act::Image && !signal.text.empty()) showText(signal.text, signal.color, night ? std::min(settings.textBri, settings.wordNightBri) : settings.textBri);
+        if (act == Act::Oracle && spelling.empty()) showText(oracleText, 0xb98cff, settings.textBri);
         act = Act::None;
         hungry = false;
         dirty = true;
@@ -112,12 +194,20 @@ void Renderer::updateActs(const Moment &moment, bool onTime) {
         spellPending.clear();
         if (!spelling.empty()) actPending = Act::Spell;
     }
-    const auto begin = [&](Act wanted) {
-        act = wanted;
-        actStart = now;
-        if (wanted == Act::Pacman) hungry = true;
-        dirty = true;
-    };
+    if (!lettersPending.empty()) {
+        spelling = findLetters(plates[settings.plate], lettersPending, moment.random, true);
+        lettersPending.clear();
+        if (!spelling.empty()) actPending = Act::Letters;
+    }
+    if (oraclePending) {
+        oraclePending = false;
+        oracleText = oracleAnswer(plates[settings.plate], moment.random);
+        spelling = findLetters(plates[settings.plate], oracleText, moment.random);
+        const size_t needed = std::count_if(oracleText.begin(), oracleText.end(), [](char c) { return c != ' ' && (c & 0xc0) != 0x80; });
+        if (spelling.size() < needed) spelling.clear();  // the German plates have no J: the answer scrolls
+        actPending = Act::Oracle;
+    }
+    if (actPending == Act::Energy && !energy.count()) actPending = Act::None;
     if (actPending != Act::None) {
         const Act wanted = actPending;
         actPending = Act::None;
@@ -140,7 +230,11 @@ void Renderer::updateActs(const Moment &moment, bool onTime) {
         }
         return;
     }
-    if (!moment.timeValid || game.running()) return;
+    updateSignals();
+    if (moment.timeValid && !game.running() && !waking) actByItself(moment, onTime);
+}
+
+void Renderer::actByItself(const Moment &moment, bool onTime) {
 
     int thisYear, month, day;
     dateOf(moment.day, thisYear, month, day);
@@ -164,10 +258,21 @@ void Renderer::updateActs(const Moment &moment, bool onTime) {
         if (settings.ghost && sharp && (!moment.hour || (halloween && late))) begin(Act::Ghost);
         else if (settings.pacman && sharp && !night) begin(Act::Pacman);
         else if (settings.tipsy && moment.hour < 5 && weekday(moment.day) >= 5) begin(Act::Tipsy);
-    } else if (settings.pet && !night && moment.minute % 30 == 12 && moment.second >= 15 && moment.second < 20 && petMinute != minuteOfDay) {
-        petMinute = minuteOfDay;
-        begin(Act::Pet);
+        return;
     }
+
+    // Everything else has its own minute and a quarter of it, so nothing gets in the way of something else.
+    const int quarter = moment.second / 15, slot = minuteOfDay * 4 + quarter, half = moment.minute % 30;
+    if (slot == actSlot) return;
+    const int sinceRainTime = (minuteOfDay - settings.rainTime + 1440) % 1440;
+    const int festival = settings.festive ? festivalIcon(moment.day) : -1;
+    if (quarter == 1 && settings.rainWarn && rain >= RAIN_PERCENT && sinceRainTime < 60 && sinceRainTime % 5 == 0) beginSignal({iconByName("umbrella"), OWN_SIGNAL_S});
+    else if (quarter == 1 && settings.pet && !night && half == 12) begin(Act::Pet);
+    else if (quarter == 1 && festival >= 0 && !night && half == 22) beginSignal({festival, OWN_SIGNAL_S});
+    else if (quarter == 1 && settings.moon && night && half == 27) beginSignal({iconByName("moon"), OWN_SIGNAL_S});
+    else if (quarter == 3 && settings.energy && !night && energy.count() && minuteOfDay % settings.energyEvery == 0) begin(Act::Energy);
+    else return;
+    actSlot = slot;
 }
 
 void Renderer::startTimer(int seconds) { timerPending = std::min(seconds, MAX_TIMER); }
@@ -296,14 +401,24 @@ Renderer::Mode Renderer::chooseMode(const Moment &moment) {
     if (progress >= 0) return Mode::Progress;
     if (ringing) return Mode::Alarm;  // the timer runs with the display switched off, too
     if (game.running()) return Mode::Game;
-    if (act == Act::Pet || act == Act::NewYear || act == Act::Spell) return Mode::Act;
+    if (act == Act::Pet || (act >= Act::NewYear && act < Act::Rain)) return Mode::Act;
     if (settings.on && !text.empty() && !textPending) return Mode::Text;
     if (timer) return Mode::Timer;
+    if (waking) return Mode::Time;  // also with the display switched off
     if (!settings.on) return Mode::Off;
     if (temperature) return Mode::Temperature;
     if (digital) return Mode::Digital;
     if (show) return Mode::Show;
     return moment.timeValid ? Mode::Time : Mode::Waiting;
+}
+
+Sky Renderer::chooseSky(Mode next, const Moment &moment) const {
+    if (next != Mode::Time) return Sky::None;
+    if (waking) return Sky::Sunrise;
+    if (skyPreview != Sky::None) return skyPreview;
+    if (night && !settings.fxNight) return Sky::None;
+    if (settings.skyFx && sky != Sky::None) return sky;
+    return settings.festive && isChristmas(moment.day) ? Sky::Snow : Sky::None;
 }
 
 bool Renderer::update(const Moment &moment) {
@@ -314,10 +429,13 @@ bool Renderer::update(const Moment &moment) {
     const bool nowNight = moment.timeValid && !isDay(times, minuteOfDay);
     if (nowNight != night) dirty = true;
     night = nowNight;
+    days = moment.day + (minuteOfDay - moment.utcOffset) / 1440.0;
+    updateWake(moment);
 
     const Mode next = chooseMode(moment);
     const bool quiet = night && !settings.fxNight;
-    const Sky above = next != Mode::Time ? Sky::None : skyPreview != Sky::None ? skyPreview : settings.skyFx && !quiet ? sky : Sky::None;
+    const Sky above = chooseSky(next, moment);
+    if (above == Sky::Sunrise && !waking) wakeLevel = std::min(1.0f, 1.1f - (skyUntil - now) / float(SKY_PREVIEW_MS));
     const bool nowAnimated = next == Mode::Show || next == Mode::Alarm || above != Sky::None || (next == Mode::Time && settings.fx && !quiet);
     if (above != skyNow) dirty = true;
     skyNow = above;
@@ -341,7 +459,8 @@ bool Renderer::update(const Moment &moment) {
     }
     if (above != Sky::None) skyShown = above;
     else if (!fading || !animatedBefore || animated) skyShown = Sky::None;  // otherwise it fades away
-    if (skyShown != Sky::None) drawSky(skyFrame, skyShown, now);
+    if (skyShown == Sky::Sunrise) drawSunrise(skyFrame, wakeLevel);
+    else if (skyShown != Sky::None) drawSky(skyFrame, skyShown, now);
     return skyShown == Sky::None && (animated || (fading && animatedBefore));
 }
 
@@ -432,7 +551,9 @@ void Renderer::buildTemperature(uint32_t wordColor, int brightness) {
 
 void Renderer::buildScene(const Moment &moment) {
     const Plate &plate = plates[settings.plate];
-    const int wordBrightness = night ? settings.wordNightBri : settings.wordDayBri;
+    const bool sunrise = skyNow == Sky::Sunrise;
+    const int usual = night ? settings.wordNightBri : settings.wordDayBri;
+    const int wordBrightness = sunrise ? std::max<int>(usual, settings.wakeBri * wakeLevel) : usual;  // not darker than the light behind
     const uint32_t wordColor = night ? settings.wordNight : settings.random ? randomColor : settings.wordDay;
     std::fill(scene, scene + PIXELS, Cell{{0, 0, 0}, uint8_t(animated ? 0 : 255)});
     spoken.clear();
@@ -481,14 +602,16 @@ void Renderer::buildScene(const Moment &moment) {
             }
             const Mask time = timeMask(plate, moment.hour, moment.minute, settings.minutes);
             collectReminders(moment);
-            const uint16_t lit = settings.words | remindedWords();
+            uint16_t lit = settings.words | remindedWords();
+            for (int i = 0; waking && wakeRings && i < extraWordCount(plate); i++)
+                if (!strncmp(plate.extra[i].name, "ALARM", 5)) lit |= 1 << i;
             Mask extra[16], all = time;
             for (int i = 0; i < extraWordCount(plate); i++) {
                 if (!(lit >> i & 1)) continue;
                 findWords(plate, plate.extra[i].words, extra[i]);
                 all |= extra[i];
             }
-            if (animated && settings.fxEdge) {
+            if (animated && (settings.fxEdge || sunrise)) {
                 const Mask edge = surroundings(all);
                 for (int i = 0; i < PIXELS; i++)
                     if (edge.test(i / SIZE, i % SIZE)) scene[i].opacity = EDGE_OPACITY;
@@ -523,7 +646,15 @@ bool Renderer::drawOverlay() {
     if (mode == Mode::Game) game.draw(overlay, now);
     else if (mode == Mode::Act && act == Act::NewYear) drawNewYear(overlay, ms, year);
     else if (mode == Mode::Act && act == Act::Spell) drawSpelling(overlay, spelling, ms, settings.textColor);
-    else if (mode == Mode::Act && act == Act::Pet)
+    else if (mode == Mode::Act && act == Act::Letters) drawLetters(overlay, spelling, ms, settings.textColor);
+    else if (mode == Mode::Act && act == Act::Oracle) drawOracle(overlay, spelling, ms);
+    else if (mode == Mode::Act && act == Act::Energy) drawEnergy(overlay, energy, ms);
+    else if (mode == Mode::Act && act == Act::Image) {
+        double latitude, longitude;
+        if (isMoon(signal.icon)) drawMoon(overlay, moonPhase(days), parsePlace(settings.place, latitude, longitude) && latitude < 0);
+        else if (const int number = pictureOf(signal.icon); number >= 0) drawPicture(overlay, pictureText(settings, number));
+        else drawIcon(overlay, signal.icon, ms);
+    } else if (mode == Mode::Act && act == Act::Pet)
         drawPet(overlay, ms, night ? Mood::Asleep : bored ? Mood::Bored : !temperatureKnown ? Mood::Happy : degrees <= 0 ? Mood::Cold : degrees >= 28 ? Mood::Hot : Mood::Happy);
     else if (time && act == Act::Ghost) drawGhost(overlay, ms);
     else if (time && act == Act::Pacman && transition == Transition::Pacman && fading) drawPacman(overlay, now - fadeStart);
@@ -534,10 +665,10 @@ bool Renderer::drawOverlay() {
 bool Renderer::compose(const uint32_t *animation) {
     const uint32_t passed = now - fadeStart;
     if (passed >= transitionMs) fading = false;
-    const int brightness = limited(settings.fxBri);
+    const int brightness = skyShown == Sky::Sunrise ? settings.wakeBri : limited(settings.fxBri);  // a limit must not let anybody oversleep
     if (skyShown != Sky::None) animation = skyFrame;
     const bool front = drawOverlay(), drunk = act == Act::Tipsy && mode == Mode::Time;
-    const int frontBrightness = limited(act == Act::Spell ? settings.textBri : night && act != Act::NewYear && mode != Mode::Game ? settings.wordNightBri : settings.wordDayBri);
+    const int frontBrightness = limited(act == Act::Spell || act == Act::Letters || act == Act::Oracle ? settings.textBri : night && act != Act::NewYear && mode != Mode::Game ? settings.wordNightBri : settings.wordDayBri);
     const Tipsy tipsy(drunk ? now - actStart : TIPSY_MS);
     bool changed = false;
     for (int i = 0; i < PIXELS; i++) {

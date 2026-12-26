@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-
-
 #include "acts.h"
+
+#include <math.h>
+#include <string.h>
+
+#include <algorithm>
+
 #include "font.h"
 #include "led_colors.h"
 #include "text_tools.h"
-#include <algorithm>
-#include <math.h>
-#include <string.h>
 
 void Overlay::fill(uint32_t value, uint8_t opacity) {
     std::fill(color, color + SIZE * SIZE, value);
@@ -32,7 +33,7 @@ Act actByName(const std::string &name) {
         const char *name;
         Act act;
     } acts[] = {{"ghost", Act::Ghost}, {"pet", Act::Pet}, {"pacman", Act::Pacman}, {"tipsy", Act::Tipsy},
-                {"newyear", Act::NewYear}, {"rain", Act::Rain}, {"snow", Act::Snow}, {"storm", Act::Storm}};
+                {"newyear", Act::NewYear}, {"energy", Act::Energy}, {"sunrise", Act::Sunrise}, {"rain", Act::Rain}, {"snow", Act::Snow}, {"storm", Act::Storm}};
     for (const auto &entry : acts)
         if (name == entry.name) return entry.act;
     return Act::None;
@@ -246,12 +247,13 @@ int Tipsy::source(int row, int column) const { return ((row - columns[column]) &
 
 constexpr uint32_t LETTER_MS = 800, PAUSE_MS = 140, WORD_MS = 3000;
 
-std::vector<Mask> findLetters(const Plate &plate, const std::string &text, uint32_t random) {
+std::vector<Mask> findLetters(const Plate &plate, const std::string &text, uint32_t random, bool apart) {
     std::vector<uint32_t> grid;
     for (int row = 0; row < plate.letterRows; row++)
         for (uint32_t code : decodeUtf8(plate.grid[row])) grid.push_back(code);
     const int height = SIZE / plate.letterRows;
     std::vector<Mask> found;
+    std::vector<int> used;
     int last = -1;
     for (uint32_t code : decodeUtf8(text)) {
         // The letter itself or, if the plate does not have it, the one without an accent
@@ -261,7 +263,15 @@ std::vector<Mask> findLetters(const Plate &plate, const std::string &text, uint3
                 if (grid[i] != '.' && sameLetter(grid[i], code, exact)) places.push_back(i);
         if (places.size() > 1) places.erase(std::remove(places.begin(), places.end(), last), places.end());
         if (places.empty()) continue;
+        if (apart) {
+            std::vector<int> free;
+            for (const int place : places)
+                if (std::find(used.begin(), used.end(), place) == used.end()) free.push_back(place);
+            if (free.empty()) continue;
+            places = free;
+        }
         last = places[scatter(found.size(), random) % places.size()];
+        used.push_back(last);
         Mask mask;
         for (int i = 0; i < height; i++) mask.rows[last / SIZE * height + i] = 1u << last % SIZE;
         found.push_back(mask);
@@ -276,6 +286,39 @@ void drawSpelling(Overlay &to, const std::vector<Mask> &letters, uint32_t ms, ui
     const size_t at = ms / LETTER_MS;
     for (size_t i = 0; i < std::min(at, letters.size()); i++) to.paint(letters[i], at < letters.size() ? dimmed(color, 70) : color);  // the trace
     if (at < letters.size()) to.paint(letters[at], ms % LETTER_MS < LETTER_MS - PAUSE_MS ? color : dimmed(color, 70));
+}
+
+void drawLetters(Overlay &to, const std::vector<Mask> &letters, uint32_t ms, uint32_t color) {
+    to.fill(0, 255);
+    for (const Mask &letter : letters) to.paint(letter, dimmed(color, std::min<uint32_t>(ms, 600) * 255 / 600));
+}
+
+// ---------------------------------------------------------------- oracle
+
+std::string oracleAnswer(const Plate &plate, uint32_t random) {
+    static const struct {
+        char language[3];
+        const char *answers[3];
+    } all[] = {{"en", {"YES", "NO", "MAYBE"}}, {"de", {"JA", "NEIN", "VIELLEICHT"}}, {"es", {"SÍ", "NO", "QUIZÁS"}}, {"fr", {"OUI", "NON", "PEUT ÊTRE"}},
+               {"it", {"SÌ", "NO", "FORSE"}}, {"nl", {"JA", "NEE", "MISSCHIEN"}}, {"sv", {"JA", "NEJ", "KANSKE"}}, {"pl", {"TAK", "NIE", "MOŻE"}}};
+    const uint32_t chance = scatter(random, 8) % 5;  // maybe is rarer
+    for (const auto &entry : all)
+        if (!strncmp(plate.id, entry.language, 2)) return entry.answers[chance / 2];
+    return all[0].answers[chance / 2];
+}
+
+void drawOracle(Overlay &to, const std::vector<Mask> &letters, uint32_t ms) {
+    if (ms >= ORACLE_MS) return drawSpelling(to, letters, ms - ORACLE_MS, 0xb98cff);
+    to.fill(0, 255);
+    for (int row = 0; row < SIZE; row++) {
+        for (int column = 0; column < SIZE; column++) {  // a glowing ball that turns
+            const float y = row - 7.5f, x = column - 7.5f, distance = sqrtf(x * x + y * y);
+            if (distance > 7.6f) continue;
+            const float wave = 0.5f + 0.5f * sinf(atan2f(y, x) * 2 + distance * 0.8f - ms * 0.007f);
+            const float fade = std::min(1.0f, std::min(ms, ORACLE_MS - ms) / 400.0f);
+            to.set(row, column, dimmed(0x9a4dff, int(255 * wave * fade)));
+        }
+    }
 }
 
 // ---------------------------------------------------------------- weather
@@ -300,7 +343,7 @@ void drawSky(uint32_t (&frame)[SIZE * SIZE], Sky sky, uint32_t now) {
         }
         return;
     }
-    if (sky == Sky::None) return;
+    if (sky == Sky::None || sky == Sky::Sunrise) return;
     for (int column = 0; column < SIZE; column++) {
         const uint32_t chance = scatter(column, 61), step = 48 + chance % 34;
         const int row = (now / step + (chance >> 8)) % (SIZE + 9);
@@ -317,5 +360,22 @@ void drawSky(uint32_t (&frame)[SIZE * SIZE], Sky sky, uint32_t now) {
         light(row, column, 0xffffff);
         const int turn = scatter(row, chance) % 3;
         if (turn) light(row, column += turn == 1 ? -1 : 1, 0xffffff);
+    }
+}
+
+// Red at the horizon first, then everything up to warm white
+void drawSunrise(uint32_t (&frame)[SIZE * SIZE], float level) {
+    static const struct {
+        float at;
+        uint8_t r, g, b;
+    } stops[] = {{0, 0, 0, 0}, {0.2f, 40, 2, 0}, {0.45f, 150, 22, 0}, {0.7f, 235, 90, 14}, {1, 255, 190, 110}};
+    for (int row = 0; row < SIZE; row++) {
+        const float here = std::min(std::max(level * 1.4f - 0.4f * (SIZE - 1 - row) / (SIZE - 1), 0.0f), 1.0f);
+        int i = 0;
+        while (i < 3 && here > stops[i + 1].at) i++;
+        const auto &a = stops[i], &b = stops[i + 1];
+        const float share = (here - a.at) / (b.at - a.at);
+        auto part = [share](uint8_t from, uint8_t to) { return uint32_t(lroundf(from + (to - from) * share)); };
+        std::fill(frame + row * SIZE, frame + (row + 1) * SIZE, part(a.r, b.r) << 16 | part(a.g, b.g) << 8 | part(a.b, b.b));
     }
 }
