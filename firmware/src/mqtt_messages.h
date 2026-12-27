@@ -3,7 +3,8 @@
 //
 //   <base>/available      online or offline
 //   <base>/state          JSON, see mqttState()
-//   <base>/set/<command>  light, brightness, color, effect, word/<n>, text, timer, show, digits, temperature
+//   <base>/update         JSON, see mqttUpdate()
+//   <base>/set/<command>  see mqttCommand()
 #pragma once
 #include <string>
 
@@ -17,6 +18,9 @@ struct MqttStatus {
     bool alarm;
     int solar = -1, battery = -1, car = -1;  // -1 = not known
 };
+
+// For the update entity. `latest` is empty while it is not known; percent: of the installation, -1 = none.
+std::string mqttUpdate(const std::string &version, const std::string &latest, const std::string &notes, int percent);
 
 constexpr size_t MAX_DISCOVERY = 11000;
 

@@ -12,8 +12,10 @@
 
 #include "actions.h"
 #include "animation.h"
+#include "free_memory.h"
 #include "mqtt_messages.h"
 #include "shared.h"
+#include "update_link.h"
 
 namespace {
 
@@ -35,12 +37,13 @@ struct Message {
 // Written by the task of the MQTT library
 std::atomic<bool> connected{false}, newConnection{false};
 std::atomic<const char *> problem{nullptr};
+std::atomic<bool> sleeping{true};  // written by our own task
 std::mutex inboxMutex;
 std::deque<Message> inbox;
 
 // Only for our own task
 esp_mqtt_client_handle_t client = nullptr;
-std::string id, base, broker, sentDiscovery, sentState, pausedBroker;
+std::string id, base, broker, sentDiscovery, sentState, sentUpdate, pausedBroker;
 bool paused = false;
 uint32_t startedAt = 0;
 Settings settings;
@@ -107,16 +110,28 @@ void connect() {
     esp_mqtt_client_start(client);
 }
 
+void stop() {
+    if (!client) return;
+    esp_mqtt_client_stop(client);
+    esp_mqtt_client_destroy(client);
+    client = nullptr;
+    connected = newConnection = false;
+}
+
 void disconnect(bool forget) {
     if (!client) return;
     if (connected) {
         if (forget) publish(discoveryTopic(), "");  // Home Assistant removes the clock
         publish(base + "/available", "offline");
     }
-    esp_mqtt_client_stop(client);
-    esp_mqtt_client_destroy(client);
-    client = nullptr;
-    connected = newConnection = false;
+    stop();
+}
+
+std::string updateText(int percent) {
+    const UpdateState found = updateState();
+    static const Release unknown;
+    const Release &latest = found.latest ? *found.latest : unknown;
+    return mqttUpdate(VERSION, latest.version, latest.notes, percent);
 }
 
 void runCommands(bool night) {
@@ -145,12 +160,14 @@ void step() {
     bool online;
     std::string address;
     MqttStatus status;
+    int percent;
     {
         Lock lock(shared.mutex);
         settings = shared.settings;
         const Report &report = shared.report;
         online = !strcmp(report.network, "online");
         address = report.address;
+        percent = shared.uploadPercent;
         status = {report.night, "", report.reminded, report.timer, report.alarm, report.energy.solar, report.energy.battery, report.energy.car};
         if (settings.fx) status.effect = effectName(report.effect);
     }
@@ -165,6 +182,16 @@ void step() {
         paused = false;
         crashes = 0;
     }
+    if (shared.memoryNeeded && percent >= 0) {
+        // Without "offline": Home Assistant goes on showing that the update is being installed.
+        if (connected) publish(base + "/update", updateText(0));
+        stop();
+        broker.clear();
+        phase = 0;
+        sleeping = true;
+        return tell("connecting");
+    }
+    sleeping = false;
     if (wanted != broker) {
         disconnect(!settings.mqtt);
         broker = wanted;
@@ -184,10 +211,11 @@ void step() {
         esp_mqtt_client_subscribe(client, (base + "/set/#").c_str(), 0);
         sentDiscovery.clear();
         sentState.clear();
+        sentUpdate.clear();
     }
     runCommands(status.night);
     const std::string about = std::to_string(settings.plate) + address;
-    if (about != sentDiscovery && ESP.getMaxAllocHeap() >= MEMORY_FOR_DISCOVERY) {  // otherwise a little later
+    if (about != sentDiscovery && largestBlock() >= MEMORY_FOR_DISCOVERY) {  // otherwise a little later
         publish(discoveryTopic(), mqttDiscovery(settings, id, base, VERSION, address, WledFx::effectCount(), effectName));
         publish(base + "/available", "online");
         sentDiscovery = about;
@@ -195,6 +223,9 @@ void step() {
     const std::string state = mqttState(settings, status);
     if (state != sentState) publish(base + "/state", state);
     sentState = state;
+    const std::string update = updateText(percent);
+    if (update != sentUpdate) publish(base + "/update", update);
+    sentUpdate = update;
 }
 
 void run(void *) {
@@ -208,6 +239,8 @@ void run(void *) {
 }
 
 }  // namespace
+
+bool mqttSleeps() { return sleeping; }
 
 void startMqtt() {
     static bool started = false;

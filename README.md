@@ -28,6 +28,9 @@ This firmware supports the plates in this table. Choose yours under *Settings â†
   <img src="docs/images/phone-home.png" width="32%" alt="Start page on the phone">
   <img src="docs/images/phone-animation.png" width="32%" alt="Choice of the animation">
   <img src="docs/images/phone-colors.png" width="32%" alt="Colours, light appearance">
+  <img src="docs/images/phone-schedule.png" width="32%" alt="Schedule for effects, colours and the display">
+  <img src="docs/images/phone-pictures.png" width="32%" alt="Drawing your own pictures and films">
+  <img src="docs/images/phone-fun.png" width="32%" alt="Games, pictures, quiz and more">
 </p>
 
 **Time**
@@ -39,6 +42,7 @@ This firmware supports the plates in this table. Choose yours under *Settings â†
 - Colour and brightness of the words and of the background
 - Separate colours and brightness at night, at fixed times or by sunrise and sunset
 - A new colour every minute
+- Schedule: another effect, another colour or display off, at the times and on the days you choose
 - When the time changes: fade, falling letters, dissolve, typing or switch at once
 
 **Animations**
@@ -48,6 +52,9 @@ This firmware supports the plates in this table. Choose yours under *Settings â†
 - Show: the animation without words for a short time, on request or at every full hour
 
 **Words and messages**
+
+<img src="docs/images/signals.png" alt="Wake-up light, finished washing machine, warning of rain and a picture of your own on the front plate">
+
 - Up to 16 extra words per plate, such as ALARM, BIRTHDAY or GARBAGE, each with its own colour
 - Calendar: the word for trash day lights up from the evening before in the colour of the bin, every 1 to 4 weeks; also for birthdays and single dates. Tap the word when it is done
 - Your own messages as scrolling text
@@ -69,7 +76,7 @@ This firmware supports the plates in this table. Choose yours under *Settings â†
 - Pac-Man eats the old time at every full hour, with a ghost behind him
 - Ghost hour: at midnight, and at Halloween every hour of the evening
 - Pet: a cat that drops in twice an hour during the day. It shivers in frost, sweats in the heat and sulks when nobody opens the web page for three days. At night it sleeps, and you only see it when you call it
-- Your own pictures: draw with a finger on the phone and watch it live on the clock, or upload an image. The browser turns it into 16 Ã— 16 dots and 16 colours; logos, symbols and pixel art look best
+- Your own pictures: draw with a finger on the phone and watch it live on the clock, or upload an image or an animated GIF. The browser turns it into 16 Ã— 16 dots; logos, symbols and pixel art look best. Several pictures become a film
 - Word quiz: the clock shows scrambled letters, you guess the word on the phone
 - Magic ball: answers questions with yes, no or maybe
 - Moon: the real moon twice an hour at night
@@ -82,10 +89,10 @@ Each of them can be switched on separately and tried out at once. Only New Year 
 **Web interface**
 - Live view of the clock with the letters of your front plate
 - For phone and computer, dark and light, in English and German
-- No app, no account, no telemetry. The only outside services are the time server and, if you switch it on, [Open-Meteo](https://open-meteo.com/) for the weather
+- No app, no account, no telemetry. The only outside services are the time server, GitHub for updates and, if you switch it on, [Open-Meteo](https://open-meteo.com/) for the weather
 
 **Smart home**
-- [MQTT](firmware/README.md#mqtt-and-home-assistant): Home Assistant finds the clock by itself, with display, brightness, colour, effects, words, text, secret messages, signals, energy values, wake-up light and timer
+- [MQTT](firmware/README.md#mqtt-and-home-assistant): Home Assistant finds the clock by itself, with display, brightness, colour, effects, words, text, secret messages, signals, energy values, wake-up light, timer and firmware update
 - Simple addresses for Home Assistant, Shelly, shortcuts and others: display, brightness, colours, words, text, animation, show, secret messages, signals, energy values, performances, games, status as JSON
 - See the [list of commands](firmware/README.md#smart-home)
 
@@ -94,7 +101,7 @@ Each of them can be switched on separately and tried out at once. Only New Year 
 - Works without a router too, with its own WiFi
 - Optional password, and a key for the smart home addresses; the browser stays signed in, also after a restart of the clock
 - All settings can be saved to a file and loaded again
-- Firmware update in the browser; if the new version does not start properly, the clock returns to the old one
+- Online update: the clock finds new versions on GitHub and installs them with one click, or from Home Assistant; if the new version does not start properly, the clock returns to the old one
 
 ## Installation
 

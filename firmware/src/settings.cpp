@@ -6,9 +6,9 @@
 #include <memory>
 
 #include "comments.h"
-#include "pictures.h"
 #include "plates.h"
 #include "reminders.h"
+#include "schedule.h"
 #include "sun.h"
 
 static const char LETTERS[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -136,11 +136,11 @@ const Field fields[] = {
     SWITCH(festive, false),
     SWITCH(energy, false),
     FIELD(energyEvery, U8, User, 1, 60, 10),
-    TEXT(picture1, User, "", validPicture),
-    TEXT(picture2, User, "", validPicture),
-    TEXT(picture3, User, "", validPicture),
-    TEXT(picture4, User, "", validPicture),
     TEXT(scores, ReadOnly, "", nullptr),
+
+    TEXT(schedule, User, "", validSchedule),
+    FIELD(scheduleDone, U32, Secret, 0, UINT32_MAX, 0),
+    SWITCH(updates, false),
 
     TEXT(ntp, User, "pool.ntp.org", validHost),
     TEXT(tz, User, "CET-1CEST,M3.5.0,M10.5.0/3", validTimeZone),
@@ -169,6 +169,7 @@ uint32_t fieldNumber(const Settings &s, const Field &f) {
         case Field::Bool: return *static_cast<const bool *>(from);
         case Field::U8: return *static_cast<const uint8_t *>(from);
         case Field::U16: return *static_cast<const uint16_t *>(from);
+        case Field::U32:
         case Field::Color: return *static_cast<const uint32_t *>(from);
         default: return 0;
     }
@@ -183,6 +184,7 @@ bool setField(Settings &s, const Field &f, uint32_t value) {
         case Field::Bool: *static_cast<bool *>(to) = value; return true;
         case Field::U8: *static_cast<uint8_t *>(to) = value; return true;
         case Field::U16: *static_cast<uint16_t *>(to) = value; return true;
+        case Field::U32:
         case Field::Color: *static_cast<uint32_t *>(to) = value; return true;
         default: return false;
     }
@@ -242,11 +244,6 @@ void addSettings(Json &json, const Settings &s) {
         else if (f.type == Field::Bool) json.add(f.name, fieldNumber(s, f) != 0);
         else json.add(f.name, (int)fieldNumber(s, f));
     }
-}
-
-const char *pictureText(const Settings &s, int number) {
-    const char *const all[] = {s.picture1, s.picture2, s.picture3, s.picture4};
-    return all[number & 3];
 }
 
 bool isFavorite(const Settings &s, int effect) {

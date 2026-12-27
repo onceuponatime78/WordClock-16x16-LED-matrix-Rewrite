@@ -141,15 +141,6 @@ void drawIcon(Overlay &to, int icon, uint32_t ms) {
             if (i > SIZE * 2 && scatter(i, ms / 500) % 3 == 0) to.color[i] = 0xffffff;
 }
 
-bool validPicture(const std::string &pixels) {
-    return pixels.empty() || (pixels.size() == PICTURE_PIXELS && pixels.find_first_not_of("0123456789abcdef") == std::string::npos);
-}
-
-void drawPicture(Overlay &to, const char *pixels) {
-    to.fill(0, 255);
-    for (int i = 0; i < PICTURE_PIXELS && pixels[i]; i++) to.color[i] = PAINTS[std::max(0, digit(pixels[i]))];
-}
-
 // ---------------------------------------------------------------- moon
 
 double moonPhase(double days) {

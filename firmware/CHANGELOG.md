@@ -4,6 +4,16 @@ This firmware has its own version numbers. They have nothing to do with the V1 t
 The last number stands for corrections, the middle one for new functions, the first one for changes after which the
 clock has to be set up again.
 
+## 1.9.0
+
+- Online update: *Settings → Firmware* shows whether there is a newer version, and the clock downloads and installs it with one
+  click. If you switch it on, the clock looks once a day. Home Assistant shows the new version too and can start the update
+- Your own pictures in all colours instead of 16, and as films: up to 42 pictures one after the other, drawn by yourself, from
+  several images or from an animated GIF. The pictures you already have are kept
+- Schedule: at the times and on the days you choose, the clock changes the effect, the colour of the words or switches the display on or off
+- The free memory shown under *Firmware* now only counts what the clock can use for everything
+- There was no version 1.8.0
+
 ## 1.7.0
 
 Everything new is off at first.

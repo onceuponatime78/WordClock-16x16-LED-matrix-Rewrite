@@ -12,6 +12,10 @@ public:
     bool save(const Settings &current);  // false: the flash did not take everything
     void erase();
 
+    // Settings of older versions that this one does not have any more
+    std::string old(const char *name);  // a text, empty = there is none
+    void forgetOld(const char *name);
+
 private:
     Settings saved;
     uint32_t changedAt = 0, firstChangeAt = 0;

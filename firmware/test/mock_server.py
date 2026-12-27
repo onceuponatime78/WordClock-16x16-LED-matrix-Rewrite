@@ -31,6 +31,7 @@ options.add_argument("--password", default="", help="web password")
 options.add_argument("--set", default="", help="settings, for example 'plate=1&fx=on'")
 options.add_argument("--weather", type=int, default=0, help="weather code of the WMO, for example 61 = rain, 73 = snow, 95 = thunderstorm")
 options.add_argument("--date", type=date.fromisoformat, help="for example 2026-12-31")
+options.add_argument("--new-version", default="", help="that GitHub has, for example 9.9.0")
 options.add_argument("--temperature", type=float, default=6.4, help="outside, in degrees Celsius")
 options = options.parse_args()
 
@@ -42,7 +43,7 @@ def build_core():
     library = ROOT / "lib" / "wled_fx" / "src"
     folders = [HERE / "host", ROOT / "src", library]
     headers = max(path.stat().st_mtime for folder in folders for path in folder.rglob("*.h"))
-    names = ("plates", "font", "settings", "reminders", "sun", "renderer", "text_tools", "animation", "acts", "led_colors", "pictures", "scores", "comments", "games")
+    names = ("plates", "font", "settings", "reminders", "sun", "renderer", "text_tools", "animation", "acts", "led_colors", "pictures", "scores", "comments", "games", "films", "schedule")
     sources = [HERE / "mock_core.cpp", *(ROOT / "src" / f"{name}.cpp" for name in names), *library.rglob("*.cpp")]
 
     def compile_file(source):
@@ -84,6 +85,9 @@ class Clock:
         self.scan_until = 0
         self.timer = 0
         self.mqtt_password = False
+        self.films = {}
+        self.film_changes = 0
+        self.update = {"status": "", "newer": False, "percent": -1}
         if options.set:
             self.command("set " + options.set)
 
@@ -92,6 +96,39 @@ class Clock:
             self.core.stdin.write(line + "\n")
             self.core.stdin.flush()
             return self.core.stdout.readline().rstrip("\n")
+
+    def set_film(self, number, data):
+        if number not in ("1", "2", "3", "4"):
+            return False
+        if data and (data[:4] != b"WCF1" or not 1 <= data[4] <= 42 or len(data) != 256 + 768 * data[4]):
+            return False
+        self.films.pop(number, None)
+        if data:
+            self.films[number] = data
+        self.film_changes += 1
+        self.revision += 1
+        self.command(f"film {number} {data.hex()}")
+        return True
+
+    def find_update(self, install):
+        def step(status, percent=-1):
+            self.update.update(status=status, percent=percent)
+            self.revision += 1
+
+        def run():
+            step("searching")
+            time.sleep(1)
+            if not options.new_version:
+                return step("failed")
+            self.update.update(newer=options.new_version != "mock", version=options.new_version, notes="- Something new\n- Something better")
+            if not install:
+                return step("ok")
+            for percent in range(0, 101, 10):
+                step("loading", percent)
+                time.sleep(0.3)
+            step("restart")
+
+        threading.Thread(target=run, daemon=True).start()
 
     def temperature(self):
         settings = json.loads(self.command("settings"))
@@ -131,7 +168,9 @@ class Clock:
                 "hasMqttPassword": self.mqtt_password,
                 "network": network, "wifiResult": self.wifi_result, "address": "192.168.4.1" if network != "online" else "192.168.1.42",
                 "ssid": self.ssid, "signal": -58, "scanning": time.monotonic() < self.scan_until,
-                "hasPassword": bool(self.password), "hasApPassword": False, "uptime": int(time.monotonic() - self.start), "memory": 143210, "memoryLow": 90000, "memoryBlock": 60000, "restartReason": 1, "crash": True,
+                "hasPassword": bool(self.password), "hasApPassword": False, "uptime": int(time.monotonic() - self.start), "memory": 143210, "memoryLow": 90000, "memoryBlock": 60000, "restartReason": 1, "crash": False,
+                "films": [self.films[n][4] if n in self.films else 0 for n in "1234"], "filmChanges": self.film_changes,
+                "update": self.update["status"], "latest": self.update.get("version", ""), "newer": self.update["newer"],
             },
             "networks": [
                 {"ssid": "Zuhause", "signal": -52, "open": False},
@@ -200,6 +239,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(401, {"error": "login"})
         if url.path == "/api/state":
             return self.answer(200, clock.state())
+        if url.path == "/api/film":
+            film = clock.films.get(dict(parse_qsl(url.query)).get("number"))
+            return self.answer(200, film, "application/octet-stream") if film else self.answer(404, {"error": "empty"})
+        if url.path == "/api/update":
+            return self.answer(200, clock.update)
         if url.path == "/api/crash":
             return self.answer(200, b"no real report", "application/octet-stream")
         if url.path == "/api/plates":
@@ -221,6 +265,11 @@ class Handler(BaseHTTPRequestHandler):
             if not clock.password or not self.allowed():
                 return self.answer(401, {"error": "login"})
             return self.answer(200, {}) if body[:1] == b"\xe9" else self.answer(400, {"error": "Wrong Magic Byte"})
+        if path == "/api/film":
+            if not self.allowed():
+                return self.answer(401, {"error": "login"})
+            good = clock.set_film(dict(parse_qsl(urlsplit(self.path).query)).get("number"), body)
+            return self.answer(200, {"changes": clock.film_changes}) if good else self.answer(400, {"error": "film"})
         params = dict(parse_qsl(urlsplit(self.path).query if path == "/api/key" else body.decode(), keep_blank_values=True))
         if path == "/api/login":
             if clock.password and params.get("password") != clock.password:
@@ -255,6 +304,8 @@ class Handler(BaseHTTPRequestHandler):
             wrong = clock.command(f"{path[5:]} {params.get('name') or params.get('text') or params.get('key', '')} {params.get('player', '')}".rstrip())
             if wrong:
                 return self.answer(400, {"error": wrong})
+        elif path in ("/api/update", "/api/update/check"):
+            clock.find_update(path == "/api/update")
         elif path == "/api/timer":
             clock.command("timer " + params["seconds"])
         elif path == "/api/dismiss":

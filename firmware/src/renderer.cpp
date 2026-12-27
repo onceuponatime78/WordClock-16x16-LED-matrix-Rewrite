@@ -652,7 +652,7 @@ bool Renderer::drawOverlay() {
     else if (mode == Mode::Act && act == Act::Image) {
         double latitude, longitude;
         if (isMoon(signal.icon)) drawMoon(overlay, moonPhase(days), parsePlace(settings.place, latitude, longitude) && latitude < 0);
-        else if (const int number = pictureOf(signal.icon); number >= 0) drawPicture(overlay, pictureText(settings, number));
+        else if (const int number = pictureOf(signal.icon); number >= 0) drawFilm(overlay, films ? films + number * FILM_PLACE : nullptr, ms);
         else drawIcon(overlay, signal.icon, ms);
     } else if (mode == Mode::Act && act == Act::Pet)
         drawPet(overlay, ms, night ? Mood::Asleep : bored ? Mood::Bored : !temperatureKnown ? Mood::Happy : degrees <= 0 ? Mood::Cold : degrees >= 28 ? Mood::Hot : Mood::Happy);

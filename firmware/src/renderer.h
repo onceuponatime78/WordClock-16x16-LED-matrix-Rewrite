@@ -54,6 +54,7 @@ public:
     void setBored(bool value) { bored = value; }                             // nobody has visited the page for a long time
     void setRain(int percent) { rain = percent; }                            // probability, -1 = not known
     void setEnergy(const Energy &values);
+    void setFilms(const uint8_t *all) { films = all; }  // see films.h; may change while the clock draws
     void startAct(Act wanted);         // None ends the one that runs
     void showSignal(const Signal &signal);  // several wait in a queue
     void showLetters(const std::string &text);  // all at once at random places
@@ -150,6 +151,7 @@ private:
     std::deque<Signal> signals;
     Signal signal{0, 0};
     Energy energy;
+    const uint8_t *films = nullptr;
     int rain = -1;
     double days = 0;  // since 1970, UTC, with the time of the day
     std::string finishedGame;

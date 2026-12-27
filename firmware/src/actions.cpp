@@ -5,11 +5,14 @@
 #include <stdlib.h>
 #include <strings.h>
 
+#include <algorithm>
 #include <memory>
 
 #include "animation.h"
+#include "film_store.h"
 #include "scores.h"
 #include "shared.h"
+#include "update_link.h"
 
 std::string applySettings(const Params &params, uint32_t *revision) {
     Lock lock(shared.mutex);
@@ -143,15 +146,18 @@ std::string showSignal(const Params &params) {
     if (command.value < 0) return "wrong value: icon";
     command.text = value(params, "text");
     if (command.text.size() > 500) return "wrong value: text";
-    int seconds = 6;
+    const uint8_t *film = nullptr;
+    if (const int number = pictureOf(command.value); number >= 0) {
+        film = storedFilm(number);
+        if (!filmCount(film)) return "this picture is empty";
+    }
+    int seconds = std::min(std::max<int>((filmMs(film) + 999) / 1000, 6), 60);  // the whole film, if nobody says how long
     if (findParam(params, "seconds") && !parseNumber(value(params, "seconds"), 1, MAX_SIGNAL_S, seconds)) return "wrong value: seconds";
     command.time = seconds;
     {
         Lock lock(shared.mutex);
         command.color = shared.settings.textColor;
         if (!shared.settings.on) return "display is off";
-        const int picture = pictureOf(command.value);
-        if (picture >= 0 && !*pictureText(shared.settings, picture)) return "this picture is empty";
     }
     if (findParam(params, "color") && !parseColor(value(params, "color"), command.color)) return "wrong value: color";
     return sendCommand(std::move(command)) ? "" : "busy";
@@ -256,6 +262,8 @@ std::string runAction(const std::string &action, const Params &params) {
     if (action == "game") return startGame(params);
     if (action == "key") return pressKey(params);
     if (action == "timer") return startTimer(params);
+    if (action == "update") return startUpdate(true) ? "" : "busy";
+    if (action == "update/check") return startUpdate(false) ? "" : "busy";
     if (action == "timer/off") return sendCommand({Command::Timer, 0}) ? "" : "busy";
     return UNKNOWN_ACTION;
 }

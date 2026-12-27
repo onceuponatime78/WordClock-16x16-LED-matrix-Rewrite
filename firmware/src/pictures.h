@@ -6,12 +6,10 @@
 #include <string>
 
 #include "acts.h"
+#include "films.h"
 
-// The 16 colours of all pictures; a pixel is one hex digit, 0 is dark. The page has the same list.
+// The 16 colours of the icons; a pixel is one hex digit, 0 is dark. The page has the same list.
 extern const uint32_t PAINTS[16];
-
-constexpr int PICTURES = 4;  // that the user can draw
-constexpr int PICTURE_PIXELS = SIZE * SIZE;
 
 // Icons come first, then the moon, then the pictures of the user: "picture1" ...
 int iconByName(const std::string &name);  // -1 = unknown
@@ -20,8 +18,6 @@ bool isMoon(int icon);
 int pictureOf(int icon);                  // 0..PICTURES-1, or -1 if it is not a picture of the user
 
 void drawIcon(Overlay &to, int icon, uint32_t ms);
-bool validPicture(const std::string &pixels);           // empty, or 256 hex digits
-void drawPicture(Overlay &to, const char *pixels);
 
 double moonPhase(double days);  // since 1970, UTC. 0 = new moon, 0.5 = full moon
 void drawMoon(Overlay &to, double phase, bool south);

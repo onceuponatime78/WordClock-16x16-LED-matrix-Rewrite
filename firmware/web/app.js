@@ -5,11 +5,12 @@
 
 const TEXTS = {
   de: {
+    schedule: 'Zeitplan', scheduleHint: 'Effekte und Farben nach der Uhrzeit', scheduleNote: 'Zu diesen Zeiten stellt sich die Uhr von selbst um, zum Beispiel morgens auf einen ruhigen Effekt und abends auf warmes Licht. Danach kannst du alles weiter von Hand ändern, bis der nächste Eintrag dran ist.', scheduleAdd: 'Eintrag hinzufügen', scheduleDisplay: 'Anzeige', scheduleEffect: 'Effekt', scheduleColor: 'Farbe der Wörter', scheduleKeep: 'Bleibt, wie sie ist', scheduleKeepEffect: 'Bleibt, wie er ist', scheduleOn: 'Einschalten', scheduleOff: 'Ausschalten', scheduleNoEffect: 'Kein Effekt', scheduleNewColor: 'Farbe ändern', scheduleBad: 'Wähle eine Zeit, mindestens einen Tag und mindestens eine Änderung.', scheduleSays: ['Anzeige aus', 'Anzeige an', 'Kein Effekt', 'Effekt {0}', 'neue Farbe'],
     wake: 'Lichtwecker', wakeHint: 'Sonnenaufgang vor dem Aufstehen', wakeNote: 'Vor der Weckzeit wird das Licht hinter den Wörtern langsam heller, von Dunkelrot bis Warmweiß. Es bleibt danach zehn Minuten an, zusammen mit dem Wort für Alarm, falls deine Frontplatte eins hat. Das geht auch bei ausgeschalteter Anzeige.', wakeOn: 'Mit Licht wecken', wakeTime: 'Weckzeit', wakeLight: 'Wird hell in', wakeBri: 'Helligkeit am Ende', wakeStop: 'Für heute beenden', wakeAt: 'Um {0}',
     energy: 'Energie', energyHint: 'Solarleistung, Hausakku und Auto', energyNote: 'Zeigt zwischendurch, wie viel die Sonne liefert und wie voll die Akkus sind. Die Werte schickt dein Smart Home: über MQTT erscheinen in Home Assistant die Felder Solar power, House battery und Car battery, oder über die Adresse unter Smart Home. Ohne neue Werte vergisst die Uhr die alten nach einer Stunde.', energyOn: 'Von selbst zeigen', energyEvery: 'Wie oft', energyNames: ['Solarleistung', 'Hausakku', 'Auto'], energyNone: 'Noch keine Werte', doEnergy: 'Energiewerte setzen',
     signals: 'Signale', signalsHint: 'Bild und Text für Ereignisse im Haus', signalsNote: 'Ein Bild erscheint, danach läuft der Text. Gedacht für Meldungen wie „Waschmaschine fertig“ aus Home Assistant. Mehrere Signale kommen nacheinander.', signalPick: 'Bild', signalText: 'Text, wenn du magst', signalTry: 'Auf der Uhr zeigen', signalUrl: 'Adresse für dieses Signal', signalMqtt: 'Oder als Text an das Feld „Signal“ in Home Assistant',
     signalNames: 'Waschmaschine|Klingel|Fenster|Tür|Post|Telefon|Auto|Akku|Sonne|Regenschirm|Wasser|Feuer|Warnung|Müll|Kaffee|Erledigt|Stern|Torte|Herz|Osterei|Kürbis|Tannenbaum|Mond',
-    pictures: 'Eigene Bilder', picturesHint: 'Mit dem Finger malen, auf der Uhr zeigen', picturesNote: 'Male mit dem Finger oder der Maus. Während das Bild auf der Uhr zu sehen ist, malst du dort live mit. Es wird von selbst gespeichert.', pictureNumber: 'Bild {0}', pictureCanvas: 'Malfläche mit 16 mal 16 Punkten. Pfeiltasten bewegen den Stift, die Leertaste malt.', pictureShow: 'Auf der Uhr zeigen', pictureEnd: 'Uhrzeit zeigen', pictureClear: 'Leeren', pictureClearAsk: 'Dieses Bild löschen?', pictureEmpty: 'Male zuerst etwas.', pictureLoad: 'Bild hochladen', pictureLoadNote: 'Dein Browser rechnet das Bild auf 16 × 16 Punkte und 16 Farben um. Am besten wirken einfache Motive wie Logos, Symbole und Pixelbilder. Danach kannst du es weiter bearbeiten.', pictureReplace: 'Das gemalte Bild ersetzen?', pictureReplaceYes: 'Ersetzen', pictureBad: 'Dieses Bild kann der Browser nicht öffnen.', pictureBlank: 'Von diesem Bild bleibt nichts übrig.', pictureWhole: 'Ganzes Bild', pictureWholeHint: 'Sonst wird die Mitte quadratisch ausgeschnitten', pictureNoBack: 'Hintergrund weglassen', pictureNoBackHint: 'Die einfarbige Fläche am Rand bleibt dunkel', pictureLong: 'So lange', lengths: [[10, '10 Sekunden'], [60, '1 Minute'], [600, '10 Minuten'], [3600, '1 Stunde']], eraser: 'Radierer', paintNames: 'Radierer|Weiß|Grau|Rot|Orange|Gelb|Hellgrün|Grün|Türkis|Hellblau|Blau|Violett|Rosa|Braun|Dunkelgrau|Haut',
+    pictures: 'Eigene Bilder', picturesHint: 'Malen, Fotos und kleine Filme', picturesNote: 'Male mit dem Finger oder der Maus, oder lade ein Bild oder GIF hoch. Während das Bild auf der Uhr zu sehen ist, malst du dort mit. Es wird von selbst gespeichert.', pictureNumber: 'Bild {0}', pictureCanvas: 'Malfläche mit 16 mal 16 Punkten. Pfeiltasten bewegen den Stift, die Leertaste malt.', pictureShow: 'Auf der Uhr zeigen', pictureEnd: 'Uhrzeit zeigen', pictureClear: 'Leeren', pictureClearAsk: 'Dieses Bild löschen?', pictureEmpty: 'Male zuerst etwas.', pictureLoad: 'Bilder oder GIF hochladen', pictureLoadNote: 'Dein Browser rechnet alles auf 16 × 16 Punkte um. Am besten wirken Motive mit wenigen, großen Formen. Mehrere Bilder oder ein animiertes GIF werden zu einem Film mit höchstens 42 Bildern.', pictureReplace: 'Das jetzige Bild ersetzen?', pictureReplaceYes: 'Ersetzen', pictureBad: 'Dieses Bild kann der Browser nicht öffnen.', pictureBlank: 'Von diesem Bild bleibt nichts übrig.', pictureWhole: 'Ganzes Bild', pictureWholeHint: 'Sonst wird die Mitte quadratisch ausgeschnitten', pictureNoBack: 'Hintergrund weglassen', pictureNoBackHint: 'Die einfarbige Fläche am Rand bleibt dunkel', plainColors: 'Nur Grundfarben', plainColorsHint: 'Klarer bei Logos und Symbolen', ownColor: 'Eigene Farbe', filmPictures: 'Bilder des Films', filmPicture: 'Bild {0} von {1}', filmAdd: 'Bild anfügen', filmRemove: 'Dieses Bild entfernen', filmTime: 'Zeit pro Bild', filmFull: 'Mehr als 42 Bilder passen nicht.', filmThinned: 'Das GIF hat {0} Bilder. 42 davon sind geblieben, das Tempo stimmt weiterhin.', filmFailed: 'Das Bild konnte nicht gespeichert werden.', pictureLong: 'So lange', lengths: [[10, '10 Sekunden'], [60, '1 Minute'], [600, '10 Minuten'], [3600, '1 Stunde']], eraser: 'Radierer', paintNames: 'Radierer|Weiß|Grau|Rot|Orange|Gelb|Hellgrün|Grün|Türkis|Hellblau|Blau|Violett|Rosa|Braun|Dunkelgrau|Haut',
     quiz: 'Wörterrätsel', quizHint: 'Buchstaben auf der Uhr, das Wort rätst du hier', quizNote: 'Die Uhr zeigt alle Buchstaben eines Wortes, aber durcheinander. Welches Wort ist es?', quizNew: 'Neues Wort', quizGuess: 'Dein Tipp', quizCheck: 'Prüfen', quizHelp: 'Tipp geben', quizGive: 'Auflösen', quizRight: 'Richtig! Es war {0}.', quizWrong: 'Leider nicht. Versuch es noch einmal.', quizWas: 'Es war {0}.', quizStart: 'beginnt mit {0}', quizLength: '{0} Buchstaben', quizScore: 'Gelöst: {0}',
     quizWords: 'APFEL AUGE BANANE BAUM BIRNE BLUME BRILLE BROT BUCH DACH ELEFANT ENTE ESEL FEDER FENSTER FEUER FISCH FLASCHE GABEL GARTEN GELD GITARRE HAMMER HAND HASE HAUS HERBST HIMMEL HUND IGEL INSEL KATZE KERZE KIRSCHE KUCHEN LAMPE LEITER LICHT LINEAL MAUS MESSER MOND NASE NEBEL OMA PFERD PILZ REGEN REISE RING ROSE SCHIFF SCHNEE SCHULE SEIFE SOMMER SONNE SPIEGEL STERN STUHL TASSE TIGER TISCH TOMATE UHR VOGEL WAGEN WALD WASSER WINTER WOLKE ZEBRA ZITRONE ZUCKER ZUG ZWIEBEL',
     oracle: 'Orakel', oracleHint: 'Ja, nein oder vielleicht', oracleNote: 'Stell eine Frage, die man mit Ja oder Nein beantworten kann. Deine Frage bleibt auf diesem Gerät, die Antwort kommt auf der Uhr.', oracleQuestion: 'Deine Frage', oracleAsk: 'Orakel befragen', oracleLook: 'Schau auf die Uhr …',
@@ -59,16 +60,17 @@ const TEXTS = {
     trying: 'Die Uhr meldet sich im WLAN an. Das dauert bis zu 25 Sekunden.', connected: 'Geschafft. Die Uhr ist jetzt im WLAN „{0}“ und hat die Adresse {1}. Verbinde auch dein Telefon wieder mit diesem WLAN.', openClock: 'Uhr öffnen', wrongPassword: 'Das Passwort passt nicht zu diesem WLAN. Bitte prüfe es und versuche es noch einmal.', notfound: 'Dieses WLAN ist nicht erreichbar. Die Uhr kann nur 2,4 GHz empfangen.', failed: 'Die Verbindung ist nicht zustande gekommen. Bitte versuche es noch einmal.',
     offlineTitle: 'Ohne Router', offlineNote: 'Die Uhr öffnet ihr eigenes WLAN „WordClock“. Die Zeit übernimmt sie von dem Gerät, das diese Seite öffnet.', offlineOn: 'Eigenes WLAN verwenden', offlinePassword: 'Passwort für das eigene WLAN', optional: 'Leer lassen für ein offenes WLAN, sonst 8 bis 63 Zeichen', offlineAsk: 'Die Uhr verlässt jetzt dein WLAN. Verbinde dich danach mit dem WLAN „WordClock“ und öffne http://192.168.4.1.', offlineStart: 'Umstellen', offlineEnd: 'Wieder mit dem Router verbinden', timeSet: 'Uhrzeit von diesem Gerät übernehmen', timeDone: 'Uhrzeit übernommen',
     securityNote: 'Schützt diese Seite. Ohne Passwort kann jeder im WLAN die Uhr einstellen. Das Passwort wird ohne Verschlüsselung übertragen, nimm also eins, das du sonst nicht benutzt.', oldPassword: 'Bisheriges Passwort', newPassword: 'Neues Passwort', passwordLength: '8 bis 64 Zeichen', save: 'Speichern', removePassword: 'Passwort entfernen', logout: 'Abmelden', saved: 'Gespeichert', forgotten: 'Vergessen? Halte die BOOT-Taste an der Platine 10 Sekunden gedrückt, bis die Uhr grün leuchtet.', login: 'Anmelden', password: 'Passwort', badPassword: 'Das Passwort stimmt nicht.', wait: 'Zu viele Versuche. Bitte warte einen Moment.',
-    firmwareNote: 'Wähle die Datei firmware.bin. Die Uhr prüft sie und behält die alte Firmware, wenn etwas nicht stimmt.', firmwareLocked: 'Setze zuerst ein Passwort. Ohne Passwort könnte jeder im WLAN eine fremde Firmware einspielen.', setPassword: 'Passwort setzen', chooseFile: 'Datei', upload: 'Hochladen', uploading: 'Wird übertragen: {0} %', uploadDone: 'Fertig. Die Uhr startet mit der neuen Firmware.', uploadFailed: 'Die Datei wurde nicht angenommen ({0}). Die alte Firmware läuft weiter.', version: 'Version', uptime: 'Läuft seit', memory: 'Freier Speicher', hours: '{0} h {1} min',
+    firmwareNote: 'Oder wähle selbst eine Datei, zum Beispiel wordclock-…-update.bin. Die Uhr prüft sie und behält die alte Firmware, wenn etwas nicht stimmt.', updateNote: 'Die Uhr fragt bei GitHub nach der neuesten Version, wenn du diese Seite öffnest. Installiert wird nur, wenn du es auslöst.', updateSearch: 'Suche nach einer neuen Version …', updateNone: 'Du hast die neueste Version.', updateNew: 'Version {0} ist da', updateFailed: 'Die Uhr kann GitHub nicht erreichen. Hat sie Internet?', updateAgain: 'Erneut suchen', updateBroken: 'Das hat nicht geklappt. Die alte Firmware läuft weiter.', updateDaily: 'Jeden Tag nach neuen Versionen suchen', updateDailyHint: 'Auch für Home Assistant: dort kannst du das Update dann starten', updateInstall: 'Jetzt installieren', updateNews: 'Was ist neu? (Englisch)', updateLoad: 'Version {0} wird geladen und geprüft: {1} %', updateRestart: 'Fertig. Die Uhr startet neu, dann lädt diese Seite von selbst neu. Lass die Uhr noch eine halbe Minute am Strom.', firmwareLocked: 'Setze zuerst ein Passwort. Ohne Passwort könnte jeder im WLAN eine fremde Firmware einspielen.', setPassword: 'Passwort setzen', chooseFile: 'Datei', upload: 'Hochladen', uploading: 'Wird übertragen: {0} %', uploadDone: 'Fertig. Die Uhr startet mit der neuen Firmware.', uploadFailed: 'Die Datei wurde nicht angenommen ({0}). Die alte Firmware läuft weiter.', version: 'Version', uptime: 'Läuft seit', memory: 'Freier Speicher', hours: '{0} h {1} min',
     originTitle: 'Herkunft', origin: 'Die WordClock 16×16 ist ein Projekt von AWSW: Gehäuse, Frontplatten und der ursprüngliche Programmcode von 2023 stammen von dort. Diese Firmware baut auf diesem Code auf und ist unabhängig entstanden.', licenceTitle: 'Lizenz', licence: 'Freie Software unter der GNU General Public License Version 3, ohne jede Gewährleistung.', parts: 'Verwendete Software',
     lost: 'Keine Verbindung zur Uhr. Neuer Versuch läuft …', refused: 'Die Uhr hat das nicht angenommen: {0}', loading: 'Wird geladen …',
   },
   en: {
+    schedule: 'Schedule', scheduleHint: 'Effects and colours by the time of day', scheduleNote: 'At these times the clock changes by itself, for example to a calm effect in the morning and to warm light in the evening. After that you can still change everything by hand, until it is the turn of the next entry.', scheduleAdd: 'Add an entry', scheduleDisplay: 'Display', scheduleEffect: 'Effect', scheduleColor: 'Colour of the words', scheduleKeep: 'Stays as it is', scheduleKeepEffect: 'Stays as it is', scheduleOn: 'Switch on', scheduleOff: 'Switch off', scheduleNoEffect: 'No effect', scheduleNewColor: 'Change the colour', scheduleBad: 'Choose a time, at least one day and at least one change.', scheduleSays: ['Display off', 'Display on', 'No effect', 'Effect {0}', 'new colour'],
     wake: 'Wake-up light', wakeHint: 'A sunrise before you get up', wakeNote: 'Before the wake-up time the light behind the words slowly grows, from deep red to warm white. It stays on for ten minutes afterwards, together with the word for alarm if your front plate has one. This also works with the display switched off.', wakeOn: 'Wake me with light', wakeTime: 'Wake-up time', wakeLight: 'Gets bright within', wakeBri: 'Brightness at the end', wakeStop: 'End it for today', wakeAt: 'At {0}',
     energy: 'Energy', energyHint: 'Solar power, house battery and car', energyNote: 'Shows now and then how much the sun delivers and how full the batteries are. Your smart home sends the values: with MQTT, Home Assistant gets the fields Solar power, House battery and Car battery, or use the address under Smart home. Without new values the clock forgets the old ones after an hour.', energyOn: 'Show by itself', energyEvery: 'How often', energyNames: ['Solar power', 'House battery', 'Car'], energyNone: 'No values yet', doEnergy: 'Set the energy values',
     signals: 'Signals', signalsHint: 'Picture and text for events at home', signalsNote: 'A picture appears, then the text scrolls. Made for messages such as “washing machine done” from Home Assistant. Several signals come one after the other.', signalPick: 'Picture', signalText: 'Text, if you like', signalTry: 'Show on the clock', signalUrl: 'Address for this signal', signalMqtt: 'Or as text for the field “Signal” in Home Assistant',
     signalNames: 'Washing machine|Doorbell|Window|Door|Mail|Phone|Car|Battery|Sun|Umbrella|Water|Fire|Warning|Trash|Coffee|Done|Star|Cake|Heart|Easter egg|Pumpkin|Christmas tree|Moon',
-    pictures: 'Your pictures', picturesHint: 'Draw with a finger, show on the clock', picturesNote: 'Draw with a finger or the mouse. While the picture is on the clock, you draw there live. It is saved by itself.', pictureNumber: 'Picture {0}', pictureCanvas: 'Canvas with 16 by 16 dots. The arrow keys move the pen, the space bar draws.', pictureShow: 'Show on the clock', pictureEnd: 'Show the time', pictureClear: 'Clear', pictureClearAsk: 'Delete this picture?', pictureEmpty: 'Draw something first.', pictureLoad: 'Upload an image', pictureLoadNote: 'Your browser turns the image into 16 × 16 dots and 16 colours. Simple subjects such as logos, symbols and pixel art look best. You can edit it afterwards.', pictureReplace: 'Replace the picture you have drawn?', pictureReplaceYes: 'Replace', pictureBad: 'The browser cannot open this image.', pictureBlank: 'Nothing is left of this image.', pictureWhole: 'Whole image', pictureWholeHint: 'Otherwise the middle is cut out as a square', pictureNoBack: 'Leave out the background', pictureNoBackHint: 'The plain area at the edge stays dark', pictureLong: 'For', lengths: [[10, '10 seconds'], [60, '1 minute'], [600, '10 minutes'], [3600, '1 hour']], eraser: 'Eraser', paintNames: 'Eraser|White|Grey|Red|Orange|Yellow|Light green|Green|Turquoise|Light blue|Blue|Purple|Pink|Brown|Dark grey|Skin',
+    pictures: 'Your pictures', picturesHint: 'Drawings, photos and little films', picturesNote: 'Draw with a finger or the mouse, or upload an image or GIF. While the picture is on the clock, your strokes appear there. It is saved by itself.', pictureNumber: 'Picture {0}', pictureCanvas: 'Canvas with 16 by 16 dots. The arrow keys move the pen, the space bar draws.', pictureShow: 'Show on the clock', pictureEnd: 'Show the time', pictureClear: 'Clear', pictureClearAsk: 'Delete this picture?', pictureEmpty: 'Draw something first.', pictureLoad: 'Upload images or a GIF', pictureLoadNote: 'Your browser turns everything into 16 × 16 dots. Subjects with few, large shapes look best. Several images or an animated GIF become a film of up to 42 pictures.', pictureReplace: 'Replace the present picture?', pictureReplaceYes: 'Replace', pictureBad: 'The browser cannot open this image.', pictureBlank: 'Nothing is left of this image.', pictureWhole: 'Whole image', pictureWholeHint: 'Otherwise the middle is cut out as a square', pictureNoBack: 'Leave out the background', pictureNoBackHint: 'The plain area at the edge stays dark', plainColors: 'Basic colours only', plainColorsHint: 'Clearer for logos and symbols', ownColor: 'Your own colour', filmPictures: 'Pictures of the film', filmPicture: 'Picture {0} of {1}', filmAdd: 'Add a picture', filmRemove: 'Remove this picture', filmTime: 'Time per picture', filmFull: 'There is no room for more than 42 pictures.', filmThinned: 'The GIF has {0} pictures. 42 of them are left, the speed is the same.', filmFailed: 'The picture could not be saved.', pictureLong: 'For', lengths: [[10, '10 seconds'], [60, '1 minute'], [600, '10 minutes'], [3600, '1 hour']], eraser: 'Eraser', paintNames: 'Eraser|White|Grey|Red|Orange|Yellow|Light green|Green|Turquoise|Light blue|Blue|Purple|Pink|Brown|Dark grey|Skin',
     quiz: 'Word quiz', quizHint: 'Letters on the clock, guess the word here', quizNote: 'The clock shows all letters of a word, but scrambled. Which word is it?', quizNew: 'New word', quizGuess: 'Your guess', quizCheck: 'Check', quizHelp: 'Give me a hint', quizGive: 'Solve it', quizRight: 'Right! It was {0}.', quizWrong: 'Not quite. Try again.', quizWas: 'It was {0}.', quizStart: 'starts with {0}', quizLength: '{0} letters', quizScore: 'Solved: {0}',
     quizWords: 'APPLE AUTUMN BANANA BEACH BIRD BOTTLE BREAD BRIDGE BUTTER CANDLE CASTLE CHAIR CHERRY CIRCLE CLOUD COFFEE DRAGON EAGLE ELEPHANT FEATHER FINGER FIRE FLOWER FOREST GARDEN GHOST GIRAFFE GUITAR HAMMER HONEY HORSE HOUSE ISLAND KITCHEN LADDER LEMON LETTER LION MIRROR MONKEY MOON MOUNTAIN MOUSE NEEDLE OCEAN ORANGE PENCIL PEPPER PIRATE PLANET POCKET RABBIT RAINBOW RIVER ROBOT ROCKET SCHOOL SILVER SNOW SPIDER SPOON SPRING STAR STREET SUGAR SUMMER TABLE TIGER TOMATO TRAIN TURTLE UMBRELLA VIOLIN WATER WINDOW WINTER',
     oracle: 'Magic ball', oracleHint: 'Yes, no or maybe', oracleNote: 'Ask a question that can be answered with yes or no. Your question stays on this device, the answer comes on the clock.', oracleQuestion: 'Your question', oracleAsk: 'Ask the magic ball', oracleLook: 'Look at the clock …',
@@ -118,7 +120,7 @@ const TEXTS = {
     trying: 'The clock is joining the WiFi. This takes up to 25 seconds.', connected: 'Done. The clock is now in the WiFi “{0}” at the address {1}. Connect your phone to that WiFi again, too.', openClock: 'Open the clock', wrongPassword: 'The password does not fit this WiFi. Please check it and try again.', notfound: 'This WiFi cannot be reached. The clock receives 2.4 GHz only.', failed: 'The connection could not be made. Please try again.',
     offlineTitle: 'Without a router', offlineNote: 'The clock opens its own WiFi “WordClock”. It takes the time from the device that opens this page.', offlineOn: 'Use its own WiFi', offlinePassword: 'Password for its own WiFi', optional: 'Leave empty for an open WiFi, otherwise 8 to 63 characters', offlineAsk: 'The clock now leaves your WiFi. Then join the WiFi “WordClock” and open http://192.168.4.1.', offlineStart: 'Switch over', offlineEnd: 'Connect to the router again', timeSet: 'Take the time from this device', timeDone: 'Time is set',
     securityNote: 'Protects this page. Without a password everybody in the WiFi can change the clock. The password is sent without encryption, so choose one that you use nowhere else.', oldPassword: 'Current password', newPassword: 'New password', passwordLength: '8 to 64 characters', save: 'Save', removePassword: 'Remove password', logout: 'Sign out', saved: 'Saved', forgotten: 'Forgotten? Hold the BOOT button on the board for 10 seconds until the clock turns green.', login: 'Sign in', password: 'Password', badPassword: 'That password is not correct.', wait: 'Too many attempts. Please wait a moment.',
-    firmwareNote: 'Choose the file firmware.bin. The clock checks it and keeps the old firmware if something is wrong.', firmwareLocked: 'Set a password first. Without one, everybody in the WiFi could install a foreign firmware.', setPassword: 'Set a password', chooseFile: 'File', upload: 'Upload', uploading: 'Uploading: {0} %', uploadDone: 'Done. The clock is starting the new firmware.', uploadFailed: 'The file was not accepted ({0}). The old firmware keeps running.', version: 'Version', uptime: 'Running for', memory: 'Free memory', hours: '{0} h {1} min',
+    firmwareNote: 'Or choose a file yourself, for example wordclock-…-update.bin. The clock checks it and keeps the old firmware if something is wrong.', updateNote: 'When you open this page, the clock asks GitHub for the latest version. Nothing is installed unless you start it.', updateSearch: 'Looking for a new version …', updateNone: 'You have the latest version.', updateNew: 'Version {0} is available', updateFailed: 'The clock cannot reach GitHub. Is it online?', updateAgain: 'Search again', updateBroken: 'That did not work. The old firmware keeps running.', updateDaily: 'Look for new versions every day', updateDailyHint: 'Also for Home Assistant, where you can start the update then', updateInstall: 'Install now', updateNews: 'What is new?', updateLoad: 'Loading and checking version {0}: {1} %', updateRestart: 'Done. The clock restarts, then this page reloads by itself. Keep the clock powered for another half a minute.', firmwareLocked: 'Set a password first. Without one, everybody in the WiFi could install a foreign firmware.', setPassword: 'Set a password', chooseFile: 'File', upload: 'Upload', uploading: 'Uploading: {0} %', uploadDone: 'Done. The clock is starting the new firmware.', uploadFailed: 'The file was not accepted ({0}). The old firmware keeps running.', version: 'Version', uptime: 'Running for', memory: 'Free memory', hours: '{0} h {1} min',
     originTitle: 'Origin', origin: 'The WordClock 16×16 is a project by AWSW: the case, the front plates and the original code of 2023 come from there. This firmware builds on that code and was made independently.', licenceTitle: 'Licence', licence: 'Free software under the GNU General Public License version 3, without any warranty.', parts: 'Software used',
     lost: 'No connection to the clock. Trying again …', refused: 'The clock did not accept this: {0}', loading: 'Loading …',
   },
@@ -176,6 +178,7 @@ const ICONS = {
   games: 'M7 8h10a5 5 0 0 1 0 10c-2 0-2.500-2-5-2s-3 2-5 2A5 5 0 0 1 7 8zM8 11v4M6 13h4M16 12h.01M18 14h.01', moody: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5', up: 'M5 15l7-7 7 7', down: 'M5 9l7 7 7-7', turn: 'M19 12a7 7 0 1 1-2-5M19 4v4h-4', drop: 'M12 4v11M7 11l5 5 5-5M5 20h14',
   wake: 'M4 18h16M7 18a5 5 0 0 1 10 0M12 4v5M9.500 6.500 12 4l2.500 2.500M4.500 11.500l1.500 1.500M19.500 11.500 18 13', energy: 'M13 3 6 13.500h5L10.500 21 18 10h-5.500z', signals: 'M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10.500 21h3', pictures: 'M4 20c3 0 4-1 4-3a2.500 2.500 0 0 1 5 0c0 3-4 3.500-9 3zM11.500 14.500 19 5l1.500 1.500-8 9',
   quiz: 'M4 4h7v7H4zM13 13h7v7h-7zM15 5h5M17.500 5v6M5 20l2.500-6 2.500 6M6 18h3', oracle: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM8.500 9.500a4 4 0 0 1 3-2',
+  schedule: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.500V12l3 2', plus: 'M12 5v14M5 12h14',
   erase: 'M9 19h11M5 14l8-9 6 5-8 9H9z',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h3', star: 'M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z',
 };
@@ -219,8 +222,9 @@ let lineOfRequests = Promise.resolve();
 let lineOfKeys = Promise.resolve();
 function api(path, data) {
   const run = async () => {
-    const options = { signal: AbortSignal.timeout(path === '/api/password' || path === '/api/login' ? 15000 : 6000) };
-    if (data) Object.assign(options, { method: 'POST', headers: { 'X-WordClock': '1', 'Content-Type': 'application/octet-stream' }, body: new URLSearchParams(data).toString() });
+    const slow = ['/api/password', '/api/login', '/api/film'].includes(path.split('?')[0]);
+    const options = { signal: AbortSignal.timeout(slow ? 15000 : 6000) };
+    if (data) Object.assign(options, { method: 'POST', headers: { 'X-WordClock': '1', 'Content-Type': 'application/octet-stream' }, body: data instanceof Uint8Array ? data : new URLSearchParams(data).toString() });
     const response = await fetch(path, options);
     if (response.ok) return response;
     const answer = await response.json().catch(() => ({}));
@@ -271,6 +275,7 @@ async function sendPending() {
 async function loadState() {
   try {
     const fresh = await (await api('/api/state')).json();
+    if (state && state.status.version !== fresh.status.version) return location.reload();  // another firmware brings another page
     Object.assign(fresh.settings, pending);
     state = fresh;
     state.loaded = Date.now();
@@ -620,7 +625,8 @@ const HINTS = {
   animation: () => state.settings.fx ? (effectName(state.status.effect) || t('on')) : t('animationHint'),
   wifi: networkText,
   security: () => t(state.status.hasPassword ? 'isSet' : 'notSet'),
-  firmware: () => `${t('version')} ${state.status.version}`,
+  firmware: () => state.status.newer ? t('updateNew', state.status.latest) : `${t('version')} ${state.status.version}`,
+  schedule: () => { const count = plans().length; return count ? t('entries')[count === 1 ? 0 : 1].replace('{0}', count) : t('scheduleHint'); },
   about: () => 'AWSW, GPL-3.0',
 };
 
@@ -659,7 +665,7 @@ function homePage() {
     slider({ label: t('brightness'), max: state.maxBrightness, format: percent, get: () => state.settings[current()], change: value => set({ [current()]: value }) }),
     limitNotice(),
     group(t('extraWords'), words),
-    linkList(['colors', 'animation', 'words', 'calendar', 'timer', 'wake', 'weather', 'energy', 'text', 'fun', 'smart', 'settings']),
+    linkList(['colors', 'animation', 'words', 'schedule', 'calendar', 'timer', 'wake', 'weather', 'energy', 'text', 'fun', 'smart', 'settings']),
   ];
 }
 
@@ -746,6 +752,10 @@ function effectControls(info) {
   };
 }
 
+function loadEffects() {
+  if (!effects) api('/api/effects').then(response => response.json()).then(data => { effects = data; sync(); }).catch(() => toast(t('lost')));
+}
+
 function animationPage() {
   const list = h('div', { class: 'list', role: 'radiogroup', 'aria-label': t('effect') }), adjust = h('div', { class: 'group' });
   const search = h('input', { class: 'input', type: 'search', placeholder: t('search'), 'aria-label': t('search'), oninput: filter });
@@ -803,7 +813,7 @@ function animationPage() {
     for (const update of added) { update.adjust = true; update(); }
   });
 
-  if (!effects) api('/api/effects').then(response => response.json()).then(data => { effects = data; sync(); }).catch(() => toast(t('lost')));
+  loadEffects();
   return [
     rows(toggle('fx', t('fxOn'))),
     group(t('effect'), running, choice, search, effects ? '' : live(note(t('loading')), element => { element.hidden = !!effects; }), list, empty),
@@ -1122,6 +1132,84 @@ function moodyPage() {
   return [note(t('moodyNote')), rows(toggle('moody', t('moodyOn'))), list, fill, form];
 }
 
+/* The schedule, stored as text: see src/schedule.h */
+const plans = () => state.settings.schedule.split(';').filter(Boolean).map(entry => {
+  const [days, minute, display, effect, color] = entry.split(',');
+  return { days: +days, minute: +minute, display, effect, color: color && `#${color}` };
+});
+
+function schedulePage() {
+  const list = h('div', { class: 'rows' }), form = h('form', { class: 'group', hidden: true });
+  const describe = ({ display, effect, color }) => {
+    const says = t('scheduleSays');
+    return [display && says[+display], effect && (effect === 'off' ? says[2] : says[3].replace('{0}', effectName(+effect) || effect)), color && says[4]].filter(Boolean).join(', ');
+  };
+  let shown;
+  live(list, () => {
+    const key = `${state.settings.schedule}|${!!effects}`;
+    if (key === shown) return;
+    shown = key;
+    list.replaceChildren(...plans().map((entry, i) => {
+      const dot = entry.color && h('i', { class: 'dot' });
+      if (dot) dot.style.setProperty('--c', entry.color);
+      return h('button', { type: 'button', class: 'row entry', onclick: () => open(entry, i) },
+        h('span', {}, `${clockText(entry.minute)}  ${describe(entry)}`, h('small', {}, daysText(entry.days))), dot, icon('next'));
+    }));
+    list.hidden = !list.children.length;
+  });
+  function save(entries) {
+    entries.sort((a, b) => a.minute - b.minute);
+    const text = entries.map(({ days, minute, display, effect, color }) => [days, minute, display, effect, color.slice(1)].join(',')).join(';');
+    if (entries.length > 12) return toast(t('full'));
+    set({ schedule: text });
+    form.hidden = true;
+  }
+  function open(entry, index) {
+    const old = index < plans().length, pick = (label, options, value) => {
+      const element = h('select', { class: 'input' }, options.map(([key, text]) => h('option', { value: key }, text)));
+      element.value = value;
+      return [h('label', { class: 'field' }, label, element), element];
+    };
+    const time = h('input', { type: 'time', class: 'input', required: true });
+    time.value = clockText(entry.minute);
+    let days = entry.days;
+    const [displayField, display] = pick(t('scheduleDisplay'), [['', t('scheduleKeep')], ['1', t('scheduleOn')], ['0', t('scheduleOff')]], entry.display);
+    const known = (effects ? effects.effects : []).map(([id, info]) => [`${id}`, info.split('@')[0]]).sort((a, b) => isFavorite(+b[0]) - isFavorite(+a[0]) || a[1].localeCompare(b[1]));
+    const [effectField, effect] = pick(t('scheduleEffect'), [['', t('scheduleKeepEffect')], ['off', t('scheduleNoEffect')], ...known.map(([id, name]) => [id, isFavorite(+id) ? `★ ${name}` : name])], entry.effect);
+    const change = h('input', { type: 'checkbox', class: 'switch', role: 'switch', onchange: () => arrange() }), color = h('input', { type: 'color', class: 'color', 'aria-label': t('scheduleColor') });
+    change.checked = !!entry.color;
+    color.value = entry.color || '#ffc58a';
+    const swatch = h('div', { class: 'swatches' }, SWATCHES.map(value => {
+      const dot = h('i');
+      dot.style.setProperty('--c', value);
+      return h('button', { type: 'button', 'aria-label': value, onclick: () => { color.value = value; } }, dot);
+    }));
+    const colorField = h('div', { class: 'row' }, h('span', {}, t('scheduleColor')), color);
+    const arrange = () => { colorField.hidden = swatch.hidden = !change.checked; };
+    arrange();
+    const error = h('p', { class: 'note error', role: 'alert' });
+    form.onsubmit = event => {
+      event.preventDefault();
+      const plan = { days, minute: minutesOf(time.value), display: display.value, effect: effect.value, color: change.checked ? color.value : '' };
+      error.textContent = time.value && days && (plan.display || plan.effect || plan.color) ? '' : t('scheduleBad');
+      if (error.textContent) return;
+      const entries = plans();
+      entries.splice(index, 1, plan);
+      save(entries);
+    };
+    form.replaceChildren(h('h2', {}, t(old ? 'edit' : 'scheduleAdd')), h('label', { class: 'field' }, t('moodyTime'), time), dayChoice(() => days, value => { days = value; }),
+      effectField, displayField, rows(h('label', { class: 'row' }, h('span', {}, t('scheduleNewColor')), change), colorField), swatch, error,
+      h('div', { class: 'actions' }, h('button', { class: 'button main' }, t('save')), button(t('cancel'), () => { form.hidden = true; }),
+        old && button(t('remove'), () => save(plans().filter((_, i) => i !== index)), 'danger')));
+    form.hidden = false;
+    sync();
+    form.scrollIntoView({ block: 'nearest' });
+    time.focus({ preventScroll: true });
+  }
+  loadEffects();
+  return [note(t('scheduleNote')), list, h('div', { class: 'actions' }, button(t('scheduleAdd'), () => open({ days: 127, minute: 1200, display: '', effect: '', color: '' }, plans().length))), form];
+}
+
 function copyText(text) {
   // navigator.clipboard exists on encrypted pages only
   const area = h('textarea', { readOnly: true });
@@ -1184,25 +1272,41 @@ function settingsPage() {
 
 /* Backup: the settings as /api/state sends them. The clock checks every value when they come back. */
 const NOT_IN_BACKUP = ['ssid', 'offline', 'scores'];
-function saveBackup() {
+const base64 = bytes => btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
+const bytesOf = text => Uint8Array.from(atob(text), character => character.charCodeAt(0));
+async function saveBackup() {
   const settings = Object.fromEntries(Object.entries(state.settings).filter(([name]) => !NOT_IN_BACKUP.includes(name) && name !== 'mqttPassword'));
-  const url = URL.createObjectURL(new Blob([JSON.stringify({ wordclock: 1, version: state.status.version, settings }, null, 1)], { type: 'application/json' }));
+  const films = {};
+  try {
+    for (const [i, count] of state.status.films.entries()) if (count) films[i + 1] = base64(filmBytes(await loadFilm(i + 1)));
+  } catch { return toast(t('lost')); }
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ wordclock: 1, version: state.status.version, settings, films }, null, 1)], { type: 'application/json' }));
   h('a', { href: url, download: `wordclock-${dateOf(today())}.json` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 function loadBackup() {
   const file = h('input', { type: 'file', accept: '.json,application/json' });
   file.onchange = async () => {
-    let settings;
+    let settings, films;
     try {
       const content = JSON.parse(await file.files[0].text());
       if (content.wordclock !== 1) throw 0;
       // Settings that this version does not know are left out.
       settings = Object.fromEntries(Object.entries(content.settings).filter(([name, value]) => name in state.settings && !NOT_IN_BACKUP.includes(name) && ['string', 'number', 'boolean'].includes(typeof value)));
       if (!Object.keys(settings).length) throw 0;
+      films = [1, 2, 3, 4].map(i => {
+        if (content.films?.[i]) return bytesOf(content.films[i]);
+        const old = content.settings[`picture${i}`];  // up to version 1.8: 256 paints
+        return /^[0-9a-f]{256}$/.test(old) ? filmBytes([{ ms: 1000, dots: ofPaints([...old].map(digit => parseInt(digit, 16))) }]) : new Uint8Array();
+      });
     } catch { return toast(t('backupBad')); }
     if (!await ask(t('backupAsk', file.files[0].name), t('backupLoad'))) return;
-    if (await post('/api/settings', settings)) { await loadState(); route(); toast(t('backupDone')); }
+    if (!await post('/api/settings', settings)) return;
+    for (const [i, film] of films.entries())
+      if ((film.length || state.status.films[i]) && !await post(`/api/film?number=${i + 1}`, film)) return;
+    await loadState();
+    route();
+    toast(t('backupDone'));
   };
   file.click();
 }
@@ -1313,139 +1417,354 @@ function labOf([r, g, b]) {
   return [.5 * light, (1.9780 * l - 2.4286 * m + .4506 * s) / dark, (.0259 * l + .7828 * m - .8087 * s) / dark];
 }
 const linear = value => (value / 255) ** 2.2;
-const PAINT_LABS = PAINTS.map(color => labOf([0, 2, 4].map(i => linear(parseInt(color.slice(i, i + 2), 16)))));
+const unlinear = light => Math.round(255 * light ** (1 / 2.2));
+const PAINT_COLORS = PAINTS.map(color => [0, 2, 4].map(i => parseInt(color.slice(i, i + 2), 16)));
+const PAINT_LABS = PAINT_COLORS.map(color => labOf(color.map(linear)));
 function nearestPaint(light) {
   const lab = labOf(light), far = PAINT_LABS.map(other => Math.hypot(...lab.map((v, i) => v - other[i])));
   return far.indexOf(Math.min(...far));
 }
 
-// An image as 256 paints. Each dot gets its most frequent paint; the average would blur edges.
-function paintsOf(image, { whole, noBack }) {
+const DOTS = 256;
+const isDark = dots => dots.every(value => !value);
+const ofPaints = paints => Uint8Array.from(paints.flatMap(paint => PAINT_COLORS[paint]));
+
+// The plain area at the edge becomes dark, starting from the border. Its colour is that of two similar corners.
+function removeBack(dots) {
+  const at = i => dots.subarray(3 * i, 3 * i + 3), similar = (a, b) => a.every((value, k) => Math.abs(value - b[k]) < 28);
+  const corners = [0, 15, 240, 255].map(i => [...at(i)]), back = corners.find((corner, i) => corner.some(Boolean) && corners.some((other, k) => k !== i && similar(corner, other)));
+  const todo = back ? [...Array(DOTS).keys()].filter(i => i < 16 || i >= 240 || i % 16 === 0 || i % 16 === 15) : [];
+  while (todo.length) {
+    const i = todo.pop();
+    if (!at(i).some(Boolean) || !similar(back, at(i))) continue;
+    at(i).fill(0);
+    if (i >= 16) todo.push(i - 16);
+    if (i < 240) todo.push(i + 16);
+    if (i % 16) todo.push(i - 1);
+    if (i % 16 < 15) todo.push(i + 1);
+  }
+}
+
+// An image as 256 x RGB. Each dot is the average light of its area. With `plain` it is the most frequent of the 16 paints,
+// that keeps edges sharp.
+function dotsOf(image, { whole, noBack, plain }) {
   const FINE = 8, size = 16 * FINE, { width, height } = image, side = (whole ? Math.max : Math.min)(width, height);
   const context = h('canvas', { width: size, height: size }).getContext('2d', { willReadFrequently: true });
   context.imageSmoothingEnabled = side > size;  // pixel art stays sharp
   context.imageSmoothingQuality = 'high';
   const scale = size / side;
   context.drawImage(image, (size - width * scale) / 2, (size - height * scale) / 2, width * scale, height * scale);
-  const { data } = context.getImageData(0, 0, size, size), known = new Map();
-  const dots = Array.from({ length: 256 }, (_, dot) => {
-    const votes = Array(16).fill(0);
+  const { data } = context.getImageData(0, 0, size, size), known = new Map(), dots = new Uint8Array(3 * DOTS);
+  for (let dot = 0; dot < DOTS; dot++) {
+    const votes = Array(16).fill(0), sum = [0, 0, 0];
     let solid = 0;
     for (let i = 0; i < FINE * FINE; i++) {
       const at = 4 * (((dot >> 4) * FINE + Math.floor(i / FINE)) * size + dot % 16 * FINE + i % FINE);
       if (data[at + 3] < 128) continue;
       solid++;
       const color = [data[at], data[at + 1], data[at + 2]];
+      if (!plain) { for (let k = 0; k < 3; k++) sum[k] += LINEAR[color[k]]; continue; }
       const key = color[0] >> 3 << 10 | color[1] >> 3 << 5 | color[2] >> 3;
       if (!known.has(key)) known.set(key, nearestPaint(color.map(linear)));
       votes[known.get(key)]++;
     }
-    return solid * 2 < FINE * FINE ? 0 : votes.indexOf(Math.max(...votes));
-  });
-  if (noBack) {
-    const corners = [0, 15, 240, 255].map(i => dots[i]), back = corners.find((dot, i) => dot && corners.indexOf(dot) !== i);
-    const todo = back ? dots.map((_, i) => i).filter(i => i < 16 || i >= 240 || i % 16 === 0 || i % 16 === 15) : [];
-    while (todo.length) {
-      const i = todo.pop();
-      if (dots[i] !== back) continue;
-      dots[i] = 0;
-      if (i >= 16) todo.push(i - 16);
-      if (i < 240) todo.push(i + 16);
-      if (i % 16) todo.push(i - 1);
-      if (i % 16 < 15) todo.push(i + 1);
+    if (solid * 2 < FINE * FINE) continue;
+    dots.set(plain ? PAINT_COLORS[votes.indexOf(Math.max(...votes))] : sum.map(light => unlinear(light / solid)), 3 * dot);
+  }
+  if (noBack) removeBack(dots);
+  return dots;
+}
+const LINEAR = Array.from({ length: 256 }, (_, value) => linear(value));
+
+// The pictures of a GIF one after the other, on a canvas that is used again. The browser's own decoder works on encrypted
+// pages only, and those of the clock are not.
+function* gifPictures(data) {
+  let at = 13;
+  const word = i => data[i] | data[i + 1] << 8, table = (flags, start) => flags & 128 ? data.subarray(start, start + 3 * (2 << (flags & 7))) : null;
+  const width = word(6), height = word(8);
+  if (String.fromCharCode(...data.subarray(0, 4)) !== 'GIF8' || !width || !height || width * height > 4e7) throw new Error('GIF');
+  const common = table(data[10], at);
+  if (common) at += common.length;
+  const canvas = h('canvas', { width, height }), context = canvas.getContext('2d', { willReadFrequently: true });
+  let ms = 100, clear = -1, dispose = 0;
+  const pieces = () => {  // a chain of blocks, each with its length in front
+    const parts = [];
+    while (data[at]) { parts.push(data.subarray(at + 1, at + 1 + data[at])); at += data[at] + 1; }
+    at++;
+    const all = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+    parts.reduce((to, part) => { all.set(part, to); return to + part.length; }, 0);
+    return all;
+  };
+  while (at < data.length && data[at] !== 0x3b) {
+    if (data[at] === 0x21) {
+      const control = data[at + 1] === 0xf9;
+      at += 2;
+      const [flags, low, high, index] = pieces();
+      if (!control) continue;
+      ms = (low | high << 8) * 10;
+      if (ms < 20) ms = 100;  // as browsers do
+      clear = flags & 1 ? index : -1;
+      dispose = flags >> 2 & 7;
+      continue;
+    }
+    if (data[at] !== 0x2c) return;
+    const [left, top, w, tall] = [1, 3, 5, 7].map(i => word(at + i)), flags = data[at + 9];
+    at += 10;
+    const colors = table(flags, at) || common;
+    if (flags & 128) at += colors.length;
+    const start = data[at++], pixels = unpackGif(pieces(), start, w * tall);
+    if (!colors || !w || !tall) return;
+    const patch = new ImageData(w, tall);
+    const order = flags & 64 ? [[0, 8], [4, 8], [2, 4], [1, 2]].flatMap(([first, step]) => Array.from({ length: Math.ceil((tall - first) / step) }, (_, i) => first + i * step)) : null;
+    for (let i = 0; i < pixels.length; i++) {
+      const index = pixels[i], to = 4 * (order ? order[Math.floor(i / w)] * w + i % w : i);
+      if (index === clear) continue;
+      patch.data.set([colors[3 * index], colors[3 * index + 1], colors[3 * index + 2], 255], to);
+    }
+    const before = dispose === 3 ? context.getImageData(0, 0, width, height) : null, layer = h('canvas', { width: w, height: tall });
+    layer.getContext('2d').putImageData(patch, 0, 0);
+    context.drawImage(layer, left, top);
+    yield { ms, image: canvas };
+    if (before) context.putImageData(before, 0, 0);
+    if (dispose === 2) context.clearRect(left, top, w, tall);
+    [ms, clear, dispose] = [100, -1, 0];
+  }
+}
+
+// LZW as GIF uses it
+function unpackGif(data, start, length) {
+  const end = (1 << start) + 1, before = new Uint16Array(4096), last = new Uint8Array(4096), stack = new Uint8Array(4097), out = new Uint8Array(length);
+  let width = start + 1, next = end + 1, old = -1, first = 0, bits = 0, held = 0, to = 0;
+  for (let i = 0; i < 1 << start; i++) last[i] = i;
+  for (const byte of data) {
+    bits |= byte << held;
+    held += 8;
+    while (held >= width) {
+      const code = bits & (1 << width) - 1;
+      bits >>>= width;
+      held -= width;
+      if (code === end) return out;
+      if (code === end - 1) { width = start + 1; next = end + 1; old = -1; continue; }
+      if (code > next || (code === next && old < 0)) return out;  // damaged
+      let depth = 0, entry = code;
+      if (code === next) { stack[depth++] = first; entry = old; }
+      while (entry > end) { stack[depth++] = last[entry]; entry = before[entry]; }
+      first = last[entry];
+      stack[depth++] = first;
+      while (depth && to < length) out[to++] = stack[--depth];
+      if (old >= 0 && next < 4096) {
+        before[next] = old;
+        last[next++] = first;
+        if (next === 1 << width && width < 12) width++;
+      }
+      old = code;
     }
   }
-  return dots;
+  return out;
+}
+
+/* Films: one or more pictures { ms, dots: 256 x RGB }. The format of the bytes: see src/films.h */
+const FILM_MOST = 42;
+function filmBytes(pictures) {
+  const bytes = new Uint8Array(256 + 768 * pictures.length);
+  bytes.set([0x57, 0x43, 0x46, 0x31, pictures.length]);
+  pictures.forEach(({ ms, dots }, i) => { bytes.set([ms & 255, ms >> 8], 8 + 2 * i); bytes.set(dots, 256 + 768 * i); });
+  return bytes;
+}
+async function loadFilm(number) {
+  const bytes = new Uint8Array(await (await api(`/api/film?number=${number}`)).arrayBuffer());
+  return Array.from({ length: bytes[4] }, (_, i) => ({ ms: bytes[8 + 2 * i] | bytes[9 + 2 * i] << 8, dots: bytes.slice(256 + 768 * i, 1024 + 768 * i) }));
+}
+// At most 42 pictures; the ones left out give their time to the one before.
+function thinned(pictures) {
+  if (pictures.length <= FILM_MOST) return pictures;
+  return Array.from({ length: FILM_MOST }, (_, i) => {
+    const [from, to] = [i, i + 1].map(k => Math.floor(k * pictures.length / FILM_MOST));
+    return { ms: Math.min(65535, pictures.slice(from, to).reduce((sum, { ms }) => sum + ms, 0)), dots: pictures[from].dots };
+  });
 }
 
 function picturesPage() {
-  let image = null;
-  const how = { whole: false, noBack: false };
-  let number = 1, paint = 3, last = null, cursor = 0, seconds = 60, dots = [];
-  const name = () => `picture${number}`;
+  const empty = () => ({ ms: 500, dots: new Uint8Array(3 * DOTS) });
+  const how = { whole: false, noBack: false, plain: false };
+  let number = 1, paint = PAINTS[3], last = null, cursor = 0, seconds = 60;
+  let film = [empty()], place = 0, source = null;  // source: the files that the options below work on
+  let known = -1, timer = 0, saving = Promise.resolve();
   const canvas = h('canvas', { class: 'easel', width: 640, height: 640, tabindex: '0', role: 'img', 'aria-label': t('pictureCanvas') });
-  const context = canvas.getContext('2d');
+  const context = canvas.getContext('2d'), strip = h('div', { class: 'film', role: 'group', 'aria-label': t('filmPictures') });
+  const isEmpty = () => film.every(({ dots }) => isDark(dots));
+
   function draw() {
     context.fillStyle = '#0b0a09';
     context.fillRect(0, 0, 640, 640);
-    dots.forEach((dot, i) => {
-      context.fillStyle = dot ? `#${PAINTS[dot]}` : '#1d1b19';
+    const { dots } = film[place];
+    for (let i = 0; i < DOTS; i++) {
+      const color = dots.subarray(3 * i, 3 * i + 3);
+      context.fillStyle = color.some(Boolean) ? `rgb(${color.join()})` : '#1d1b19';
       context.beginPath();
       context.roundRect(i % 16 * 40 + 3, (i >> 4) * 40 + 3, 34, 34, 8);
       context.fill();
-    });
+    }
+    if (strip.children[place]) drawSmall(strip.children[place].firstChild, dots);
     if (!canvas.matches(':focus-visible')) return;
     context.strokeStyle = '#fff';
     context.lineWidth = 4;
     context.strokeRect(cursor % 16 * 40 + 2, (cursor >> 4) * 40 + 2, 36, 36);
   }
-  const load = () => { dots = [...(state.settings[name()] || '0'.repeat(256))].map(digit => parseInt(digit, 16)); draw(); };
-  const save = () => { const text = dots.map(dot => dot.toString(16)).join(''); set({ [name()]: /[^0]/.test(text) ? text : '' }); };
+  function drawSmall(small, dots) {
+    const image = new ImageData(16, 16);
+    for (let i = 0; i < DOTS; i++) image.data.set([dots[3 * i], dots[3 * i + 1], dots[3 * i + 2], 255], 4 * i);
+    small.getContext('2d').putImageData(image, 0, 0);
+  }
+  function show() {  // after other pictures have come
+    place = Math.min(place, film.length - 1);
+    strip.replaceChildren(...film.map(({ dots }, i) => {
+      const small = h('canvas', { width: 16, height: 16 });
+      drawSmall(small, dots);
+      return h('button', { type: 'button', 'aria-label': t('filmPicture', i + 1, film.length), 'aria-pressed': `${i === place}`, onclick: () => { place = i; show(); } }, small);
+    }));
+    strip.children[place].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    draw();
+    sync();
+  }
+
+  // The clock gets the whole film a moment after the last change.
+  function changed() {
+    clearTimeout(timer);
+    timer = setTimeout(save, 700);
+  }
+  function save() {
+    if (!timer) return saving;
+    clearTimeout(timer);
+    timer = 0;
+    const path = `/api/film?number=${number}`, bytes = isEmpty() ? new Uint8Array() : filmBytes(film);
+    return saving = saving.then(() => post(path, bytes)).then(answer => {
+      if (answer) known = answer.changes;
+      else if (!timer) toast(t('filmFailed'));
+    });
+  }
+  async function load() {
+    const wanted = number;
+    known = state.status.filmChanges;
+    const pictures = state.status.films[number - 1] ? await loadFilm(number).catch(() => null) : [];
+    if (!pictures || wanted !== number || timer || last) return;
+    film = pictures.length ? pictures : [empty()];
+    show();
+  }
+  leavePage = () => { save(); };
+
+  function setDot(i) { film[place].dots.set([0, 2, 4].map(k => parseInt(paint.slice(k, k + 2), 16)), 3 * i); }
   // Also the dots between two positions of a fast finger
   function strokeTo(event) {
     const box = canvas.getBoundingClientRect(), at = [event.clientX - box.left, event.clientY - box.top].map(v => Math.floor(v / box.width * 16));
     const from = last || at, steps = Math.max(Math.abs(at[0] - from[0]), Math.abs(at[1] - from[1]), 1);
     for (let i = 0; i <= steps; i++) {
       const [x, y] = [0, 1].map(k => Math.round(from[k] + (at[k] - from[k]) * i / steps));
-      if (x >= 0 && x < 16 && y >= 0 && y < 16) dots[y * 16 + x] = paint;
+      if (x >= 0 && x < 16 && y >= 0 && y < 16) setDot(y * 16 + x);
     }
     last = at;
     draw();
   }
-  function convert() {
-    dots = paintsOf(image, how);
-    draw();
-    save();
-    if (!dots.some(Boolean)) toast(t('pictureBlank'));
+
+  async function convert() {
+    const pictures = [];
+    for (const chosen of source) {
+      if (chosen instanceof ImageBitmap) pictures.push({ ms: source.length > 1 ? 1000 : 500, dots: dotsOf(chosen, how) });
+      else for (const { ms, image } of gifPictures(chosen)) {
+        pictures.push({ ms, dots: dotsOf(image, how) });
+        if (pictures.length >= 1000) break;
+        if (pictures.length % 20 === 0) await new Promise(resolve => setTimeout(resolve));
+      }
+    }
+    if (!pictures.length) throw new Error('empty');
+    if (pictures.length > FILM_MOST) toast(t('filmThinned', pictures.length));
+    film = thinned(pictures);
+    place = 0;
+    show();
+    changed();
+    if (isEmpty()) toast(t('pictureBlank'));
   }
-  const file = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async () => {
-    const [chosen] = file.files;
+  const file = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: async () => {
+    const files = [...file.files];
     file.value = '';  // the same file may be chosen again
-    if (!chosen) return;
-    let opened;
-    try { opened = await createImageBitmap(chosen); } catch { return toast(t('pictureBad')); }
-    if (!image && dots.some(Boolean) && !await ask(t('pictureReplace'), t('pictureReplaceYes'))) return;
-    image = opened;
-    convert();
+    if (!files.length) return;
+    if (!source && !isEmpty() && !await ask(t('pictureReplace'), t('pictureReplaceYes'))) return;
+    const before = source;
+    try {
+      source = [];
+      for (const chosen of files) {
+        const bytes = new Uint8Array(await chosen.arrayBuffer());
+        source.push(String.fromCharCode(...bytes.subarray(0, 4)) === 'GIF8' ? bytes : await createImageBitmap(chosen));
+      }
+      await convert();
+    } catch { source = before; toast(t('pictureBad')); }
     sync();
   } });
   const option = (name, label, hint) => {
     const input = h('input', { type: 'checkbox', class: 'switch', role: 'switch', onchange: () => { how[name] = input.checked; convert(); } });
     return h('label', { class: 'row' }, h('span', {}, label, h('small', {}, hint)), input);
   };
-  const options = rows(option('whole', t('pictureWhole'), t('pictureWholeHint')), option('noBack', t('pictureNoBack'), t('pictureNoBackHint')));
-  live(options, () => { options.hidden = !image; });
-  const drawn = () => { if (image) { image = null; sync(); } };  // the options would undo the strokes
-  canvas.onpointerdown = event => { event.preventDefault(); drawn(); canvas.setPointerCapture(event.pointerId); last = null; strokeTo(event); };
+  const options = rows(option('whole', t('pictureWhole'), t('pictureWholeHint')), option('noBack', t('pictureNoBack'), t('pictureNoBackHint')), option('plain', t('plainColors'), t('plainColorsHint')));
+  live(options, () => { options.hidden = !source; });
+  const byHand = () => { if (source) { source = null; sync(); } };  // the options would undo the strokes
+
+  canvas.onpointerdown = event => { event.preventDefault(); byHand(); canvas.setPointerCapture(event.pointerId); last = null; strokeTo(event); };
   canvas.onpointermove = event => { if (last) strokeTo(event); };
-  canvas.onpointerup = canvas.onpointercancel = () => { if (last) save(); last = null; };
+  canvas.onpointerup = canvas.onpointercancel = () => { if (last) changed(); last = null; };
   canvas.onfocus = canvas.onblur = draw;
   canvas.onkeydown = event => {
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -16, ArrowDown: 16 }[event.key];
     if (!step && event.key !== ' ') return;
     event.preventDefault();
-    if (step) cursor = (cursor + step + 256) % 256;
-    else { drawn(); dots[cursor] = paint; save(); }
+    if (step) cursor = (cursor + step + DOTS) % DOTS;
+    else { byHand(); setDot(cursor); changed(); }
     draw();
   };
-  live(canvas, () => { if (!last) load(); });
+  live(canvas, () => { if (state.status.filmChanges !== known && !last && !timer) saving.then(() => { if (state && state.status.filmChanges !== known && !timer) load(); }); });
+
   const names = t('paintNames').split('|');
   const colors = h('div', { class: 'paints', role: 'group', 'aria-label': t('textColor') }, PAINTS.map((color, i) => {
-    const element = h('button', { type: 'button', 'aria-label': names[i], title: names[i], onclick: () => { paint = i; sync(); } }, i ? '' : icon('erase'));
+    const element = h('button', { type: 'button', 'aria-label': names[i], title: names[i], onclick: () => { paint = color; sync(); } }, i ? '' : icon('erase'));
     element.style.setProperty('--c', `#${color}`);
-    return live(element, () => element.setAttribute('aria-pressed', paint === i));
+    return live(element, () => element.setAttribute('aria-pressed', paint === color));
   }));
+  const own = h('input', { type: 'color', class: 'color', 'aria-label': t('ownColor'), oninput: () => { paint = own.value.slice(1); sync(); } });
+  own.value = '#ff7a00';
+  const speed = slider({ label: t('filmTime'), min: 20, max: 3000, step: 10, format: value => `${(value / 1000).toLocaleString(language, { minimumFractionDigits: 2 })} s`,
+    get: () => film[place].ms, change: value => { byHand(); for (const picture of film) picture.ms = value; changed(); } });
+  const less = button(t('filmRemove'), () => { byHand(); film.splice(place, 1); place = Math.max(0, place - 1); show(); changed(); });
+  live(strip, () => { strip.hidden = speed.hidden = less.hidden = film.length < 2; });
+  show();
   return [
     note(t('picturesNote')),
-    segments([1, 2, 3, 4].map(i => [i, `${i}`]), () => number, value => { number = value; image = null; sync(); }, t('pictures')),
-    canvas, colors,
+    segments([1, 2, 3, 4].map(i => [i, `${i}`]), () => number, async value => {
+      await save();
+      [number, source, place, film] = [value, null, 0, [empty()]];
+      show();
+      load();
+    }, t('pictures')),
+    canvas, strip, colors, rows(h('label', { class: 'row' }, h('span', {}, t('ownColor')), own)), speed,
+    h('div', { class: 'actions' }, button(t('filmAdd'), () => {
+      if (film.length >= FILM_MOST) return toast(t('filmFull'));
+      byHand();
+      film.splice(place + 1, 0, { ms: film[place].ms, dots: film[place].dots.slice() });
+      place++;
+      show();
+      changed();
+    }), less),
     group('', h('div', { class: 'actions' }, button(t('pictureLoad'), () => file.click()), file), options, note(t('pictureLoadNote'))),
     h('label', { class: 'field' }, t('pictureLong'), select(t('lengths'), () => seconds, value => { seconds = +value; }, t('pictureLong'))),
     h('div', { class: 'actions' }, button(t('pictureShow'), async () => {
-      await sendPending();
-      if (!state.settings[name()]) return toast(t('pictureEmpty'));
-      showSignal(name(), seconds);
-    }, 'main'), button(t('pictureEnd'), () => startAct('off')), button(t('pictureClear'), async () => { if (await ask(t('pictureClearAsk'), t('pictureClear'))) { image = null; set({ [name()]: '' }); sync(); } }, 'danger')),
+      if (isEmpty()) return toast(t('pictureEmpty'));
+      await save();
+      showSignal(`picture${number}`, seconds);
+    }, 'main'), button(t('pictureEnd'), () => startAct('off')), button(t('pictureClear'), async () => {
+      if (!await ask(t('pictureClearAsk'), t('pictureClear'))) return;
+      [source, place, film] = [null, 0, [empty()]];
+      show();
+      changed();
+      save();
+    }, 'danger')),
   ];
 }
 
@@ -1599,21 +1918,58 @@ function securityPage() {
   ];
 }
 
+// The clock itself looks for a new version and loads it; the page only shows how far it is.
+function updateGroup() {
+  const found = h('h2', { role: 'status' }), news = h('p', { class: 'news' }), more = h('details', {}, h('summary', {}, t('updateNews')), news);
+  const bar = h('progress', { max: 100, value: 0, 'aria-label': t('updateInstall') });
+  const install = button(t('updateInstall'), () => request('/api/update'), 'main'), again = button(t('updateAgain'), () => request('/api/update/check'));
+  let update = { status: '', percent: -1 }, seen = '', timer, quiet = false;
+  const rest = on => { if (on !== quiet) paused = quiet = on; };  // the clock needs its memory for the update
+  const request = async path => { if (await post(path)) { update = { ...update, status: 'searching' }; describe(); watch(); } };
+  function describe() {
+    const { status, version, newer, percent, notes } = update, busy = ['searching', 'loading', 'restart'].includes(status);
+    found.textContent = { failed: t('updateFailed'), broken: t('updateBroken'), restart: t('updateRestart'), loading: t('updateLoad', version, Math.max(percent, 0)) }[status]
+      || (status === 'ok' ? newer ? t('updateNew', version) : t('updateNone') : t('updateSearch'));
+    news.textContent = notes || '';
+    more.hidden = !newer || !notes;
+    bar.hidden = status !== 'loading';
+    bar.value = Math.max(percent, 0);
+    install.hidden = !newer || busy;
+    again.hidden = busy || !status;
+  }
+  async function watch() {
+    clearTimeout(timer);
+    if (!found.isConnected) return rest(false);
+    try { update = await (await api('/api/update')).json(); } catch { /* the clock restarts or is busy */ }
+    if (!found.isConnected) return rest(false);
+    describe();
+    rest(['searching', 'loading'].includes(update.status));
+    if (['searching', 'loading', 'restart'].includes(update.status)) timer = setTimeout(watch, 1000);
+  }
+  describe();
+  setTimeout(async () => { await watch(); if (!['searching', 'loading', 'restart'].includes(update.status)) request('/api/update/check'); });
+  live(found, () => { if (seen !== state.status.update) { seen = state.status.update; if (found.isConnected) watch(); } });
+  return group('', found, bar, more, h('div', { class: 'actions' }, install, again), note(t('updateNote')), rows(toggle('updates', t('updateDaily'), t('updateDailyHint'))));
+}
+
 function firmwarePage() {
-  const locked = group('', note(t('firmwareLocked')), h('div', { class: 'actions' }, h('a', { class: 'button main', href: '#security' }, t('setPassword'))));
+  const locked = group('', note(t('firmwareLocked')), h('div', { class: 'actions' }, h('a', { class: 'button', href: '#security' }, t('setPassword'))));
   locked.querySelector('a').style.textDecoration = 'none';
-  const file = h('input', { type: 'file', accept: '.bin', class: 'input', onchange: () => { start.disabled = !file.files.length; } });
-  const start = button(t('upload'), upload, 'main'), bar = h('progress', { max: 100, value: 0, hidden: true, 'aria-label': t('upload') }), message = h('p', { role: 'status' });
-  start.disabled = true;
+  const file = h('input', { type: 'file', accept: '.bin', class: 'input', onchange: ready });
+  const start = button(t('upload'), upload), bar = h('progress', { max: 100, value: 0, hidden: true, 'aria-label': t('upload') }), message = h('p', { role: 'status' });
+  function ready() { start.disabled = paused || !file.files.length; }
+  ready();
   function upload() {
     const request = new XMLHttpRequest();  // fetch() does not report the progress
     const finish = (text, bad) => {
       message.textContent = text;
       message.className = bad ? 'error' : '';
       bar.hidden = true;
-      paused = start.disabled = false;
+      paused = false;
+      ready();
     };
-    paused = start.disabled = true;
+    paused = true;
+    ready();
     bar.hidden = false;
     message.className = '';
     request.upload.onprogress = event => {
@@ -1632,12 +1988,13 @@ function firmwarePage() {
     request.setRequestHeader('Content-Type', 'application/octet-stream');
     lineOfRequests.then(() => request.send(file.files[0]));
   }
-  const form = group('', note(t('firmwareNote')), h('label', { class: 'field' }, t('chooseFile'), file), bar, message, h('div', { class: 'actions' }, start));
+  const form = group('', note(t('firmwareNote')), h('label', { class: 'field' }, t('chooseFile'), file), h('div', { class: 'actions' }, start), bar, message);
   const crash = group('', note(t('crashNote')), h('div', { class: 'actions' }, h('a', { class: 'button', href: '/api/crash', download: 'wordclock-crash.bin' }, t('crash'))));
   crash.querySelector('a').style.textDecoration = 'none';
   live(crash, () => { crash.hidden = !state.status.crash; });
   live(form, () => { form.hidden = !state.status.hasPassword; locked.hidden = state.status.hasPassword; });
-  return [facts(() => [[t('version'), state.status.version], [t('uptime'), t('hours', Math.floor(state.status.uptime / 3600), Math.floor(state.status.uptime / 60) % 60)], [t('memory'), `${Math.round(state.status.memory / 1024)} KB, ${t('memoryLow')} ${Math.round(state.status.memoryLow / 1024)} KB`]]), locked, form, crash];
+  return [facts(() => [[t('version'), state.status.version], [t('uptime'), t('hours', Math.floor(state.status.uptime / 3600), Math.floor(state.status.uptime / 60) % 60)], [t('memory'), `${Math.round(state.status.memory / 1024)} KB, ${t('memoryLow')} ${Math.round(state.status.memoryLow / 1024)} KB`]]),
+    updateGroup(), locked, form, crash];
 }
 
 function aboutPage() {
@@ -1649,7 +2006,7 @@ function aboutPage() {
   ];
 }
 
-const PAGES = { colors: colorsPage, animation: animationPage, words: wordsPage, calendar: calendarPage, timer: timerPage, weather: weatherPage, fun: funPage, spell: spellPage, games: gamesPage, moody: moodyPage, wake: wakePage, energy: energyPage, signals: signalsPage, pictures: picturesPage, quiz: quizPage, oracle: oraclePage, mqtt: mqttPage, text: textPage, smart: smartPage, settings: settingsPage, wifi: wifiPage, security: securityPage, firmware: firmwarePage, about: aboutPage };
+const PAGES = { colors: colorsPage, animation: animationPage, words: wordsPage, schedule: schedulePage, calendar: calendarPage, timer: timerPage, weather: weatherPage, fun: funPage, spell: spellPage, games: gamesPage, moody: moodyPage, wake: wakePage, energy: energyPage, signals: signalsPage, pictures: picturesPage, quiz: quizPage, oracle: oraclePage, mqtt: mqttPage, text: textPage, smart: smartPage, settings: settingsPage, wifi: wifiPage, security: securityPage, firmware: firmwarePage, about: aboutPage };
 const PARENT = { signals: 'smart', pictures: 'fun', quiz: 'fun', oracle: 'fun', spell: 'fun', games: 'fun', moody: 'fun', wifi: 'settings', mqtt: 'settings', security: 'settings', firmware: 'settings', about: 'settings' };
 
 let leavePage = () => {};  // what a page wants to do when it is left

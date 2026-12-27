@@ -68,8 +68,11 @@ struct Settings {
     bool moon, festive;
     bool energy;
     uint8_t energyEvery;   // minutes
-    char picture1[257], picture2[257], picture3[257], picture4[257];  // see pictures.h
     char scores[128];      // see scores.h
+
+    char schedule[400];     // see schedule.h
+    uint32_t scheduleDone;  // minutes since 1970, local time; everything before has been carried out
+    bool updates;           // look for a new version once a day
 
     char ntp[64], tz[64];
     bool offline;  // own access point instead of a router
@@ -85,7 +88,7 @@ struct Settings {
 };
 
 struct Field {
-    enum Type : uint8_t { Bool, U8, U16, Color, Text };
+    enum Type : uint8_t { Bool, U8, U16, U32, Color, Text };
     enum Access : uint8_t { User, ReadOnly, WriteOnly, Secret };  // the last two never leave the clock
     const char *name;  // in the API and in the flash, at most 15 characters
     Type type;
@@ -119,5 +122,4 @@ bool copyText(char (&to)[N], const std::string &from) {
     return true;
 }
 
-const char *pictureText(const Settings &s, int number);  // from 0 on
 bool isFavorite(const Settings &s, int effect);

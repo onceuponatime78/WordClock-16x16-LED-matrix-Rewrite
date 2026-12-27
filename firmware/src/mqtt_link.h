@@ -4,3 +4,4 @@
 #pragma once
 
 void startMqtt();  // once is enough; the task follows the settings from then on
+bool mqttSleeps();  // it gives its memory back while the clock installs an update

@@ -7,6 +7,7 @@
 
 #include "pictures.h"
 #include "plates.h"
+#include "updates.h"
 
 static const char *onOff(bool on) { return on ? "ON" : "OFF"; }
 
@@ -26,6 +27,19 @@ std::string mqttState(const Settings &s, const MqttStatus &status) {
     known("solar", status.solar);
     known("battery", status.battery);
     known("car", status.car);
+    return json.str();
+}
+
+std::string mqttUpdate(const std::string &version, const std::string &latest, const std::string &notes, int percent) {
+    Json json;
+    json.add("installed_version", version).add("title", "WordClock 16x16 Rewrite").add("release_url", RELEASES);
+    if (!latest.empty()) json.add("latest_version", latest);
+    if (!notes.empty()) {
+        size_t length = std::min<size_t>(notes.size(), 250);  // Home Assistant takes 255 characters
+        while (length < notes.size() && length && (notes[length] & 0xc0) == 0x80) length--;
+        json.add("release_summary", notes.substr(0, length) + (length < notes.size() ? "..." : ""));
+    }
+    json.add("in_progress", percent >= 0).raw("update_percentage", percent <= 0 ? "null" : std::to_string(percent));
     return json.str();
 }
 
@@ -86,6 +100,8 @@ std::string mqttDiscovery(const Settings &s, const std::string &id, const std::s
     append("show", entity("button", "show").add("name", "Show").add("icon", "mdi:creation").add("command_topic", set + "show"));
     append("digits", entity("button", "digits").add("name", "Time in digits").add("icon", "mdi:numeric").add("command_topic", set + "digits"));
     append("temperature", entity("button", "temperature").add("name", "Outside temperature").add("icon", "mdi:thermometer").add("command_topic", set + "temperature"));
+
+    append("update", entity("update", "update").add("name", "Firmware").add("device_class", "firmware").add("state_topic", base + "/update").add("command_topic", set + "update").add("payload_install", "install"));
 
     Json light = entity("light", "light");
     light.raw("name", "null").add("icon", "mdi:clock-digital");  // no name of its own: the main function of the device
@@ -178,6 +194,9 @@ bool mqttCommand(const std::string &command, const std::string &payload, bool ni
     } else if (command == "timer") {
         action = "timer";
         params = {{"minutes", payload}};
+    } else if (command == "update") {
+        if (payload != "install" && payload != "check") return false;
+        action = payload == "install" ? "update" : "update/check";
     } else if (command == "show") {
         action = "show";
     } else if (command == "digits") {

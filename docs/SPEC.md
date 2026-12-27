@@ -69,7 +69,9 @@ can be switched on with its own colour. Time words are drawn on top. Up to 16 pe
 7. **Digital time**: at full and half hour for 15 s in large digits, switchable, plus a button.
    **Fun** (each one switchable, New Year on by default): ghost, pet, Pac-Man at the full hour, tipsy nights, New Year, weather behind the words, comments at chosen
    times, secret messages, three games. They start by themselves only while the clock shows the time; texts and digits wait until they are over. Alarm and firmware progress come first.
-   **Pictures** (`src/pictures.*`): 16 fixed colours, one hex digit per pixel; the page has the same lists and `test/run.sh` compares them. An uploaded image is converted by the browser (`paintsOf()` in app.js), the clock only gets the 256 digits. Signals wait for games, texts and each other.
+   **Pictures** (`src/pictures.*`): the icons have 16 fixed colours, one hex digit per pixel; the page has the same lists and `test/run.sh` compares them.
+   Own pictures are **films** (`src/films.*`) of 1 to 42 pictures in full colours with a duration each, four places of 32 KB in the partition `spiffs`, read directly from the flash.
+   The browser decodes images and GIFs and scales them down, the clock only checks and stores the finished film. Signals wait for games, texts and each other.
    **Wake-up light**: replaces everything behind the words, ignores the brightness limit and runs with the display off; ten minutes after the wake-up time it ends.
    **Outside temperature**: from Open-Meteo for the chosen place, off by default; at second 30 of every n-th minute for some seconds, with the word of the plate if it has one, and on request. Not shown if older than two hours.
 8. **Display on/off** as a setting.
@@ -85,7 +87,10 @@ can be switched on with its own colour. Time words are drawn on top. Up to 16 pe
 14. **Security**: requests that change something need POST and a custom header (Smart-Home URLs excepted), Host check against DNS rebinding, body size limit except for authorised firmware uploads.
     WiFi password and secrets are never sent to the browser. All strings are escaped in HTML and JSON.
 15. **Settings** in NVS under an own namespace, one place that defines name, type, range and default. Changes are saved at most every few seconds. Factory reset. Export and import are not needed.
-16. No cloud, no telemetry, no automatic updates.
+16. No cloud, no telemetry, nothing is installed by itself. Looking for a new version once a day is off by default.
+17. **Online update** (`src/update_link.*`), started by page, MQTT or `/do/update`: the clock reads `update.json` and the image from the installation page on GitHub. The address is fixed, the
+    certificate is checked, so this needs no password. TLS needs about 45 KB for a moment: one connection for both files, the effect pauses, and during an installation MQTT pauses too.
+18. **Schedule** (`src/schedule.*`): up to 12 entries with days, time and what changes. After a power cut the clock catches up on what it missed.
 
 Everything that draws runs in one task; web handlers only pass on requests.
 

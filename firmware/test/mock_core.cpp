@@ -16,6 +16,7 @@ static Renderer renderer;
 static Animation animation;
 static const uint32_t *effectFrame = nullptr;  // belongs to the animation
 static Settings settings = defaultSettings();
+static uint8_t films[PICTURES * FILM_PLACE];
 
 unsigned long mockMillis = 0;
 MockEsp ESP;
@@ -45,6 +46,7 @@ static std::string runAction(const std::string &action, const Params &params) {
     if (action == "signal") {
         const int icon = iconByName(value(params, "icon"));
         if (icon < 0) return "wrong value: icon";
+        if (pictureOf(icon) >= 0 && !filmCount(films + pictureOf(icon) * FILM_PLACE)) return "this picture is empty";
         uint32_t color = settings.textColor;
         if (findParam(params, "color")) parseColor(value(params, "color"), color);
         renderer.showSignal({icon, number("seconds", 6), value(params, "text"), color});
@@ -91,6 +93,7 @@ static std::string platesJson() {
 int main() {
     renderer.configure(settings);
     animation.configure(settings, 0);
+    renderer.setFilms(films);
     std::string line;
     while (std::getline(std::cin, line)) {
         const std::string command = line.substr(0, line.find(' '));
@@ -142,6 +145,13 @@ int main() {
             std::string action, query;
             in >> action >> query;
             std::cout << runAction(action, parseForm(query));
+        } else if (command == "film") {  // number and hex digits, already checked
+            int number = 0;
+            std::string digits;
+            in >> number >> digits;
+            uint8_t *film = films + (number - 1) * FILM_PLACE;
+            memset(film, 0, FILM_HEAD);
+            for (size_t i = 0; i < digits.size() / 2; i++) film[i] = strtoul(digits.substr(2 * i, 2).c_str(), nullptr, 16);
         } else if (command == "bored") {
             renderer.setBored(rest == "1");
         } else if (command == "sky") {

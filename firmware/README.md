@@ -8,9 +8,9 @@ GPL-3 sketch of 2023 in [`../Code`](../Code).
 - The effects of WLED behind the words, scrolling text, large digits
 - Wake-up light, signals with pictures, energy values, warning of rain
 - Fun: your own pictures, word quiz, magic ball, moon, holidays, New Year countdown, secret messages, games, real weather behind the words, ghost, pet, Pac-Man, comments
-- MQTT with discovery for Home Assistant, kitchen timer, calendar
-- WiFi setup by phone, operation without a router, optional password, firmware upload in the browser
-- No cloud, no telemetry, no automatic updates
+- MQTT with discovery for Home Assistant, kitchen timer, calendar, schedule
+- WiFi setup by phone, operation without a router, optional password, online update
+- No cloud, no telemetry, nothing is installed by itself
 
 > Runs on a real clock with the English plate of 2025: display, effects, WiFi setup by phone, time from the internet and
 > firmware upload.
@@ -50,8 +50,12 @@ The backup contains your WiFi password, so do not share it.
 
 ## Update by WiFi
 
-1. Set a password under *Settings → Password*. Without one, uploads are refused.
-2. Choose the update file or your own `firmware.bin` under *Settings → Firmware* and upload it.
+Open *Settings → Firmware*. The page shows whether there is a newer version, *Install now* does the rest: the clock downloads the
+file from the installation page on GitHub over an encrypted connection, which takes about half a minute. With *Look for new versions every day*
+the clock asks by itself, but it never installs anything by itself. With MQTT, Home Assistant shows the update too and can start it.
+
+Without internet, or for your own build, choose the update file or `firmware.bin` there yourself. This needs a password (*Settings → Password*);
+without one, uploads are refused.
 
 The image goes to the second partition and is checked before the clock starts it. If the upload fails, the old
 firmware stays. The new one is on trial for 30 seconds: if the clock
@@ -88,6 +92,7 @@ Every command is a simple GET request that answers `OK` or a short error. The pa
 | `/do/act?name=off` | ends a picture or a performance |
 | `/do/act?name=ghost` | performance: `ghost`, `pet`, `pacman`, `tipsy`, `newyear`, `energy`, `sunrise`, `rain`, `snow`, `storm` |
 | `/do/game?name=snake`, `/do/key?key=left&player=0` | game: `snake`, `tetris`, `pong`, `off`; keys: `left`, `right`, `up`, `down`, `drop`, `stop` |
+| `/do/update`, `/do/update/check` | install the latest version from GitHub, or only look for it |
 | `/do/status` | state as JSON |
 
 With a password set, add `token=…` from the page *Smart Home* (it can be renewed there), or use HTTP Basic with any user name and the password.
@@ -106,6 +111,8 @@ Other programs can use the same topics. `<id>` are the last six digits of the MA
 |---|---|
 | `wordclock/<id>/available` | `online` or `offline` |
 | `wordclock/<id>/state` | state as JSON |
+| `wordclock/<id>/update` | installed and latest version as JSON |
+| `wordclock/<id>/set/update` | `install` or `check` |
 | `wordclock/<id>/set/light` | `ON`, `OFF` |
 | `wordclock/<id>/set/brightness` | 0 to 100 percent, for the words, day or night depending on what it is now |
 | `wordclock/<id>/set/color` | colour of the words, `255,197,138` |
@@ -136,7 +143,7 @@ python3 test/mock_server.py --time 10:22   # the web page without a clock, at ht
 ```
 
 The mock server uses the real settings, words, effects and drawing code. Its first start takes a moment to compile them. `--setup` starts like a new
-clock, `--password` sets a password.
+clock, `--password` sets a password, `--new-version 1.9.9` pretends that there is an update.
 
 | Path | Content |
 |---|---|
@@ -150,11 +157,13 @@ clock, `--password` sets a password.
 | `src/plates.*` | letters, words and sentences of the plates |
 | `src/renderer.*`, `src/font.*`, `src/animation.*` | what the LEDs show |
 | `src/acts.*`, `src/games.*`, `src/comments.*` | ghost, pet, New Year, sunrise, weather ...; games; what the clock says by itself |
-| `src/pictures.*`, `src/scores.*` | icons, own pictures, moon, holidays, energy; high scores |
-| `src/reminders.*`, `src/sun.*` | calendar, sunrise and sunset |
+| `src/films.*`, `src/film_store.*` | own pictures and films: format, storage in a flash partition of their own |
+| `src/updates.*`, `src/update_link.*` | online update: version and answer, connection |
+| `src/pictures.*`, `src/scores.*` | icons, moon, holidays, energy; high scores |
+| `src/reminders.*`, `src/schedule.*`, `src/sun.*` | calendar, schedule, sunrise and sunset |
 | `src/weather.*`, `src/weather_link.*` | outside temperature: question and answer, connection |
 | `src/settings.*`, `src/store.*` | all settings in one table, saving |
-| `src/shared.h` | the data that the loop task and the web server exchange |
+| `src/shared.h`, `src/free_memory.h` | the data that the loop task and the web server exchange; free memory |
 | `lib/wled_fx` | the WLED effects |
 
 **Release:** change `VERSION` in `src/shared.h`, describe the version in `CHANGELOG.md` and push the tag `v<version>-rewrite`. GitHub then runs the tests, builds

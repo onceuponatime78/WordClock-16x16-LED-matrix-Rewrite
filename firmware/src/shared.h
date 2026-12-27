@@ -2,6 +2,7 @@
 // The only data that the loop task and the web server task both use. Everything is protected by the mutex,
 // which is held for copying only. The loop task draws and controls the WiFi, the web server leaves commands.
 #pragma once
+#include <atomic>
 #include <deque>
 #include <mutex>
 #include <string>
@@ -10,7 +11,7 @@
 #include "settings.h"
 
 constexpr char HOSTNAME[] = "wordclock";
-constexpr char VERSION[] = "1.7.0";  // see CHANGELOG.md
+constexpr char VERSION[] = "1.9.0";  // see CHANGELOG.md
 
 struct Command {
     enum Type : uint8_t {
@@ -79,7 +80,8 @@ struct Shared {
     Rgb frame[Renderer::PIXELS] = {};
     const char *mqtt = "off";             // off, connecting, connected, password, unreachable, paused; by the MQTT task
     uint32_t visitedAt = 0;               // when somebody last had the page open, milliseconds
-    int uploadPercent = -1;               // firmware upload, written by the web server
+    std::atomic<bool> memoryNeeded{false};  // the effect pauses and gives its memory back; needs no mutex
+    int uploadPercent = -1;               // of a new firmware, by the owner of claimUpload()
 
     // Called with the mutex held
     void changed() { revision++; }
@@ -96,6 +98,18 @@ uint32_t change(Change apply) {
     apply(shared.settings);
     shared.changed();
     return shared.revision;
+}
+
+// Only one new firmware at a time, from the page or from GitHub. False = one is on its way already.
+inline bool claimUpload() {
+    Lock lock(shared.mutex);
+    if (shared.uploadPercent >= 0) return false;
+    shared.uploadPercent = 0;
+    return true;
+}
+inline void reportUpload(int percent) {  // -1 = the end
+    Lock lock(shared.mutex);
+    shared.uploadPercent = percent;
 }
 
 inline bool sendCommand(Command command) {

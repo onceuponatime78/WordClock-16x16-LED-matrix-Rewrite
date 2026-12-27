@@ -7,16 +7,21 @@
 #include <sys/time.h>
 #include <time.h>
 
+#include <algorithm>
 #include <new>
 
 #include "animation.h"
+#include "film_store.h"
 #include "leds.h"
+#include "actions.h"
 #include "mqtt_link.h"
 #include "wifi_link.h"
 #include "renderer.h"
+#include "schedule.h"
 #include "scores.h"
 #include "shared.h"
 #include "store.h"
+#include "update_link.h"
 #include "weather_link.h"
 #include "web.h"
 
@@ -42,12 +47,24 @@ static bool erased = false;  // by the factory reset: nothing may be saved any m
 // Keeps the new firmware on probation: see confirmFirmware()
 extern "C" bool verifyRollbackLater() { return true; }
 
+// Up to version 1.8 the pictures were settings. The old ones stay until it is certain that this version does, too.
+static std::string oldPicture(int number) { return "picture" + std::to_string(number + 1); }
+static void takeOldPictures() {
+    for (int i = 0; i < PICTURES; i++) {
+        if (filmCount(storedFilm(i))) continue;
+        const std::string film = filmOfPaints(store.old(oldPicture(i).c_str()));
+        FilmWriter writer;
+        if (!film.empty() && writer.begin(i, film.size()) && writer.write(reinterpret_cast<const uint8_t *>(film.data()), film.size())) writer.finish();
+    }
+}
+
 // The clock has to draw and to be reachable for a while. If it restarts earlier, the old firmware returns.
 static void confirmFirmware(uint32_t now) {
     static bool confirmed = false;
     if (confirmed || now < PROBATION_MS || !(network.online() || network.accessPoint())) return;
     confirmed = true;
     esp_ota_mark_app_valid_cancel_rollback();
+    for (int i = 0; i < PICTURES; i++) store.forgetOld(oldPicture(i).c_str());
 }
 
 static void applyTime() {
@@ -115,6 +132,7 @@ static void execute(const Command &command, uint32_t now) {
         case Command::Restart: restartAt = now + RESTART_DELAY_MS; break;
         case Command::FactoryReset:
             store.erase();
+            eraseFilms();
             erased = true;
             restartAt = now + RESTART_DELAY_MS;  // the web page gets its answer first
             break;
@@ -185,7 +203,7 @@ static void draw(const Moment &moment) {
     else renderer.setStatus(network.accessPoint() ? Renderer::Status::Setup : Renderer::Status::Connecting);
 
     const uint32_t *frame = nullptr;
-    if (renderer.update(moment)) frame = animation.render(moment.now, moment.random);
+    if (renderer.update(moment) && !shared.memoryNeeded) frame = animation.render(moment.now, moment.random);
     else animation.release();
     if (!renderer.compose(frame)) return;
 
@@ -256,6 +274,29 @@ static void updateEnergy(uint32_t now) {
     renderer.setEnergy(energy);
 }
 
+static void followSchedule(const Moment &moment) {
+    static std::vector<Plan> plans;
+    static std::string known;
+    static uint32_t last = 0;
+    if (!moment.timeValid) return;
+    const uint32_t minute = moment.day * 1440u + moment.hour * 60 + moment.minute;
+    const bool start = !last;
+    if (start) last = settings.scheduleDone;
+    const bool changed = known != settings.schedule;
+    if (changed) parseSchedule(known = settings.schedule, plans);
+    // A new schedule begins now, and so does one whose clock was set back. An hour back is the end of summer time.
+    const bool anew = (changed && !start) || !last || last > minute + 90;
+    if (!anew && minute <= last) return;
+    Params changes = anew ? Params() : dueChanges(plans, last, minute);
+    last = minute;
+    if (plans.empty() || (!anew && changes.empty())) return;
+    // The effect keeps its own controls if it is the one that runs already.
+    const std::string *effect = findParam(changes, "fxId");
+    if (effect && *effect == std::to_string(settings.fxId)) changes.erase(std::find_if(changes.begin(), changes.end(), [](const auto &entry) { return entry.first == "fxId"; }));
+    if (!changes.empty()) applySettings(changes);
+    change([minute](Settings &s) { s.scheduleDone = minute; });
+}
+
 static void keepScore() {
     std::string game;
     int points;
@@ -300,6 +341,8 @@ void setup() {
 
     settings = store.load();
     shared.settings = settings;
+    renderer.setFilms(openFilms());
+    takeOldPictures();
     network.begin();
     applySettings(millis());
     startWebServer();
@@ -319,7 +362,9 @@ static void step(uint32_t now) {
     showProgress(now);
     const Moment moment = currentMoment(now);
     draw(moment);
+    followSchedule(moment);
     keepScore();
+    watchUpdates(settings.updates, network.online(), now);
     if (now - reportAt >= REPORT_MS) {
         reportAt = now;
         report(moment);

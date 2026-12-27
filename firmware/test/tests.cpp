@@ -9,17 +9,20 @@
 #include <sstream>
 
 #include "comments.h"
+#include "films.h"
 #include "font.h"
 #include "games.h"
 #include "led_colors.h"
 #include "mqtt_messages.h"
 #include "plates.h"
 #include "renderer.h"
+#include "schedule.h"
 #include "scores.h"
 #include "settings.h"
 #include "sketch_2023.h"
 #include "sun.h"
 #include "text_tools.h"
+#include "updates.h"
 #include "weather.h"
 
 static int checks = 0, failures = 0;
@@ -653,6 +656,10 @@ static void testMqtt() {
     }
     check(run("signal", "washer: Done: 1") == "signal icon=washer text=Done: 1" && run("signal", "bell") == "signal icon=bell" && run("signal", "bell #ff0000 : X") == "signal icon=bell color=#ff0000 text=X" && run("signal", "Hello") == "-" && run("signal", "") == "-" && run("signal", "bell:") == "signal icon=bell", "signal");
     check(run("solar", "812.5") == "energy solar=812.5" && run("wake", "ON") == "wake on=1" && run("wake", "06:45") == "wake time=06:45" && run("wake", "stop") == "wake/off", "energy and wake-up light");
+    check(run("update", "install") == "update" && run("update", "check") == "update/check" && run("update", "") == "-", "update");
+    check(mqttUpdate("1.9.0", "", "", -1).find("latest_version") == std::string::npos && mqttUpdate("1.9.0", "", "", -1).find("\"in_progress\":false,\"update_percentage\":null") != std::string::npos, "update not known");
+    const std::string news = mqttUpdate("1.9.0", "1.10.0", std::string(249, 'x') + "ä and more", 40);
+    check(news.find("\"latest_version\":\"1.10.0\"") != std::string::npos && news.find("xxx...\"") != std::string::npos && news.find("\"in_progress\":true,\"update_percentage\":40") != std::string::npos, news);
     // For the check with a real JSON parser in run.sh
     FILE *file = fopen("build/discovery.jsonl", "w");
     for (int i = 0; i < PLATE_COUNT; i++) {
@@ -1008,7 +1015,6 @@ static void testPictures() {
         }
     }
     check(iconByName("") == -1 && iconByName("picture0") == -1 && iconByName("picture5") == -1 && pictureOf(iconByName("picture4")) == 3 && pictureOf(iconByName("bell")) == -1, "unknown icons");
-    check(validPicture("") && validPicture(std::string(256, 'f')) && !validPicture(std::string(255, '0')) && !validPicture(std::string(256, 'g')), "pictures");
 
     auto phaseOn = [](int year, int month, int day, double hour) { return moonPhase(dayNumber(year, month, day) + hour / 24); };
     check(fabs(phaseOn(2026, 12, 24, 1.5) - 0.5) < 0.03, "full moon at Christmas 2026");
@@ -1035,6 +1041,71 @@ static void testPictures() {
             for (int i = 0; i < 256; i++) (i < 128 ? above : below) += overlay.color[i] != 0;
             check(above > 10 && below > 10 && !overlay.color[7 * 16 + 15] , "energy with picture and number");
         }
+}
+
+static void testFilms() {
+    auto bytes = [](const std::string &text) { return reinterpret_cast<const uint8_t *>(text.data()); };
+    check(filmOfPaints("").empty() && filmOfPaints(std::string(255, '0')).empty() && filmOfPaints(std::string(256, 'g')).empty(), "wrong paints");
+    const std::string one = filmOfPaints("3f" + std::string(254, '0'));
+    Overlay overlay;
+    drawFilm(overlay, bytes(one), 123456);
+    check(one.size() == filmSize(1) && filmCount(bytes(one)) == 1 && filmMs(bytes(one)) == 1000, "a picture is a short film");
+    check(overlay.color[0] == PAINTS[3] && overlay.color[1] == PAINTS[15] && !overlay.color[2] && overlay.cover[2] == 255, "colours of the old pictures");
+
+    std::string film(FILM_PLACE, 0);
+    film.replace(0, 4, "WCF1");
+    film[4] = MAX_FILM;
+    for (int i = 0; i < MAX_FILM; i++) {
+        film[8 + 2 * i] = char(200), film[9 + 2 * i] = 0;
+        std::fill_n(film.begin() + filmSize(i), FILM_PICTURE, char(i + 1));
+    }
+    film[8] = 0;  // no time at all: as short as possible
+    auto shown = [&](uint32_t ms) { return drawFilm(overlay, bytes(film), ms), int(overlay.color[255] & 255); };
+    const uint32_t all = 20 + (MAX_FILM - 1) * 200;
+    check(MAX_FILM == 42 && filmMs(bytes(film)) == all, "length of a film");
+    check(shown(0) == 1 && shown(19) == 1 && shown(20) == 2 && shown(219) == 2 && shown(220) == 3 && shown(all - 1) == MAX_FILM && shown(all) == 1 && shown(all * 1000 + 25) == 2, "pictures of a film");
+    film[4] = MAX_FILM + 1;
+    check(!filmCount(bytes(film)) && !filmCount(nullptr) && !shown(5) && !filmCount(bytes(std::string(filmSize(1), char(0xff)))), "what is no film");
+}
+
+static void testSchedule() {
+    std::vector<Plan> list;
+    check(validSchedule("") && validSchedule("31,420,1,174,") && validSchedule("127,0,,off,ffc58a;96,1439,0,,"), "schedule");
+    for (const char *wrong : {"31,420,,,", "0,420,1,,", "128,420,1,,", "31,1440,1,,", "31,420,2,,", "31,420,1,256,", "31,420,1,on,", "31,420,1,1,12345", "31,420,1", "31,420,1,1,,", ";", "x"})
+        check(!validSchedule(wrong), wrong);
+    std::string many;
+    for (int i = 0; i < MAX_PLANS; i++) many += "127,1,1,255,ffffff;";
+    check(validSchedule(many) && !validSchedule(many + "127,1,1,,") && many.size() < sizeof(Settings::schedule), "twelve entries");
+    Settings s = defaultSettings();
+
+    parseSchedule("31,420,1,174,;127,1320,,off,ff9a3d;96,540,1,9,", list);
+    const int monday = dayNumber(2026, 12, 28);
+    auto at = [&](int day, int hour, int minute) { return uint32_t((monday + day) * 1440 + hour * 60 + minute); };
+    auto due = [&](uint32_t last, uint32_t now) {
+        const Params changes = dueChanges(list, last, now);
+        std::string text, wrong;
+        for (const auto &change : changes) text += change.first + "=" + change.second + " ";
+        check(changeSettings(s, changes, wrong), "the schedule changes settings");
+        return text;
+    };
+    const std::string evening = "fx=0 wordDay=ff9a3d wordNight=ff9a3d random=0 ";
+    check(due(at(0, 6, 59), at(0, 7, 0)) == "on=1 fx=1 fxId=174 " && due(at(0, 7, 0), at(0, 7, 1)).empty() && due(at(0, 6, 58), at(0, 6, 59)).empty(), "in its minute, once");
+    check(due(at(5, 6, 59), at(5, 7, 0)).empty() && due(at(5, 8, 59), at(5, 9, 0)) == "on=1 fx=1 fxId=9 ", "days");
+    check(due(at(0, 21, 59), at(0, 22, 0)) == evening, "evening");
+    check(due(at(0, 6, 0), at(0, 23, 0)) == "on=1 fx=0 fxId=174 wordDay=ff9a3d wordNight=ff9a3d random=0 ", "the latest change counts");
+    check(due(at(0, 23, 0), at(1, 6, 0)).empty() && due(at(0, 12, 0), at(1, 6, 0)) == evening, "over midnight");
+    check(due(at(0, 12, 0) - 5000000, at(0, 12, 0)) == due(at(-7, 12, 0), at(0, 12, 0)), "at most a week");
+}
+
+static void testUpdates() {
+    Release release;
+    const std::string good = "{\n  \"version\": \"1.10.0\",\n  \"file\": \"x.bin\",\n  \"size\": 1660960,\n  \"notes\": \"- Say \\\"version\\\": \\u201ehi\\u201c\\n- B\\u00e4r\"\n}";
+    check(parseRelease(good, release) && release.version == "1.10.0" && release.size == 1660960 && release.notes == "- Say \"version\": „hi“\n- Bär", release.notes);
+    auto with = [&](const std::string &from, const std::string &to) { std::string text = good; return text.replace(text.find(from), from.size(), to); };
+    for (const std::string &wrong : {std::string(), std::string("<html>"), with("1.10.0", "1.10"), with("1.10.0", "../../a"), with("1.10.0", "1.1.0\\n"), with("1660960", "5"), with("1660960", "99999999"), with("\"notes\"", "\"other\""), good.substr(0, good.size() - 5)})
+        check(!parseRelease(wrong, release) && release.version == "1.10.0", "wrong answer: " + wrong);
+    check(isNewer("1.10.0", "1.9.2") && isNewer("2.0.0", "1.9.9") && isNewer("1.9.1", "1.9.0") && !isNewer("1.9.0", "1.9.0") && !isNewer("1.8.9", "1.9.0") && !isNewer("", "1.0.0") && !isNewer("1.x.0", "1.0.0"), "newer versions");
+    check(updateFile("1.9.0") == "wordclock-1.9.0-update.bin", "name of the file");
 }
 
 static void testScores() {
@@ -1118,7 +1189,9 @@ static void testHelpers() {  // light to get up, signals, umbrella, moon, energy
         check(same(bell), "then the second signal");
         run.play(9000, 12000);
         check(run.showsTime(), "and the time");
-        copyText(run.s.picture2, std::string(256, '1'));
+        std::string films(PICTURES * FILM_PLACE, 0);
+        films.replace(FILM_PLACE, filmSize(1), filmOfPaints(std::string(256, '1')));
+        run.r.setFilms(reinterpret_cast<const uint8_t *>(films.data()));
         run.r.configure(run.s);
         run.r.showSignal({iconByName("picture2"), 600});
         run.play(12000, 14000);
@@ -1194,6 +1267,9 @@ static void testHelpers() {  // light to get up, signals, umbrella, moon, energy
 
 int main(int, char **arguments) {
     testPictures();
+    testFilms();
+    testSchedule();
+    testUpdates();
     testScores();
     testHelpers();
     testComments();

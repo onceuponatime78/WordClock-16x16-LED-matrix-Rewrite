@@ -187,6 +187,8 @@ dialog button { min-height: 44px; padding: 0 18px; border-radius: 12px; backgrou
 .pad .icon { width: 32px; height: 32px; }
 .pad .n { grid-area: 1 / 2; } .pad .w { grid-area: 2 / 1; } .pad .m { grid-area: 2 / 2; } .pad .e { grid-area: 2 / 3; } .pad .s { grid-area: 3 / 2; }
 
+.news { white-space: pre-line; }
+
 /* High scores and pictures */
 .scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 20px; }
 .scores h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--soft); }
@@ -196,3 +198,7 @@ dialog button { min-height: 44px; padding: 0 18px; border-radius: 12px; backgrou
 .paints { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
 .paints button { display: grid; place-items: center; aspect-ratio: 1; min-height: 38px; border-radius: 12px; background: var(--c); color: #fff; box-shadow: inset 0 0 0 1px var(--line); }
 .paints button[aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 2px; }
+.film { display: flex; gap: 8px; overflow-x: auto; padding: 4px; }
+.film button { flex: none; width: 56px; height: 56px; padding: 4px; border-radius: 10px; background: var(--field); }
+.film button[aria-pressed=true] { outline: 3px solid var(--accent); outline-offset: -1px; }
+.film canvas { display: block; width: 100%; height: 100%; border-radius: 6px; image-rendering: pixelated; background: #0b0a09; }

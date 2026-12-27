@@ -71,3 +71,20 @@ void Store::erase() {
     saved = defaultSettings();
     waiting = failed = false;
 }
+
+std::string Store::old(const char *name) {
+    Preferences flash;
+    std::string text;
+    if (flash.begin(NAMESPACE, true)) {
+        if (flash.isKey(name)) text = flash.getString(name).c_str();
+        flash.end();
+    }
+    return text;
+}
+
+void Store::forgetOld(const char *name) {
+    Preferences flash;
+    if (!flash.begin(NAMESPACE, false)) return;
+    if (flash.isKey(name)) flash.remove(name);
+    flash.end();
+}

@@ -49,11 +49,16 @@ manifest = {"name": "WordClock 16x16", "version": version, "new_install_prompt_e
             "builds": [{"chipFamily": "ESP32", "parts": [{"path": usb, "offset": 0}]}]}
 (site / "manifest.json").write_text(json.dumps(manifest, indent=2))
 
+# For the search by the clock, see src/updates.cpp
+update = f"wordclock-{version}-update.bin"
+shutil.copy(dist / update, site / update)
+(site / "update.json").write_text(json.dumps({"version": version, "size": len(firmware), "notes": re.sub(r"[*`]", "", notes[1]).strip()}, indent=2))
+
 (dist / "NOTES.md").write_text(f"""{notes[1].strip()}
 
 | File | Use |
 |---|---|
-| `wordclock-{version}-update.bin` | Update by WiFi under *Settings → Firmware* |
+| `wordclock-{version}-update.bin` | Update by WiFi under *Settings → Firmware*. From 1.9.0 on the clock can fetch it by itself. |
 | `{usb}` | First installation by USB, written to address `0x0`. Replaces the existing firmware and all settings. |
 
 The first installation also works [from the browser](https://onceuponatime78.github.io/WordClock-16x16-LED-matrix-Rewrite/) with Chrome or Edge.

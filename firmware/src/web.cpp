@@ -16,14 +16,18 @@
 #include "actions.h"
 #include "animation.h"
 #include "auth.h"
+#include "film_store.h"
+#include "free_memory.h"
 #include "shared.h"
+#include "update_link.h"
 #include "web_page.h"  // made by scripts/embed_web.py
 
 namespace {
 
 constexpr size_t MAX_BODY = 4096;
-constexpr size_t MIN_FREE = 24 * 1024, MIN_BLOCK = 12 * 1024;  // below that a request is refused, the browser tries again
-constexpr char FIRMWARE_URL[] = "/api/firmware";
+constexpr size_t MIN_FREE = 20 * 1024, MIN_BLOCK = 10 * 1024;  // below that a request is refused, the browser tries again
+constexpr size_t MIN_FREE_SMALL = 8 * 1024, MIN_BLOCK_SMALL = 4 * 1024;  // for the progress of an update, which itself needs a lot
+constexpr char FIRMWARE_URL[] = "/api/firmware", FILM_URL[] = "/api/film";
 constexpr char COOKIE[] = "session=";
 
 using Request = AsyncWebServerRequest;
@@ -165,9 +169,14 @@ Json statusJson(const Report &report, const Settings &settings) {
     json.add("network", report.network).add("wifiResult", report.wifiResult).add("address", report.address);
     json.add("ssid", report.ssid).add("signal", report.signal).add("scanning", report.scanning);
     json.add("hasPassword", *settings.password != 0).add("hasApPassword", *settings.apPassword != 0);
-    json.add("uptime", (int)(esp_timer_get_time() / 1000000)).add("memory", (int)ESP.getFreeHeap());
-    json.add("memoryLow", (int)ESP.getMinFreeHeap()).add("memoryBlock", (int)ESP.getMaxAllocHeap());
+    json.add("uptime", (int)(esp_timer_get_time() / 1000000)).add("memory", (int)freeMemory());
+    json.add("memoryLow", (int)lowestMemory()).add("memoryBlock", (int)largestBlock());
     json.add("restartReason", (int)esp_reset_reason()).add("crash", crashReport(crashAddress) > 0);
+    std::string films;
+    for (int i = 0; i < PICTURES; i++) films += (i ? "," : "[") + std::to_string(filmCount(storedFilm(i)));
+    json.raw("films", films + "]").add("filmChanges", filmChanges());
+    const UpdateState update = updateState();
+    json.add("update", update.status).add("latest", update.latest ? update.latest->version : "").add("newer", update.newer);
     return json;
 }
 
@@ -272,7 +281,7 @@ void handlePost(Request *request, const std::string &url, const Params &params) 
         if (!parseNumber(value(params, "seconds"), 0, 3600, seconds)) return sendError(request, 400, "seconds");
         return sendDone(request, sendCommand({Command::Show, seconds}));
     }
-    static const char *const same[] = {"act", "spell", "letters", "oracle", "signal", "wake/off", "score", "score/reset", "game", "key"};  // as under /do/
+    static const char *const same[] = {"act", "spell", "letters", "oracle", "signal", "wake/off", "score", "score/reset", "game", "key", "update", "update/check"};  // as under /do/
     if (std::any_of(std::begin(same), std::end(same), [&](const char *name) { return url.compare(5, std::string::npos, name) == 0; })) {
         const std::string wrong = runAction(url.substr(5), params);
         return wrong.empty() ? sendJson(request, Json()) : sendError(request, 400, wrong);
@@ -397,15 +406,7 @@ bool smartHomeAllowed(Request *request, const Params &params) {
 struct {
     Request *request = nullptr;  // the running upload
     std::string error;
-    int percent = -1;
 } upload;
-
-void reportUpload(int percent) {
-    if (percent == upload.percent) return;
-    upload.percent = percent;
-    Lock lock(shared.mutex);
-    shared.uploadPercent = percent;
-}
 
 void endUpload() {
     if (!upload.request) return;
@@ -417,13 +418,12 @@ void endUpload() {
 void receiveFirmware(Request *request, uint8_t *data, size_t length, size_t index, size_t total) {
     if (!index) {
         const std::string stored = storedPassword();
-        if (stored.empty() || !validSession(sessionId(request)) || !request->hasHeader("X-WordClock") || upload.request) return request->abort();
+        if (stored.empty() || !validSession(sessionId(request)) || !request->hasHeader("X-WordClock") || !claimUpload()) return request->abort();
         upload.request = request;
         upload.error.clear();
         request->onDisconnect([request]() {
             if (upload.request == request) endUpload();
         });
-        reportUpload(0);
         if (!Update.begin(total, U_FLASH)) upload.error = Update.errorString();
     }
     if (upload.request != request || !upload.error.empty()) return;
@@ -448,6 +448,82 @@ void finishFirmware(Request *request) {
     sendCommand({Command::Restart});
 }
 
+// ---------------------------------------------------------------- films
+
+bool signedIn(Request *request) { return storedPassword().empty() || validSession(sessionId(request)); }
+
+// The number in the address: /api/film?number=1. Returns -1 if it is wrong.
+int filmNumber(Request *request) {
+    int number;
+    return request->hasParam("number") && parseNumber(request->getParam("number")->value().c_str(), 1, PICTURES, number) ? number - 1 : -1;
+}
+
+void sendFilm(Request *request) {
+    const int number = filmNumber(request);
+    if (number < 0) return sendError(request, 400, "number");
+    const uint8_t *film = storedFilm(number);
+    const int count = filmCount(film);
+    if (!count) return sendError(request, 404, "empty");
+    const size_t size = filmSize(count);
+    auto *response = request->beginResponse("application/octet-stream", size, [film, size](uint8_t *to, size_t room, size_t index) -> size_t {
+        const size_t length = std::min(room, size - index);
+        memcpy(to, film + index, length);
+        return length;
+    });
+    addHeaders(response);
+    request->send(response);
+}
+
+struct {
+    Request *request = nullptr;  // the running upload
+    FilmWriter writer;
+    bool good = false;
+} filmUpload;
+
+void receiveFilm(Request *request, uint8_t *data, size_t length, size_t index, size_t total) {
+    if (!index) {
+        const int number = filmNumber(request);
+        if (number < 0 || !signedIn(request) || !request->hasHeader("X-WordClock") || filmUpload.request) return request->abort();
+        filmUpload.request = request;
+        request->onDisconnect([request]() {
+            if (filmUpload.request == request) filmUpload.request = nullptr;
+        });
+        filmUpload.good = filmUpload.writer.begin(number, total);
+    }
+    if (filmUpload.request == request) filmUpload.good = filmUpload.good && filmUpload.writer.write(data, length);
+}
+
+void finishFilm(Request *request) {
+    bool good;
+    if (filmUpload.request == request) {
+        filmUpload.request = nullptr;
+        good = filmUpload.good && filmUpload.writer.finish();
+    } else {  // without a body: remove it
+        const int number = filmNumber(request);
+        good = number >= 0 && eraseFilm(number);
+    }
+    {
+        Lock lock(shared.mutex);
+        shared.changed();
+    }
+    Json json;
+    if (good) sendJson(request, json.add("changes", filmChanges()));
+    else sendError(request, 400, "film");
+}
+
+void sendUpdate(Request *request) {
+    const UpdateState update = updateState();
+    int percent;
+    {
+        Lock lock(shared.mutex);
+        percent = shared.uploadPercent;
+    }
+    Json json;
+    json.add("status", update.status).add("newer", update.newer).add("percent", percent);
+    if (update.latest) json.add("version", update.latest->version).add("notes", update.latest->notes);
+    sendJson(request, std::move(json));
+}
+
 // ---------------------------------------------------------------- the only handler
 
 // Forms and multipart bodies are thrown away by the library, because isRequestHandlerTrivial() stays true.
@@ -459,6 +535,7 @@ public:
     void handleBody(Request *request, uint8_t *data, size_t length, size_t index, size_t total) override {
         if (!hostOk(request)) return request->abort();
         if (request->url() == FIRMWARE_URL) return receiveFirmware(request, data, length, index, total);
+        if (request->url() == FILM_URL) return receiveFilm(request, data, length, index, total);
         if (total > MAX_BODY || index + length > total) return request->abort();
         if (!request->_tempObject) request->_tempObject = calloc(1, total + 1);  // freed by the library
         if (!request->_tempObject) return request->abort();
@@ -466,8 +543,8 @@ public:
     }
 
     void handleRequest(Request *request) override {
-        const bool upload = request->url() == FIRMWARE_URL;
-        if (!upload && (ESP.getFreeHeap() < MIN_FREE || ESP.getMaxAllocHeap() < MIN_BLOCK)) return request->abort();
+        const bool upload = request->url() == FIRMWARE_URL, small = request->url() == "/api/update";
+        if (!upload && (freeMemory() < (small ? MIN_FREE_SMALL : MIN_FREE) || largestBlock() < (small ? MIN_BLOCK_SMALL : MIN_BLOCK))) return request->abort();
         try {
             answer(request);
         } catch (const std::bad_alloc &) {
@@ -496,7 +573,7 @@ private:
         const Params params = url == "/api/key" ? addressParams(request) : parseForm(post && body ? body : "");
         if (post && url == "/api/login") return login(request, params);
         const std::string session = sessionId(request);
-        if (!storedPassword().empty() && !validSession(session)) return sendError(request, 401, "login");
+        if (!signedIn(request)) return sendError(request, 401, "login");
 
         if (post && url == "/api/logout") {
             const std::string ended = hashSession(session);
@@ -504,9 +581,12 @@ private:
             return sendJson(request, Json(), sessionCookie(""));
         }
         if (post && url == FIRMWARE_URL) return finishFirmware(request);
+        if (post && url == FILM_URL) return finishFilm(request);
         if (post) return handlePost(request, url, params);
         if (url == "/api/state") return sendState(request);
         if (url == "/api/frame") return sendFrame(request);
+        if (url == FILM_URL) return sendFilm(request);
+        if (url == "/api/update") return sendUpdate(request);
         if (url == "/api/crash") return sendCrashReport(request);
         if (url == "/api/plates") return sendPlates(request);
         if (url == "/api/effects") return sendEffects(request);
