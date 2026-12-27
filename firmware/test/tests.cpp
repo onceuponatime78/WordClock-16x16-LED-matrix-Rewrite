@@ -150,6 +150,9 @@ static void testSingular() {
 
 // The plates of 2023 light the same LEDs as the original sketch.
 static void testSketch2023() {
+    std::set<std::string> names;
+    for (const Plate &plate : plates) names.insert(plate.name);
+    check(names.size() == std::size(plates), "every plate has a name of its own");
     const char *ids[] = {"de2023", "en2023", "nl2023", "sv2023"};
     for (int language = 0; language < 4; language++) {
         const Plate &plate = plateById(ids[language]);
@@ -623,6 +626,43 @@ static void testTimer() {
     check(!r.alarm() && !r.timerLeft(), "stopped");
     r.startTimer(100000), step(23);
     check(r.timerLeft() == MAX_TIMER, "longest timer");
+
+    // The hourglass: the sand only runs downwards, and none gets lost.
+    s.sandglass = true;
+    r.configure(s);
+    r.startTimer(300), step(23);
+    auto light = [&](int first, int last) {
+        int sum = 0;
+        for (int i = first * 16; i < last * 16; i++) {
+            const Rgb &p = r.frame()[i];
+            sum += p.r > p.b * 3 ? p.r : 0;  // only the sand
+        }
+        return sum;
+    };
+    const int full = light(1, 8);
+    check(full > 0 && !shows(5, 0), "hourglass instead of digits");
+    int above = full;
+    bool sinks = true;
+    for (int i = 0; i < 28; i++) {
+        step(10000);
+        sinks &= light(1, 8) <= above;
+        above = light(1, 8);
+    }
+    check(sinks && above < full / 5 && light(8, 15) > full * 3 / 4, "the sand runs down");
+    step(10000);
+    check(r.timerLeft() == 10 && shows(0, 10), "the last seconds in digits");
+    step(10000);
+    check(r.alarm(), "alarm after the hourglass");
+
+    static Overlay glass;
+    auto sandIn = [&](uint32_t passed, uint32_t total) {
+        drawSandglass(glass, passed, total);
+        int count = 0;
+        for (uint32_t color : glass.color) count += (color >> 16 & 255) > 180 && (color & 255) < 90;
+        return count;
+    };
+    check(sandIn(1000, 1000) == 42 && sandIn(5000, 1000) == 42 && sandIn(0, 0) == 42, "all the sand is below");
+    check(sandIn(0, 1000) >= 42, "all the sand is above");
 }
 
 static void testMqtt() {

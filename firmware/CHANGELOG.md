@@ -4,6 +4,14 @@ This firmware has its own version numbers. They have nothing to do with the V1 t
 The last number stands for corrections, the middle one for new functions, the first one for changes after which the
 clock has to be set up again.
 
+## 1.10.0
+
+- The kitchen timer as an hourglass: sand runs through the whole clock, and the last ten seconds count down in digits. Off at first,
+  see *Kitchen timer*
+- The front plates are now called "AWSW Deutsch", "AWSW English" and so on. Only the older ones with other letters keep their year, 2023.
+  Your choice stays
+- [Demo](https://onceuponatime78.github.io/WordClock-16x16-LED-matrix-Rewrite/demo/) in the browser, without a clock
+
 ## 1.9.1
 
 - About 10 KB more free memory, and much more in reserve while the page is open or the clock looks for an update

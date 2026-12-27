@@ -231,6 +231,60 @@ void drawNewYear(Overlay &to, int ms, int year) {
     if (ms % 15000 > 3000 && ms % 15000 < 9000) to.paint(digitalTime(year / 100, year % 100), 0xffffff);
 }
 
+// ---------------------------------------------------------------- hourglass
+
+namespace {
+
+// Half the inner width of the glass, from the neck to the end. Row 7 is the neck of the upper half, row 8 of the lower.
+constexpr int GLASS[] = {1, 2, 3, 4, 5, 6, 6}, BULB = 7, GRAINS = 42;  // the upper half is full except for its last row
+
+struct Sand {
+    struct Place {
+        int8_t row, column;
+        float order;
+    };
+    std::vector<Place> above, below;  // in the order in which they become empty or full
+
+    Sand() {
+        for (int distance = 0; distance < BULB; distance++) {
+            for (int i = 0; i < 2 * GLASS[distance]; i++) {
+                const int side = i / 2, column = i % 2 ? SIZE / 2 + side : SIZE / 2 - 1 - side;
+                // The middle sinks first and grows first: a funnel above, a hill below.
+                if (distance < BULB - 1) above.push_back({int8_t(BULB - distance), int8_t(column), 0.45f * side - distance});
+                below.push_back({int8_t(BULB + 1 + distance), int8_t(column), 0.5f * side - distance});
+            }
+        }
+        for (auto *places : {&above, &below}) std::stable_sort(places->begin(), places->end(), [](const Place &a, const Place &b) { return a.order < b.order; });
+    }
+};
+
+}  // namespace
+
+void drawSandglass(Overlay &to, uint32_t passed, uint32_t total) {
+    constexpr uint32_t WOOD = 0xa05a28, WALL = 0x4a78a0, SAND = 0xffb03c;
+    static const Sand sand;
+    to.fill(0, 255);
+    for (int column = 1; column < SIZE - 1; column++) to.set(0, column, WOOD), to.set(SIZE - 1, column, WOOD);
+    for (int distance = 0; distance < BULB; distance++)
+        for (int row : {BULB - distance, BULB + 1 + distance})
+            to.set(row, SIZE / 2 - 1 - GLASS[distance], WALL), to.set(row, SIZE / 2 + GLASS[distance], WALL);
+
+    const float through = total ? GRAINS * std::min(1.0f, float(passed) / total) : GRAINS;
+    // One grain after the other fades out above and appears below.
+    auto put = [&](const Sand::Place &place, float share) {
+        const int texture = 200 + scatter(place.row * SIZE + place.column, 5) % 56;
+        if (share > 0) to.set(place.row, place.column, dimmed(SAND, texture * std::min(share, 1.0f)));
+    };
+    if (through < GRAINS)
+        for (int row = BULB + 1; row < SIZE - 1; row++)
+            for (int column : {SIZE / 2 - 1, SIZE / 2})
+                if ((passed / 70 + 2 * column + 4 * SIZE - row) % 4 == 0) to.set(row, column, SAND);
+    for (int i = 0; i < GRAINS; i++) {
+        put(sand.above[i], i + 1 - through);
+        put(sand.below[i], through - i);
+    }
+}
+
 // ---------------------------------------------------------------- drunk
 
 Tipsy::Tipsy(uint32_t ms) {

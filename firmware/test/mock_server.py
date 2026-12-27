@@ -6,13 +6,11 @@ It uses the real settings, words, effects and renderer of the firmware, compiled
 """
 import argparse
 import json
-import os
 import random
 import subprocess
 import sys
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -22,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from embed_web import build_page  # noqa: E402
+from core import build_core  # noqa: E402
 
 options = argparse.ArgumentParser(description=__doc__)
 options.add_argument("--port", type=int, default=8016)
@@ -36,32 +35,15 @@ options.add_argument("--temperature", type=float, default=6.4, help="outside, in
 options = options.parse_args()
 
 
-def build_core():
-    """Compiles what has changed. The first time takes a while because of the effects."""
-    build = HERE / "build" / "mock"
-    build.mkdir(parents=True, exist_ok=True)
-    library = ROOT / "lib" / "wled_fx" / "src"
-    folders = [HERE / "host", ROOT / "src", library]
-    headers = max(path.stat().st_mtime for folder in folders for path in folder.rglob("*.h"))
-    names = ("plates", "font", "settings", "reminders", "sun", "renderer", "text_tools", "animation", "acts", "led_colors", "pictures", "scores", "comments", "games", "films", "schedule")
-    sources = [HERE / "mock_core.cpp", *(ROOT / "src" / f"{name}.cpp" for name in names), *library.rglob("*.cpp")]
-
-    def compile_file(source):
-        target = build / f"{source.stem}.o"
-        if not target.exists() or target.stat().st_mtime < max(source.stat().st_mtime, headers):
-            quiet = ["-w"] if library in source.parents else ["-Wall"]
-            subprocess.run(["g++", "-std=gnu++17", "-O1", *quiet, *(f"-I{folder}" for folder in folders), "-c", str(source), "-o", str(target)], check=True)
-        return str(target)
-
-    with ThreadPoolExecutor(os.cpu_count()) as pool:
-        objects = list(pool.map(compile_file, sources))
-    subprocess.run(["g++", *objects, "-o", str(build / "core")], check=True)
-    return subprocess.Popen([str(build / "core")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
+def start_core():
+    core = HERE / "build" / "mock" / "core"
+    build_core("g++", core, ["-O1"], [])
+    return subprocess.Popen([str(core)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
 
 
 class Clock:
     def __init__(self):
-        self.core = build_core()
+        self.core = start_core()
         self.lock = threading.Lock()
         self.effects = self.command("effects")
         self.revision = 1

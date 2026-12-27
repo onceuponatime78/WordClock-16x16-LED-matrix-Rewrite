@@ -46,6 +46,7 @@ struct Settings {
     uint32_t textColor;
     uint8_t textBri;
     bool digital, showIp;
+    bool sandglass;  // the timer as an hourglass instead of digits
 
     bool weather;          // temperature outside, from Open-Meteo
     uint8_t weatherEvery;  // minutes, 0 = only on request

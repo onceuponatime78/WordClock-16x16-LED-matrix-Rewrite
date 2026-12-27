@@ -41,6 +41,7 @@ constexpr int MAX_TIMER = 99 * 60 + 59;  // seconds
 class Renderer {
 public:
     static constexpr int PIXELS = SIZE * SIZE;
+    static constexpr int LAST_SECONDS = 10;  // of the timer: in digits, also with the hourglass
     enum class Status : uint8_t { None, Connecting, Setup };  // what is shown while there is no time
 
     void configure(const Settings &settings);
@@ -108,6 +109,7 @@ private:
     Sky chooseSky(Mode next, const Moment &moment) const;
     void updateActs(const Moment &moment, bool onTime);
     uint32_t actMs() const;
+    bool showsSandglass() const { return settings.sandglass && secondsLeft > LAST_SECONDS; }
     bool drawOverlay();  // false: there is nothing in front
     Mode chooseMode(const Moment &moment);
     void buildScene(const Moment &moment);
@@ -139,7 +141,7 @@ private:
     uint32_t temperatureUntil = 0;
 
     bool timer = false, ringing = false, blink = false;
-    uint32_t timerEnd = 0, alarmEnd = 0;
+    uint32_t timerStart = 0, timerEnd = 0, alarmEnd = 0;
     int timerPending = -1, secondsLeft = 0;
 
     Act act = Act::None, actPending = Act::None;

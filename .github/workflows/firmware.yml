@@ -1,4 +1,4 @@
-# Tests and builds every change. A tag such as v1.3.0-rewrite also publishes a release and the installation page.
+# Tests and builds every change. A tag such as v1.3.0-rewrite also publishes a release and the pages for installation and demo.
 name: Firmware
 
 on:
@@ -39,14 +39,22 @@ jobs:
         with:
           name: dist
           path: firmware/dist
-      - if: github.ref_type == 'tag'
-        uses: actions/upload-pages-artifact@v5
+
+  demo:
+    runs-on: ubuntu-latest
+    container: emscripten/emsdk:7.0.5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 firmware/demo/build.py demo
+      - run: node firmware/demo/test.js demo
+      - uses: actions/upload-artifact@v7
         with:
-          path: firmware/dist/site
+          name: demo
+          path: demo
 
   release:
     if: github.ref_type == 'tag'
-    needs: [test, build]
+    needs: [test, build, demo]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -74,5 +82,16 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - uses: actions/download-artifact@v8
+        with:
+          name: demo
+          path: dist/site/demo
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/site
       - id: deploy
         uses: actions/deploy-pages@v5

@@ -38,6 +38,9 @@ bool pacmanWasAt(int row, int column, uint32_t ms);  // the old letter is eaten
 // ms < 0: the countdown, then fireworks and the year
 void drawNewYear(Overlay &to, int ms, int year);
 
+// passed / total = how much of the sand has run through
+void drawSandglass(Overlay &to, uint32_t passed, uint32_t total);
+
 // Where does the light of a place come from while the clock is drunk?
 struct Tipsy {
     int8_t rows[SIZE], columns[SIZE];

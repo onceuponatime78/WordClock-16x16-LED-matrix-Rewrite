@@ -140,10 +140,15 @@ hours, the clock shows no temperature instead of an old one. Open-Meteo is free 
 test/run.sh                                # host tests, needs only a C++ compiler
 test/run.sh accept                         # stores changed sentences in test/sentences.txt; check the diff
 python3 test/mock_server.py --time 10:22   # the web page without a clock, at http://localhost:8016
+python3 demo/build.py dist/site/demo       # the demo for the browser, needs Emscripten
+node demo/test.js dist/site/demo           # tests it
 ```
 
 The mock server uses the real settings, words, effects and drawing code. Its first start takes a moment to compile them. `--setup` starts like a new
 clock, `--password` sets a password, `--new-version 1.9.9` pretends that there is an update.
+
+The [demo](https://onceuponatime78.github.io/WordClock-16x16-LED-matrix-Rewrite/demo/) is the same code as WebAssembly. `demo/demo.js` answers the
+requests of the page instead of a clock.
 
 | Path | Content |
 |---|---|

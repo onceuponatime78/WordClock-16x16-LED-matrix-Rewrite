@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // The few parts of Arduino that lib/wled_fx and src/animation.cpp need, for mock_core.cpp only.
 #pragma once
+#include <sys/types.h>  // uint
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>

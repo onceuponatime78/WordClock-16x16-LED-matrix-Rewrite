@@ -91,6 +91,8 @@ can be switched on with its own colour. Time words are drawn on top. Up to 16 pe
 17. **Online update** (`src/update_link.*`), started by page, MQTT or `/do/update`: the clock reads `update.json` and the image from the installation page on GitHub. The address is fixed, the
     certificate is checked, so this needs no password. TLS needs about 45 KB for a moment: one connection for both files, the effect pauses, and during an installation MQTT pauses too.
 18. **Schedule** (`src/schedule.*`): up to 12 entries with days, time and what changes. After a power cut the clock catches up on what it missed.
+19. **Timer** in large digits or as an hourglass (`sandglass`, off by default). The sand depends only on the share of the time that is over. The last ten seconds are always digits.
+20. **Demo** (`firmware/demo/`): the web page on top of the hardware independent code as WebAssembly. Nothing is stored, network and smart home are pretended.
 
 Everything that draws runs in one task; web handlers only pass on requests.
 

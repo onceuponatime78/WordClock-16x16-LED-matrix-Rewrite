@@ -2,5 +2,6 @@
 .vscode/
 src/web_page.h
 test/build/
+demo/build/
 __pycache__/
 dist/

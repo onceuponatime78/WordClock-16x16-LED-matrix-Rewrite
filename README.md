@@ -5,6 +5,7 @@ time in words with an ESP32 and 256 LEDs.
 
 ![The web interface with a live view of the clock](docs/images/desktop.png)
 
+**[Try the demo](https://onceuponatime78.github.io/WordClock-16x16-LED-matrix-Rewrite/demo/)** ·
 **[Install from the browser](https://onceuponatime78.github.io/WordClock-16x16-LED-matrix-Rewrite/)** ·
 **[Download](https://github.com/onceuponatime78/WordClock-16x16-LED-matrix-Rewrite/releases)** ·
 **[Installation](firmware/README.md#ready-made-files)** ·
@@ -20,7 +21,7 @@ The case and the front plates are made by AWSW and are on Printables:
 | [WordClock 16x16 - 2024](https://www.printables.com/model/768062) | Polish |
 | [WordClock 16x16 LED matrix 2023-V1](https://www.printables.com/model/350568-wordclock-16x16-led-matrix-2023-v1) and [2023-V2](https://www.printables.com/model/361861-wordclock-16x16-led-matrix-2023-v2) | German, English, Dutch, Swedish |
 
-This firmware supports the plates in this table. Choose yours under *Settings → Front plate*.
+This firmware supports the plates in this table. Choose yours under *Settings → Front plate*; those of 2023 have the year in their name.
 
 ## Functions
 
@@ -58,7 +59,7 @@ This firmware supports the plates in this table. Choose yours under *Settings �
 - Up to 16 extra words per plate, such as ALARM, BIRTHDAY or GARBAGE, each with its own colour
 - Calendar: the word for trash day lights up from the evening before in the colour of the bin, every 1 to 4 weeks; also for birthdays and single dates. Tap the word when it is done
 - Your own messages as scrolling text
-- Kitchen timer with a countdown in large digits
+- Kitchen timer with a countdown in large digits or as an hourglass with running sand
 - Wake-up light: a sunrise behind the words before the time to get up, on the days you choose
 - Signals: a picture and a text for events at home, such as a finished washing machine or the doorbell
 - Energy: solar power, house battery and car, sent by your smart home

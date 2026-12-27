@@ -281,6 +281,7 @@ void Renderer::updateTimer() {
     if (timerPending >= 0) {
         timer = timerPending > 0;
         ringing = false;
+        timerStart = now;
         timerEnd = now + timerPending * 1000;
         timerPending = -1;
         dirty = true;
@@ -580,7 +581,9 @@ void Renderer::buildScene(const Moment &moment) {
         }
         case Mode::Digital: paint(digitalTime(moment.hour, moment.minute), wordColor, wordBrightness); break;
         case Mode::Temperature: buildTemperature(wordColor, wordBrightness); break;
-        case Mode::Timer: paint(digitalTime(secondsLeft / 60, secondsLeft % 60), wordColor, wordBrightness); break;
+        case Mode::Timer:
+            if (!showsSandglass()) paint(digitalTime(secondsLeft / 60, secondsLeft % 60), wordColor, wordBrightness);
+            break;
         case Mode::Alarm:
             if (blink) {
                 const Mask zeros = digitalTime(0, 0), edge = surroundings(zeros);
@@ -644,6 +647,7 @@ bool Renderer::drawOverlay() {
     const bool time = mode == Mode::Time;
     std::fill(overlay.cover, overlay.cover + PIXELS, 0);
     if (mode == Mode::Game) game.draw(overlay, now);
+    else if (mode == Mode::Timer && showsSandglass()) drawSandglass(overlay, now - timerStart, timerEnd - timerStart);
     else if (mode == Mode::Act && act == Act::NewYear) drawNewYear(overlay, ms, year);
     else if (mode == Mode::Act && act == Act::Spell) drawSpelling(overlay, spelling, ms, settings.textColor);
     else if (mode == Mode::Act && act == Act::Letters) drawLetters(overlay, spelling, ms, settings.textColor);

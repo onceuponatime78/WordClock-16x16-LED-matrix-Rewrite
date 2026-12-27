@@ -110,6 +110,7 @@ const Field fields[] = {
     BRIGHTNESS(textBri, 25),
     SWITCH(digital, false),
     SWITCH(showIp, true),
+    SWITCH(sandglass, false),
 
     SWITCH(weather, false),
     FIELD(weatherEvery, U8, User, 0, 60, 5),
