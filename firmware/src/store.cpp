@@ -4,6 +4,8 @@
 #include <Preferences.h>
 #include <string.h>
 
+#include <memory>
+
 constexpr char NAMESPACE[] = "wordclock-gpl";
 constexpr uint32_t QUIET_MS = 3000, LONGEST_MS = 15000, RETRY_MS = 600000;
 
@@ -26,7 +28,6 @@ Settings Store::load() {
         }
         flash.end();
     }
-    saved = s;
     return s;
 }
 
@@ -46,19 +47,20 @@ void Store::update(const Settings &current, uint32_t now) {
     changedAt = now;
 }
 
+// The flash itself tells what has changed: a copy for comparing would take 3 KB all the time.
 bool Store::save(const Settings &current) {
-    if (sameSettings(current, saved)) return true;
+    const auto saved = std::make_unique<Settings>(load());
+    if (sameSettings(current, *saved)) return true;
     Preferences flash;
     if (!flash.begin(NAMESPACE, false)) return false;
     bool good = true;
     for (int i = 0; i < fieldCount; i++) {
         const Field &f = fields[i];
-        if (sameField(current, saved, f)) continue;
+        if (sameField(current, *saved, f)) continue;
         if (f.type == Field::Text) good &= flash.putString(f.name, fieldText(current, f)) == strlen(fieldText(current, f));
         else good &= flash.putUInt(f.name, fieldNumber(current, f)) > 0;
     }
     flash.end();
-    if (good) saved = current;
     return good;
 }
 
@@ -68,7 +70,6 @@ void Store::erase() {
         flash.clear();
         flash.end();
     }
-    saved = defaultSettings();
     waiting = failed = false;
 }
 

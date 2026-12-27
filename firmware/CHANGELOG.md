@@ -4,6 +4,11 @@ This firmware has its own version numbers. They have nothing to do with the V1 t
 The last number stands for corrections, the middle one for new functions, the first one for changes after which the
 clock has to be set up again.
 
+## 1.9.1
+
+- About 10 KB more free memory, and much more in reserve while the page is open or the clock looks for an update
+- After an update the report of an old crash disappears by itself
+
 ## 1.9.0
 
 - Online update: *Settings → Firmware* shows whether there is a newer version, and the clock downloads and installs it with one

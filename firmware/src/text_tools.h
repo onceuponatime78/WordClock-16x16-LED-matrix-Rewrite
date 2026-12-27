@@ -23,9 +23,12 @@ public:
     Json &add(const char *name, bool value) { return raw(name, value ? "true" : "false"); }
     Json &add(const char *name, int value) { return raw(name, std::to_string(value)); }
     Json &raw(const char *name, const std::string &json);
+    Json &open(const char *name) { return raw(name, "{"); }  // everything up to close() belongs to this object
+    Json &close() { text += '}'; return *this; }
     std::string str() const { return text + '}'; }
     std::string take() { return std::move(text += '}'); }  // without a copy, the object cannot be used any more
     void reserve(size_t size) { text.reserve(size); }
+    size_t size() const { return text.size(); }
 
 private:
     std::string text = "{";

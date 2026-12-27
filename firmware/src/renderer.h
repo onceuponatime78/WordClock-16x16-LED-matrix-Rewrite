@@ -44,6 +44,7 @@ public:
     enum class Status : uint8_t { None, Connecting, Setup };  // what is shown while there is no time
 
     void configure(const Settings &settings);
+    const Settings &currentSettings() const { return settings; }
 
     void showText(const std::string &text, uint32_t color, int brightness);
     void showAnimation(int seconds);  // without words; 0 ends it

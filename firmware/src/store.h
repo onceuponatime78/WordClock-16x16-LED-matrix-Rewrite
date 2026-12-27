@@ -17,7 +17,6 @@ public:
     void forgetOld(const char *name);
 
 private:
-    Settings saved;
     uint32_t changedAt = 0, firstChangeAt = 0;
     bool waiting = false, failed = false;
 };

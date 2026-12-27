@@ -157,9 +157,8 @@ void sendCrashReport(Request *request) {
     request->send(response);
 }
 
-Json statusJson(const Report &report, const Settings &settings) {
+void addStatus(Json &json, const Report &report, const Settings &settings) {
     size_t crashAddress;
-    Json json;
     json.add("version", VERSION).add("time", report.time).add("timeValid", report.timeValid).add("sentence", report.sentence);
     json.add("night", report.night).add("effect", report.effect).add("limit", report.brightnessLimit).add("reminded", report.reminded);
     json.add("timer", report.timer).add("alarm", report.alarm).add("dayStart", report.day.start).add("dayEnd", report.day.end);
@@ -177,7 +176,6 @@ Json statusJson(const Report &report, const Settings &settings) {
     json.raw("films", films + "]").add("filmChanges", filmChanges());
     const UpdateState update = updateState();
     json.add("update", update.status).add("latest", update.latest ? update.latest->version : "").add("newer", update.newer);
-    return json;
 }
 
 void sendState(Request *request) {
@@ -189,13 +187,15 @@ void sendState(Request *request) {
     shared.visitedAt = millis();
     lock.unlock();
 
-    Json values, json;
-    values.reserve(4500);
-    addSettings(values, *settings);
-    const std::string text = values.take(), status = statusJson(report, *settings).take();
-    json.reserve(text.size() + status.size() + report.networks.size() + 200);
-    json.add("revision", (int)revision).raw("settings", text).raw("status", status);
-    json.raw("networks", report.networks).add("token", settings->token).add("maxBrightness", MAX_BRIGHTNESS);
+    static size_t usual = 3000;  // as long as the last one: a text that has to grow needs three times the memory
+    Json json;
+    json.reserve(usual + 100);
+    json.add("revision", (int)revision).open("settings");
+    addSettings(json, *settings);
+    json.close().open("status");
+    addStatus(json, report, *settings);
+    json.close().raw("networks", report.networks).add("token", settings->token).add("maxBrightness", MAX_BRIGHTNESS);
+    usual = json.size();
     sendJson(request, std::move(json));
 }
 
@@ -367,10 +367,11 @@ void handleSmartHome(Request *request, const std::string &action, const Params &
         Report report = shared.report;
         report.mqtt = shared.mqtt;
         lock.unlock();
-        Json json = statusJson(report, *settings);
+        Json json;
+        addStatus(json, report, *settings);
         json.add("on", settings->on).add("words", colorText(settings->wordDay)).add("background", colorText(settings->backDay));
         json.add("animation", settings->fx).add("effectName", effectName(report.effect));
-        return sendJson(request, json);
+        return sendJson(request, std::move(json));
     }
     const std::string error = runAction(action, params);
     if (error == UNKNOWN_ACTION) return send(request, 404, "text/plain", error);

@@ -8,6 +8,7 @@
 
 #include <atomic>
 #include <deque>
+#include <memory>
 #include <new>
 
 #include "actions.h"
@@ -46,7 +47,6 @@ esp_mqtt_client_handle_t client = nullptr;
 std::string id, base, broker, sentDiscovery, sentState, sentUpdate, pausedBroker;
 bool paused = false;
 uint32_t startedAt = 0;
-Settings settings;
 
 void takeEvent(int32_t type, void *data) {
     const auto *event = static_cast<esp_mqtt_event_handle_t>(data);
@@ -90,7 +90,7 @@ void publish(const std::string &topic, const std::string &text) { esp_mqtt_clien
 
 std::string discoveryTopic() { return "homeassistant/device/" + id + "/config"; }
 
-void connect() {
+void connect(const Settings &settings) {
     const std::string will = base + "/available";
     esp_mqtt_client_config_t config{};
     config.broker.address.hostname = settings.mqttHost;
@@ -161,9 +161,12 @@ void step() {
     std::string address;
     MqttStatus status;
     int percent;
+    std::unique_ptr<const Settings> copy;  // too large for the stack, and not worth keeping
     {
         Lock lock(shared.mutex);
-        settings = shared.settings;
+        if (sleeping && shared.memoryNeeded && shared.uploadPercent >= 0) return;
+        copy = std::make_unique<Settings>(shared.settings);
+        const Settings &settings = *copy;
         const Report &report = shared.report;
         online = !strcmp(report.network, "online");
         address = report.address;
@@ -171,6 +174,7 @@ void step() {
         status = {report.night, "", report.reminded, report.timer, report.alarm, report.energy.solar, report.energy.battery, report.energy.car};
         if (settings.fx) status.effect = effectName(report.effect);
     }
+    const Settings &settings = *copy;
     const std::string wanted = settings.mqtt && *settings.mqttHost && online
                                    ? std::string(settings.mqttHost) + '\n' + std::to_string(settings.mqttPort) + '\n' + settings.mqttUser + '\n' + settings.mqttPassword
                                    : "";
@@ -197,7 +201,7 @@ void step() {
         broker = wanted;
         phase = broker.empty() ? 0 : STARTING;
         startedAt = millis();
-        if (!broker.empty()) connect();
+        if (!broker.empty()) connect(settings);
     }
     if (broker.empty()) return tell("off");
     if (phase == STARTING && connected && millis() - startedAt > STABLE_MS) phase = crashes = 0;

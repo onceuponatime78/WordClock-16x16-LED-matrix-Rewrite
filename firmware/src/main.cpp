@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // WordClock 16x16. The loop task owns the LEDs, the WiFi, the time and the flash.
 #include <Arduino.h>
+#include <esp_core_dump.h>
 #include <esp_ota_ops.h>
 #include <esp_random.h>
 #include <esp_sntp.h>
@@ -8,6 +9,7 @@
 #include <time.h>
 
 #include <algorithm>
+#include <memory>
 #include <new>
 
 #include "animation.h"
@@ -40,7 +42,7 @@ static Store store;
 static Weather weather{false, 0, 0, "off"};
 static Energy energy;
 static uint32_t energyAt[3];  // when the values came
-static Settings settings;  // copy of shared.settings for this task
+static const Settings &settings = renderer.currentSettings();  // the copy of shared.settings for this task
 static uint32_t knownRevision = 0, restartAt = 0;
 static bool erased = false;  // by the factory reset: nothing may be saved any more
 
@@ -63,7 +65,10 @@ static void confirmFirmware(uint32_t now) {
     static bool confirmed = false;
     if (confirmed || now < PROBATION_MS || !(network.online() || network.accessPoint())) return;
     confirmed = true;
+    esp_ota_img_states_t state;
+    const bool isNew = esp_ota_get_state_partition(esp_ota_get_running_partition(), &state) == ESP_OK && state == ESP_OTA_IMG_PENDING_VERIFY;
     esp_ota_mark_app_valid_cancel_rollback();
+    if (isNew) esp_core_dump_image_erase();  // a crash of the old firmware does not matter any more
     for (int i = 0; i < PICTURES; i++) store.forgetOld(oldPicture(i).c_str());
 }
 
@@ -82,8 +87,8 @@ static void applyTime() {
     if (!offline) configTzTime(zone.c_str(), server.c_str());
 }
 
-static void applySettings(uint32_t now) {
-    renderer.configure(settings);
+static void applySettings(const Settings &changed, uint32_t now) {
+    renderer.configure(changed);
     animation.configure(settings, now);
     applyTime();
     if (settings.mqtt) startMqtt();
@@ -141,16 +146,15 @@ static void execute(const Command &command, uint32_t now) {
 
 static void takeOver(uint32_t now) {
     std::deque<Command> commands;
-    bool changed;
+    std::unique_ptr<Settings> changed;
     {
         Lock lock(shared.mutex);
+        if (shared.revision != knownRevision) changed = std::make_unique<Settings>(shared.settings);  // first, because it may fail
         commands.swap(shared.commands);
-        changed = shared.revision != knownRevision;
         knownRevision = shared.revision;
-        if (changed) settings = shared.settings;
     }
     if (changed) {
-        applySettings(now);
+        applySettings(*changed, now);
         store.changed(now);
     }
     for (const Command &command : commands) execute(command, now);
@@ -339,12 +343,11 @@ void setup() {
     pinMode(BUTTON_PIN, INPUT_PULLUP);
     beginLeds(LED_PIN);
 
-    settings = store.load();
-    shared.settings = settings;
+    shared.settings = store.load();
     renderer.setFilms(openFilms());
     takeOldPictures();
     network.begin();
-    applySettings(millis());
+    applySettings(shared.settings, millis());
     startWebServer();
 }
 
