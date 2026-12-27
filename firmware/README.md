@@ -181,7 +181,8 @@ The brightness is limited to 50 of 255 (`MAX_BRIGHTNESS` in `src/settings.h`). C
 ## Origin and licence
 
 The WordClock 16x16 is a project by **AWSW** ([GitHub](https://github.com/AWSW-de), [Printables](https://www.printables.com/@AWSW)):
-the case, the front plates and the original program. This firmware is based on that program's GPL-3 version and
+the case, the front plates and the original program. This firmware is based on that program's GPL-3 version,
+received through [RiverRaid's copy](https://github.com/RiverRaid/WordClock-16x16-LED-matrix-2023) with its additions, and
 is licensed under the **GNU General Public License, version 3** (GPL-3.0-only), see [`../LICENSE`](../LICENSE). It comes without any warranty.
 
 It contains no code from the vendor's newer firmware. [`../docs/SPEC.md`](../docs/SPEC.md) lists the sources that were used.

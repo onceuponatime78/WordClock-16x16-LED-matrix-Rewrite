@@ -4,6 +4,11 @@ This firmware has its own version numbers. They have nothing to do with the V1 t
 The last number stands for corrections, the middle one for new functions, the first one for changes after which the
 clock has to be set up again.
 
+## 1.10.1
+
+- The picture of the car is more angular, the way children draw it, and easier to recognise
+- The project is now a repository of its own instead of a fork. The origin names RiverRaid's additions to the program of 2023 too
+
 ## 1.10.0
 
 - The kitchen timer as an hourglass: sand runs through the whole clock, and the last ten seconds count down in digits. Off at first,

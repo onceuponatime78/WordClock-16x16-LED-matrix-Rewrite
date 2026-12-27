@@ -115,7 +115,9 @@ Details, the backup of the existing firmware and building it yourself: [firmware
 ## Origin and licence
 
 The WordClock 16x16 is a project by **AWSW** ([Printables](https://www.printables.com/@AWSW), [GitHub](https://github.com/AWSW-de)). This is an
-independent rebuild based on AWSW's GPL-3 program of 2023, which is unchanged in [`Code/`](Code/) together with its [description and photos](Code/README.md).
+independent rebuild based on AWSW's GPL-3 program of 2023. AWSW's repository of that program is no longer online; it came here through
+[RiverRaid's copy](https://github.com/RiverRaid/WordClock-16x16-LED-matrix-2023), which added the background colour and
+more addresses for switching. That version is kept in [`Code/`](Code/) together with its [description and photos](Code/README.md).
 
 The firmware is licensed under the [GPL-3.0](LICENSE), the effects of WLED under the EUPL-1.2. The other libraries are listed in
 [firmware/README.md](firmware/README.md#origin-and-licence). The 3D models have their own licence on Printables.
