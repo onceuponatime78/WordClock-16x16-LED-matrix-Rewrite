@@ -18,7 +18,13 @@ const folder = path.resolve(process.argv[2]);
   const { settings, status } = await get('state');
   assert(settings.fx && settings.sandglass && status.timeValid && status.sentence && status.network === 'online');
   assert((await get('plates')).length === 36 && (await get('effects')).effects.length > 180);
-  assert((await frame()).length === 768 && (await frame()).some(value => value));
+  assert.equal((await frame()).length, 768);
+  let lit = false;  // at night the words come up from the dark
+  for (let i = 0; i < 40 && !lit; i++) {
+    await new Promise(done => setTimeout(done, 50));
+    lit = (await frame()).some(value => value);
+  }
+  assert(lit, 'the picture stays dark');
 
   assert((await post('settings', { fx: 0, wordDay: 'ff0000', textBri: 30 })).ok && (await get('state')).settings.wordDay === '#ff0000');
   assert.equal((await post('settings', { plate: 99 })).status, 400);
