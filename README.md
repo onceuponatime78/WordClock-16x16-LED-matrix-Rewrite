@@ -1,4 +1,4 @@
-# WordClock 16x16 Rewrite
+# WordClock 16x16 Studio
 
 A clock that tells the time in words, with an ESP32 and 256 LEDs: a case to print yourself, and a firmware with a web interface.
 

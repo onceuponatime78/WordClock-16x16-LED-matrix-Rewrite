@@ -45,7 +45,7 @@ for name, data in files.items():
 
 usb = f"wordclock-{version}-usb.bin"
 shutil.copy(dist / usb, site / usb)
-manifest = {"name": "WordClock 16x16", "version": version, "new_install_prompt_erase": False,
+manifest = {"name": "WordClock 16x16 Studio", "version": version, "new_install_prompt_erase": False,
             "builds": [{"chipFamily": "ESP32", "parts": [{"path": usb, "offset": 0}]}]}
 (site / "manifest.json").write_text(json.dumps(manifest, indent=2))
 

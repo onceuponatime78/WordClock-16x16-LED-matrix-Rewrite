@@ -32,7 +32,7 @@ std::string mqttState(const Settings &s, const MqttStatus &status) {
 
 std::string mqttUpdate(const std::string &version, const std::string &latest, const std::string &notes, int percent) {
     Json json;
-    json.add("installed_version", version).add("title", "WordClock 16x16 Rewrite").add("release_url", RELEASES);
+    json.add("installed_version", version).add("title", "WordClock 16x16 Studio").add("release_url", RELEASES);
     if (!latest.empty()) json.add("latest_version", latest);
     if (!notes.empty()) {
         size_t length = std::min<size_t>(notes.size(), 250);  // Home Assistant takes 255 characters
@@ -53,7 +53,7 @@ std::string mqttDiscovery(const Settings &s, const std::string &id, const std::s
     Json device, origin, head;
     device.add("identifiers", id).add("name", "WordClock").add("manufacturer", "AWSW").add("model", "WordClock 16x16").add("sw_version", version);
     if (!address.empty()) device.add("configuration_url", "http://" + address + "/");
-    origin.add("name", "WordClock 16x16 Rewrite").add("sw_version", version).add("support_url", "https://github.com/onceuponatime78/WordClock-16x16-LED-matrix-Rewrite");
+    origin.add("name", "WordClock 16x16 Studio").add("sw_version", version).add("support_url", "https://github.com/onceuponatime78/WordClock-16x16-LED-matrix-Rewrite");
     head.raw("device", device.str()).raw("origin", origin.str()).add("state_topic", state).add("availability_topic", base + "/available");
     text += head.str();  // keeps the reserved block
     text.pop_back();  // the brace; the entities follow

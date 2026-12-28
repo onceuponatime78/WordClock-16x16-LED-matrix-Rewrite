@@ -1,4 +1,4 @@
-# WordClock 16x16 firmware
+# WordClock 16x16 Studio: firmware
 
 Firmware and web interface for the WordClock 16x16 (ESP32, 256 WS2812B LEDs on GPIO 32 or another pin). It is built on the
 GPL-3 sketch of 2023 in [`legacy`](legacy).

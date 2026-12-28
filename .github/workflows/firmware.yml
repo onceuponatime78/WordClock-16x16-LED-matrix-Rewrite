@@ -68,7 +68,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           version=${TAG#v}
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "WordClock Rewrite ${version%-rewrite}" \
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "WordClock 16x16 Studio ${version%-rewrite}" \
             --notes-file NOTES.md wordclock-*.bin SHA256SUMS.txt
 
   page:

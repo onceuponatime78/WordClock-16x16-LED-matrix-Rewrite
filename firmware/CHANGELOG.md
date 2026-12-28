@@ -4,6 +4,11 @@ This firmware has its own version numbers. They have nothing to do with the V1 t
 The last number stands for corrections, the middle one for new functions, the first one for changes after which the
 clock has to be set up again.
 
+## 1.13.1
+
+- The project is now called WordClock 16x16 Studio instead of WordClock 16x16 Rewrite, also in Home Assistant. Its address on GitHub stays, so clocks go on finding updates
+- New since 1.10.1: a clock of its own to print, with a case, a parts list, assembly instructions and three fronts (Bottom Half Clock, Full Front and Office) in eight languages
+
 ## 1.13.0
 
 - The data pin of the LED matrix can be chosen under *Settings → Device*, for clocks with other wiring. It stays GPIO 32 unless you change it

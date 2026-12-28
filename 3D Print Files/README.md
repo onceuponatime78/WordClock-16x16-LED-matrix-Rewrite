@@ -1,4 +1,4 @@
-# WordClock 16x16 to print (own design)
+# WordClock 16x16 Studio: the clock to print
 
 ![The clock in its stand](../docs/images/clock.jpg)
 
