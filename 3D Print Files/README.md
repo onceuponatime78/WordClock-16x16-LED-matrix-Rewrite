@@ -13,7 +13,7 @@
 A flat clock, 184 x 184 x 36 mm, with three word fields in eight languages. It is not a copy of the AWSW
 case: the parts do not fit the AWSW parts, but the firmware runs on both.
 
-**[Parts list](PARTS.md)** · **[Assembly with video](ASSEMBLY.md)** · **[Firmware](../README.md)** · **[Changing the design](tools/README.md)**
+**[Parts list](PARTS.md)** · **[Assembly with video](ASSEMBLY.md)** · **[Firmware](../README.md)** · **[Changing the design](tools/README.md)** · **[Printables](https://www.printables.com/model/1985629)**
 
 - The letters are behind a smooth, light face, stay faint and stand out when they light up
 - One USB-C cable for power and for updates
@@ -67,7 +67,7 @@ The words of the languages other than English and German have not been checked b
 
 Everything in this folder, the design, the STL files and the PrusaSlicer projects, is licensed under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International),
-see [LICENSE](LICENSE). You may print, share and change it if you name the source (onceuponatime78, with a link to this repository)
+see [LICENSE](LICENSE). You may print, share and change it if you name the source (onceuponatime78, on [Printables](https://www.printables.com/model/1985629) Oceans78, with a link to this repository)
 and say what you changed, but not use it commercially. Share changed versions under the same licence.
 
 The rest of the repository, including the firmware, has its own licence, see the [main README](../README.md#origin-and-licence).

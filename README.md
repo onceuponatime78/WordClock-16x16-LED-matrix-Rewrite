@@ -8,7 +8,8 @@ A clock that tells the time in words, with an ESP32 and 256 LEDs: a case to prin
 
 **[3D model and print files](3D%20Print%20Files)** ·
 **[Parts list](3D%20Print%20Files/PARTS.md)** ·
-**[Assembly with video](3D%20Print%20Files/ASSEMBLY.md)**
+**[Assembly with video](3D%20Print%20Files/ASSEMBLY.md)** ·
+**[Printables](https://www.printables.com/model/1985629)**
 
 > **You already have a WordClock 16x16 by [AWSW](https://www.printables.com/@AWSW)?** The firmware is compatible: it is made for the same hardware, an ESP32 with the
 > LEDs on GPIO 32, so nothing has to be rebuilt, and it knows [the AWSW front plates](#front-plates) of 2023, 2024 and 2025. Tested on a real AWSW clock
