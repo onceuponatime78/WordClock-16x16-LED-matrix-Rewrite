@@ -22,8 +22,16 @@ A clock that tells the time in words, with an ESP32 and 256 LEDs: a case to prin
 
 ## The clock to print
 
-A flat case of 184 x 184 x 36 mm with one USB-C cable. The letters are behind a smooth, light face and only stand out when they light up.
+A flat case of 184 x 184 x 36 mm with one USB-C cable. The letters are behind a smooth, light face, stay faint and stand out when they light up.
 The front can be changed without soldering.
+
+<p>
+  <img src="docs/images/photo-front.jpg" width="32%" alt="Photo of the printed clock in its stand, showing IT IS TWENTY TO TWELVE + 4 MINUTES in red">
+  <img src="docs/images/photo-back.jpg" width="32%" alt="Photo of the back with the cable, the holes for the wall and the slots for air">
+  <img src="docs/images/photo-side.jpg" width="32%" alt="Photo of the flat clock from the side">
+</p>
+
+*Photos of the first printed clock, with the front Bottom Half Clock English*
 
 [![How the clock goes together](docs/images/assembly.webp)](3D%20Print%20Files/ASSEMBLY.md)
 
