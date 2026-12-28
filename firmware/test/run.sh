@@ -7,7 +7,7 @@ mkdir -p build
 CORE="../src/plates.cpp ../src/font.cpp ../src/settings.cpp ../src/reminders.cpp ../src/sun.cpp ../src/weather.cpp ../src/acts.cpp ../src/led_colors.cpp ../src/comments.cpp ../src/games.cpp ../src/pictures.cpp ../src/films.cpp ../src/schedule.cpp ../src/updates.cpp ../src/scores.cpp ../src/mqtt_messages.cpp ../src/renderer.cpp ../src/text_tools.cpp"
 
 # The time functions of the sketch of 2023, unchanged, to compare the four old plates with them.
-sed -n '/^uint32_t colorRGB;/,/^\/\/ # Background color function/p' ../../Code/Code.ino > build/sketch_2023.inc
+sed -n '/^uint32_t colorRGB;/,/^\/\/ # Background color function/p' ../legacy/Code.ino > build/sketch_2023.inc
 
 ${CXX:-g++} -std=c++17 -O1 -g -Wall -Wextra -fsanitize=address,undefined -I../src -Ibuild tests.cpp $CORE -o build/tests
 ./build/tests build/sentences.txt
@@ -23,6 +23,8 @@ icons = re.findall(r'^    \{"(\w+)", \{', clock, re.M) + ["moon"]
 assert re.search(r"const SIGNALS = '(.*?)'", page)[1].split() == icons
 paints = re.findall(r"0x(\w{6})", re.search(r"PAINTS\[16\] = \{(.*?)\}", clock, re.S)[1])
 assert re.search(r"const PAINTS = '(.*?)'", page)[1].split() == paints
+pins = re.search(r"LED_PINS\[\] = \{(.*?)\}", open("../src/settings.cpp", encoding="utf-8").read())[1]
+assert re.search(r"const LED_PINS = \[(.*?)\]", page)[1] == pins
 print("Pictures: same names and colours in the page")
 PYTHON
 fi

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Runs the original time functions of Code/Code.ino (AWSW, GPL-3.0) without a clock.
+// Runs the original time functions of ../legacy/Code.ino (AWSW, GPL-3.0) without a clock.
 #pragma once
 #include <stdlib.h>
 

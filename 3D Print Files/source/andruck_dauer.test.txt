@@ -1,0 +1,115 @@
+{
+ "title": "Andruck, 10 Jahre",
+ "format": "5.160",
+ "target": 2,
+ "body": "traeger",
+ "inputs": [
+  "traeger.tab_h",
+  "traeger.rib_h",
+  "front.post_rise",
+  "main.foil"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=dxwluy62166136261;axis=z;parts=4jkkf,1,0 5jmpr,1,1 6q1vw,1,1 991gl,1,1 9ysiq,2,2 c9zxe,1,1 ebdjl,1,1 p4ixl,1,1 p81zr,2,2 qqin7,1,1 xdqrp,12,12;5jmpr:contact=-88.5,88.5,-80,80 -88.5,88.5,-80,80 0,20.5,0,2.5;6q1vw:contact=-88.5,88.5,-88.5,88.5 -88.5,88.5,-88.5,88.5 0,20.5,4.5,20.5;991gl:contact=-88.5,88.5,-27.9,25.6 -88.5,88.5,15.8,44.3 0,20.5,10.8,17.3;9ysiq:contact=-88.5,88.5,0.6,40.6,19.4,59.4 -88.5,88.5,-19.4,-19.4,-0.6,-0.6 0,20.5,9,9,17.5,17.5;c9zxe:contact=-88.5,88.5,-10,10 -88.5,88.5,-52.3,-36.7 0,20.5,9.3,19;ebdjl:contact=-88.5,88.5,-65,65 -88.5,88.5,-88.5,-83 0,20.5,0,20.5;p4ixl:contact=-88.5,88.5,-26.6,-13.4 -88.5,88.5,-19.4,-0.6 0,20.5,9,17.5;p81zr:contact=-88.5,88.5,-27.2,12.8,-22.8,17.2 -88.5,88.5,14.6,14.6,48.5,48.5 0,20.5,9.6,9.6,15.2,15.2;qqin7:contact=-88.5,88.5,-88.5,88.5 -88.5,88.5,-88.5,88.5 0,20.5,0,6;xdqrp:contact=-88.5,88.5,-88.3,-2.8,2.8,88.3 -88.5,88.5,-88.3,-2.8,2.8,88.3 0,20.5,0,0,6.5,10.8;qqin7:material=PETG;traeger.tab_h @ traeger.tab_h:mm1:2 @ traeger.tab_h=2;traeger.rib_h @ traeger.rib_h:mm1:9 @ traeger.rib_h=9;front.post_rise @ front.post_rise:mm1:0.48 @ front.post_rise=0.48;main.foil @ main.foil:mm1:0.6 @ main.foil=0.6;qqin7:layout=33900,0,0,0,-2.8,177,177,20.5;ebdjl:layout=13000,0,0,-89.5,6,177,177,20.5;xdqrp:layout=878,105.4,0,0,0,177,177,20.5;#=11c20mv",
+  "touches": "0=1;0:qqin7=1;0:5jmpr=1;1=1;1:qqin7=1;1:xdqrp=1;2=1;2:qqin7=1;2:xdqrp=1;3=1;3:qqin7=1;3:xdqrp=1;4=1;4:qqin7=1;4:xdqrp=1;5=1;5:qqin7=1;5:ebdjl=1;5:xdqrp=1;6=1;6:qqin7=1;6:ebdjl=1;6:xdqrp=1;7=1;7:qqin7=1;7:xdqrp=1;8=1;8:qqin7=1;8:xdqrp=1",
+  "strength": "formed=",
+  "answer": "source=dxwluy62166136261;axis=z;solid=1131071144;strength=278815047;up=[0,1,0];asked=1097079676;seconds=27",
+  "edges": "1ugwu8w=x -79.9~79.9 -88.5~88.5 near max0:-0.15 min1:0.45,y -79.9~79.9 -88.5~88.5 near min0:0.2 min2:-0.4|wago_walls convex [0,0,1] from [-1.15,0.2,0] to [-0.15,1.2,14] 0t7z-jkot-157-4hp8-b9dt-@l41u|wago_walls flat [1,0,0] from [0.45,-19.6,0] to [0.45,-9,16.45] 0t7z-54ja-86-vocf-iopc-@u2uc|rear_leaves flat [0,-1,0] from [1.1,-0.5,1] to [18.9,-0.5,20.5] 0t7z-zu0h-93-zfrj-8o5q-@b11a;as0z7u=x -86.57~-86.57 -88.5~-82.1 near min0:-87.2 max0:-83.8,y -51.31~-51.31 -73.1~-26.9 near min0:-51.7 max0:-48.3,z 2~2 2~2 near min:2 min:2|tab_holes hole [0,0,-1] from [-87.2,-51.7,0] to [-83.8,-48.3,2] 0t7z-9zj8-185-3ztf-5104-@epf0;fmi2ch=x -84.43~-84.43 -88.5~-82.1 near max0:-83.8 min0:-87.2,y 48.69~48.69 26.9~73.1 near min0:48.3 max0:51.7,z 2~2 2~2 near min:2 min:2|tab_holes hole [0,0,-1] from [-87.2,48.3,0] to [-83.8,51.7,2] 0t7z-pvfi-185-5f78-uzkr-@l3w3;1go918w=x 86.57~86.57 82.1~88.5 near max0:87.2 min0:83.8,y -51.31~-51.31 -73.1~-26.9 near min0:-51.7 max0:-48.3,z 2~2 2~2 near min:2 min:2|tab_holes hole [0,0,-1] from [83.8,-51.7,0] to [87.2,-48.3,2] 0t7z-wli6-185-097a-zqoj-@9016;ht17tk=x 84.43~84.43 82.1~88.5 near min0:83.8 max0:87.2,y 48.69~48.69 26.9~73.1 near min0:48.3 max0:51.7,z 2~2 2~2 near min:2 min:2|tab_holes hole [0,0,-1] from [83.8,48.3,0] to [87.2,51.7,2] 0t7z-gplw-185-9y8j-dpma-@e75t;13lc7qc=x -51.31~-51.31 -73.1~-26.9 near min0:-51.7 max0:-48.3,y -86.57~-86.57 -88.5~-82.1 near min0:-87.2 max0:-83.8,z 2~2 2~2 near min:2 min:2|tab_holes hole [0,0,-1] from [-51.7,-87.2,0] to [-48.3,-83.8,2] 0t7z-d0tg-185-uzkr-097a-@q6m0;1pp753c=x 48.69~48.69 26.9~73.1 near min0:48.3 max0:51.7,y -84.43~-84.43 -88.5~-82.1 near max0:-83.8 min0:-87.2,z 2~2 2~2 near min:2 min:2|tab_holes hole [0,0,-1] from [48.3,-87.2,0] to [51.7,-83.8,2] 0t7z-6bge-185-dpma-3ztf-@n7an;ivlv2a=x -51.31~-51.31 -73.1~-26.9 near min0:-51.7 max0:-48.3,y 86.57~86.57 82.1~88.5 near max0:87.2 min0:83.8,z 2~2 2~2 near min:2 min:2|tab_holes hole [0,0,-1] from [-51.7,83.8,0] to [-48.3,87.2,2] 0t7z-swpq-185-5104-9y8j-@n3km;3ax3rn=x 48.69~48.69 26.9~73.1 near min0:48.3 max0:51.7,y 86.57~86.57 82.1~88.5 near max0:87.2 min0:83.8,z 2~2 2~2 near min:2 min:2|tab_holes hole [0,0,-1] from [48.3,83.8,0] to [51.7,87.2,2] 0t7z-ukzo-185-zqoj-5f78-@qpfx"
+ },
+ "partBox": [
+  [-88.5,-88.5,0],
+  [88.5,88.5,20.5]
+ ],
+ "partUp": [0,1,0],
+ "down": [0,0,0],
+ "loadDuration": "315576000 s",
+ "temperature": "40 °C",
+ "clamps": [
+  {
+   "name": "Matrix",
+   "faces": [
+    "wago_walls flat [0,0,-1] from [-88.5,-88.5,0] to [88.5,88.5,0] 0t7z-lpm3-31-@luif"
+   ],
+   "rests": true,
+   "between": {
+    "x": ["-79.9 mm","79.9 mm"],
+    "y": ["-79.9 mm","79.9 mm"]
+   }
+  }
+ ],
+ "forces": [
+  {
+   "name": "Schraube 1",
+   "faces": [
+    "tabs flat [0,0,1] from [-88.5,-73.1,2] to [-82.1,-26.9,2] 0t7z-9zj8-75-hklk-xf67-@pyxq"
+   ],
+   "spot": ["-86.57 mm","-51.31 mm","2 mm"],
+   "force": [0,0,"-1 N"],
+   "supports": false
+  },
+  {
+   "name": "Schraube 2",
+   "faces": [
+    "tabs flat [0,0,1] from [-88.5,26.9,2] to [-82.1,73.1,2] 0t7z-pvfi-75-qikz-kzjq-@pyxq"
+   ],
+   "spot": ["-84.43 mm","48.69 mm","2 mm"],
+   "force": [0,0,"-1 N"],
+   "supports": false
+  },
+  {
+   "name": "Schraube 3",
+   "faces": [
+    "tabs flat [0,0,1] from [82.1,-73.1,2] to [88.5,-26.9,2] 0t7z-wli6-75-8ydx-ukx0-@pyxq"
+   ],
+   "spot": ["86.57 mm","-51.31 mm","2 mm"],
+   "force": [0,0,"-1 N"],
+   "supports": false
+  },
+  {
+   "name": "Schraube 4",
+   "faces": [
+    "tabs flat [0,0,1] from [82.1,26.9,2] to [88.5,73.1,2] 0t7z-gplw-75-42dk-hmxv-@pyxq"
+   ],
+   "spot": ["84.43 mm","48.69 mm","2 mm"],
+   "force": [0,0,"-1 N"],
+   "supports": false
+  },
+  {
+   "name": "Schraube 5",
+   "faces": [
+    "tabs flat [0,0,1] from [-73.1,-88.5,2] to [-26.9,-82.1,2] 0t7z-d0tg-75-kzjq-8ydx-@pyxq"
+   ],
+   "spot": ["-51.31 mm","-86.57 mm","2 mm"],
+   "force": [0,0,"-1 N"],
+   "supports": false
+  },
+  {
+   "name": "Schraube 6",
+   "faces": [
+    "tabs flat [0,0,1] from [26.9,-88.5,2] to [73.1,-82.1,2] 0t7z-6bge-75-hmxv-hklk-@pyxq"
+   ],
+   "spot": ["48.69 mm","-84.43 mm","2 mm"],
+   "force": [0,0,"-1 N"],
+   "supports": false
+  },
+  {
+   "name": "Schraube 7",
+   "faces": [
+    "tabs flat [0,0,1] from [-73.1,82.1,2] to [-26.9,88.5,2] 0t7z-swpq-75-xf67-42dk-@pyxq"
+   ],
+   "spot": ["-51.31 mm","86.57 mm","2 mm"],
+   "force": [0,0,"-1 N"],
+   "supports": false
+  },
+  {
+   "name": "Schraube 8",
+   "faces": [
+    "tabs flat [0,0,1] from [26.9,82.1,2] to [73.1,88.5,2] 0t7z-ukzo-75-ukx0-qikz-@pyxq"
+   ],
+   "spot": ["48.69 mm","86.57 mm","2 mm"],
+   "force": [0,0,"-1 N"],
+   "supports": false
+  }
+ ]
+}

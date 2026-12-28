@@ -171,7 +171,7 @@ void step() {
         online = !strcmp(report.network, "online");
         address = report.address;
         percent = shared.uploadPercent;
-        status = {report.night, "", report.reminded, report.timer, report.alarm, report.energy.solar, report.energy.battery, report.energy.car};
+        status = {report.night, "", report.reminded, report.timer, report.alarm, report.energy.solar, report.energy.battery, report.energy.car, report.sky};
         if (settings.fx) status.effect = effectName(report.effect);
     }
     const Settings &settings = *copy;

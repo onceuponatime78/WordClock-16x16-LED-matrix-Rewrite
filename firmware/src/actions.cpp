@@ -45,7 +45,7 @@ std::string switchWord(const Params &params) {
         const Plate &plate = plates[s.plate];
         for (int i = 0; i < extraWordCount(plate); i++) {
             if (strcasecmp(plate.extra[i].name, name.c_str()) && name != std::to_string(i + 1)) continue;
-            s.words = on ? s.words | 1 << i : s.words & ~(1 << i);
+            s.words = !on ? s.words & ~(1 << i) : plate.single ? 1 << i : s.words | 1 << i;
             if (newColor) s.wordColor[i] = color;
             error.clear();
             found = i;

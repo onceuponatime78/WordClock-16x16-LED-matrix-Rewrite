@@ -17,7 +17,9 @@ struct Reminder {
     int from, to;  // minutes, 0 = midnight at the beginning of the day, negative = the day before
     uint32_t color;
 
-    bool activeAt(int today, int minuteOfDay) const;
+    bool activeAt(int today, int minuteOfDay) const { return forToday(today, minuteOfDay) || forTomorrow(today, minuteOfDay); }
+    bool forToday(int today, int minuteOfDay) const;
+    bool forTomorrow(int today, int minuteOfDay) const;  // on the day before
 };
 
 constexpr int MAX_REMINDERS = 12;

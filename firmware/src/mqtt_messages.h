@@ -17,6 +17,7 @@ struct MqttStatus {
     int reminded, timer;
     bool alarm;
     int solar = -1, battery = -1, car = -1;  // -1 = not known
+    const char *sky = "";  // what hides the effect, see skyName()
 };
 
 // For the update entity. `latest` is empty while it is not known; percent: of the installation, -1 = none.

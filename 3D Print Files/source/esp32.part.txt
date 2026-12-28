@@ -1,0 +1,22 @@
+partdown 3
+part "NodeMCU ESP32 mit USB-C" {
+  color "#22252b"
+  bought
+  designation "NodeMCU ESP32 WROOM-32, USB-C, 30 Pins, ohne Stiftleisten"
+  mass 10 g
+  // rough: Maße nach dem Lochbild des Originals; ohne Stiftleisten, die Litzen sind angelötet
+  sketch board_plan on xy { board = rect(53 mm, 28.5 mm, corner: 1.5 mm) }
+  board = extrude(board_plan, 1.6 mm)
+  screw_holes = hole(board.top, at: grid(center: [0, 0], count: [2, 2], step: [47 mm, 23 mm]), d: 3.1 mm)
+  sketch module_plan on xy(1.5 mm) { module = rect(18 mm, 16 mm, center: [-9 mm, 0]) }
+  module = extrude(module_plan, 3.2 mm)
+  color module.end "#b9bcc0"
+  sketch usb_plan on xy(1.5 mm) { usb = rect(8 mm, 9 mm, center: [23 mm, 0]) }
+  usb = extrude(usb_plan, 3.3 mm)
+  sketch pin_plan on xy(0.1 mm) {
+    a = rect(36 mm, 2.5 mm, center: [0, -12.7 mm])
+    b = rect(36 mm, 2.5 mm, center: [0, 12.7 mm])
+  }
+  headers = extrude(pin_plan, 1.8 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

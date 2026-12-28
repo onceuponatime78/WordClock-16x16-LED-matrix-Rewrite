@@ -34,10 +34,9 @@ static bool isOn(const Reminder &reminder, int day) {
     return day == dayNumber(thisYear, month, date);
 }
 
-bool Reminder::activeAt(int today, int minuteOfDay) const {
-    return (minuteOfDay >= from && minuteOfDay < to && isOn(*this, today)) ||
-           (minuteOfDay - MINUTES_PER_DAY >= from && minuteOfDay - MINUTES_PER_DAY < to && isOn(*this, today + 1));
-}
+bool Reminder::forToday(int today, int minuteOfDay) const { return minuteOfDay >= from && minuteOfDay < to && isOn(*this, today); }
+
+bool Reminder::forTomorrow(int today, int minuteOfDay) const { return forToday(today + 1, minuteOfDay - MINUTES_PER_DAY); }
 
 static std::vector<std::string> split(const std::string &text, char separator) {
     std::vector<std::string> parts;

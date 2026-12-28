@@ -1,0 +1,3 @@
+numpy
+pillow
+ortools==10.0.0rc1

@@ -1,0 +1,16 @@
+partdown 3
+part "Kabelbinder 2,5 mm" {
+  color "#e9e6dc"
+  bought
+  designation "Kabelbinder 2,5 x 100 mm"
+  mass 0.4 g
+  // rough: starre Schlaufe um eine 28,5 mm breite Platine; in echt legt sich das Band enger an
+  sketch loop_plan on yz {
+    band = rect(30.8 mm, 5.6 mm, center: [0, 2.8 mm], corner: 1.5 mm) - rect(28.8 mm, 3.55 mm, center: [0, 2.8 mm], corner: 0.1 mm)
+  }
+  band = extrude(loop_plan, 2.5 mm, both: true)
+  // Verschlusskopf neben der Platine
+  sketch head_plan on yz { head = rect(3.6 mm, 4.4 mm, center: [16.7 mm, 2.8 mm], corner: 0.6 mm) }
+  head = extrude(head_plan, 4.4 mm, both: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

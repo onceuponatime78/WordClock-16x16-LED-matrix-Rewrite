@@ -27,7 +27,7 @@
 #include "weather_link.h"
 #include "web.h"
 
-constexpr int LED_PIN = 32, BUTTON_PIN = 0;
+constexpr int BUTTON_PIN = 0;
 constexpr uint32_t FRAME_MS = 23, REPORT_MS = 500, BUTTON_MS = 10000, RESTART_DELAY_MS = 1000, PROBATION_MS = 30000;
 constexpr time_t VALID_TIME = 1700000000;  // the clock starts in 1970
 
@@ -89,6 +89,7 @@ static void applyTime() {
 
 static void applySettings(const Settings &changed, uint32_t now) {
     renderer.configure(changed);
+    moveLeds(changed.ledPin);
     animation.configure(settings, now);
     applyTime();
     if (settings.mqtt) startMqtt();
@@ -236,6 +237,7 @@ static void report(const Moment &moment) {
     report.night = renderer.isNight();
     report.brightnessLimit = renderer.brightnessLimit();
     report.effect = animation.effect();
+    report.sky = skyName(renderer.skyBehind());
     report.reminded = renderer.remindedWords();
     report.moving = renderer.moving();
     report.timer = renderer.timerLeft();
@@ -258,7 +260,7 @@ static void report(const Moment &moment) {
     const bool news = strcmp(old.network, report.network) || strcmp(old.wifiResult, report.wifiResult) || old.address != report.address ||
                       old.scanning != report.scanning || old.networks != report.networks || old.timeValid != report.timeValid ||
                       old.time != report.time || old.sentence != report.sentence || old.night != report.night ||
-                      old.brightnessLimit != report.brightnessLimit || old.effect != report.effect ||
+                      old.brightnessLimit != report.brightnessLimit || old.effect != report.effect || strcmp(old.sky, report.sky) ||
                       old.reminded != report.reminded || old.timerEnd != report.timerEnd || old.alarm != report.alarm ||
                       old.day.start != report.day.start || old.day.end != report.day.end ||
                       old.waking != report.waking || old.energy.solar != report.energy.solar || old.energy.battery != report.energy.battery ||
@@ -341,9 +343,9 @@ static void showAddressOnce() {
 void setup() {
     Serial.begin(115200);
     pinMode(BUTTON_PIN, INPUT_PULLUP);
-    beginLeds(LED_PIN);
-
     shared.settings = store.load();
+    beginLeds(shared.settings.ledPin);
+
     renderer.setFilms(openFilms());
     takeOldPictures();
     network.begin();
@@ -357,6 +359,7 @@ static void step(uint32_t now) {
     network.update(settings, now);
     weather = updateWeather(settings, network.online(), now);
     renderer.setTemperature(weather.known, weather.celsius);
+    renderer.setTomorrow(weather.known ? weather.tomorrow : -1, weather.tomorrowCelsius);
     renderer.setSky(weather.known ? skyFor(weather.code) : Sky::None);
     renderer.setRain(weather.known ? weather.rain : -1);
     renderer.setBored(isBored(now));

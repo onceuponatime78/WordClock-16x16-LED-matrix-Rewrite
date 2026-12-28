@@ -34,6 +34,8 @@ static void check(bool good, const std::string &what) {
     printf("FAILED: %s\n", what.c_str());
 }
 
+static bool litPixel(const Renderer &r, int i) { return r.frame()[i].r || r.frame()[i].g || r.frame()[i].b; }
+
 static const Plate &plateById(const std::string &id) {
     for (const Plate &plate : plates)
         if (id == plate.id) return plate;
@@ -55,7 +57,7 @@ static void testGrids() {
     check(ids.size() == PLATE_COUNT, "plate ids are different");
 
     // The grids in the program are the transcribed ones.
-    const std::pair<const char *, const char *> files[] = {{"../plates/2025.txt", "2025"}, {"../plates/2024-pl.txt", "2024"}};
+    const std::pair<const char *, const char *> files[] = {{"../plates/2025.txt", "2025"}, {"../plates/2024-pl.txt", "2024"}, {"../plates/2026.txt", "2026"}, {"../plates/2026full.txt", "2026full"}, {"../plates/2026office.txt", "2026office"}, {"../plates/own.txt", ""}};
     for (const auto &file : files) {
         std::ifstream in(file.first);
         std::string line;
@@ -73,8 +75,35 @@ static void testGrids() {
                 row++;
             }
         }
-        check(sections == (strcmp(file.second, "2025") ? 1 : 7), std::string("sections in ") + file.first);
+        if (*file.second) check(sections == (!strcmp(file.second, "2024") ? 1 : !strcmp(file.second, "2025") ? 7 : 8), std::string("sections in ") + file.first);
     }
+}
+
+// Printed fronts have these letters and clocks save the number of their plate: neither may ever change.
+static void testLockedPlates() {
+    std::ifstream in("../plates/locked.txt");
+    std::string line;
+    int count = 0;
+    while (std::getline(in, line)) {
+        if (line.empty() || line[0] == '#') continue;
+        std::istringstream text(line);
+        int number = -1;
+        std::string id, letters;
+        text >> number >> id >> letters;
+        check(number == count++, "locked.txt: number of " + id);
+        if (number < 0 || number >= PLATE_COUNT || id != plates[number].id) {
+            check(false, id + " has to stay plate number " + std::to_string(number) + ", new ones belong at the end");
+            continue;
+        }
+        if (letters == "-") continue;
+        uint32_t hash = 0x811c9dc5;  // FNV-1a
+        for (const char *row : plates[number].grid)
+            for (; *row; row++) hash = (hash ^ uint8_t(*row)) * 0x01000193;
+        char now[9];
+        snprintf(now, sizeof(now), "%08x", unsigned(hash));
+        check(letters == now, id + ": letters changed, but this front is fixed. A changed front has to be a new plate, see adapt.py");
+    }
+    check(count == PLATE_COUNT, "every plate is in locked.txt");
 }
 
 static void checkWords(const Plate &plate, const char *words) {
@@ -97,6 +126,7 @@ static void testWords() {
             Mask mask;
             findWords(plate, plate.extra[i].words, mask);
             check(mask.rows[0] || memcmp(&mask, "\0\0", 2) == 0, "mask");
+            check(!plate.extra[i].boss || plate.boss[0], "a plate with BOSS");
         }
     }
     Mask mask;
@@ -117,7 +147,7 @@ static void testReadingOrder() {
         }
     }
     const char *expected[][2] = {
-        {"de2025", "ES IST FÜNF NACH HALB ZWEI"}, {"en2025", "IT IS TWENTY FIVE TO TWO"}, {"es2025", "SON LAS DOS MENOS VEINTICINCO"},
+        {"de2025", "ES IST FÜNF NACH HALB ZWEI"}, {"en2025", "IT IS TWENTY FIVE TO TWO"}, {"en2026", "IT IS TWENTY FIVE TO TWO"}, {"en2026full", "IT IS TWENTY FIVE TO TWO"}, {"en2026office", "IT IS TWENTY FIVE TO TWO"}, {"es2025", "SON LAS DOS MENOS VEINTICINCO"},
         {"fr2025", "IL EST DEUX HEURES MOINS VINGT-CINQ"}, {"it2025", "È L'UNA E TRENTACINQUE"}, {"nl2025", "HET IS VIJF OVER HALF TWEE"},
         {"sv2025", "KLOCKAN ÄR FEM ÖVER HALV TVÅ"}, {"pl2024", "JEST ZA DWADZIEŚCIA PIĘĆ DRUGA"}, {"de2023", "ES IST FÜNF NACH HALB ZWEI"},
         {"en2023", "IT IS TWENTY FIVE TO TWO"}, {"nl2023", "HET IS VIJF OVER HALF TWEE"}, {"sv2023", "KLOCKAN ÄR FEM ÖVER HALV TVÅ"}};
@@ -125,7 +155,7 @@ static void testReadingOrder() {
 }
 
 static void testSingular() {
-    const char *one[][3] = {{"de2025", "+ 1 MINUTE", "+ 2 MINUTEN"}, {"en2025", "+ 1 MINUTE", "+ 2 MINUTES"}, {"es2025", "+ 1 MINUTO", "+ 2 MINUTOS"},
+    const char *one[][3] = {{"de2025", "+ 1 MINUTE", "+ 2 MINUTEN"}, {"en2025", "+ 1 MINUTE", "+ 2 MINUTES"}, {"en2026", "+ 1 MINUTE", "+ 2 MINUTES"}, {"en2026full", "+ 1 MINUTE", "+ 2 MINUTES"}, {"en2026office", "+ 1 MINUTE", "+ 2 MINUTES"}, {"es2025", "+ 1 MINUTO", "+ 2 MINUTOS"},
                             {"fr2025", "+ 1 MINUTE", "+ 2 MINUTES"}, {"sv2025", "+ 1 MINUT", "+ 2 MINUTER"}, {"pl2024", "+ 1 MIN", "+ 2 MIN"},
                             {"de2023", "+ 1 MINUTE", "+ 2 MINUTEN"}, {"sv2023", "+ 1 MINUT", "+ 2 MINUTER"}};
     auto endsWith = [](const std::string &text, const std::string &end) {
@@ -225,7 +255,7 @@ static void testSettings() {
     for (int i = 0; i < fieldCount; i++) {
         names.insert(fields[i].name);
         check(strlen(fields[i].name) <= 15, std::string("short name ") + fields[i].name);
-        if (fields[i].valid) check(fields[i].valid(fields[i].standardText), std::string("valid default ") + fields[i].name);
+        if (fields[i].valid) check(fields[i].valid(fields[i].type == Field::Text ? fields[i].standardText : std::to_string(fields[i].standard)), std::string("valid default ") + fields[i].name);
     }
     check((int)names.size() == fieldCount, "setting names are different");
     check(s.wordDayBri == 25 && s.dayStart == 420 && !strcmp(s.ntp, "pool.ntp.org") && s.wordColor[15] == 0xff3b30, "defaults");
@@ -233,9 +263,10 @@ static void testSettings() {
     check(changeSettings(s, parseForm("wordDay=%23FF8000&dayStart=390&fx=on&wordColor15=010203"), wrong), "change");
     check(s.wordDay == 0xff8000 && s.dayStart == 390 && s.fx && s.wordColor[15] == 0x010203 && s.wordColor[14] == 0xff3b30, "changed values");
     check(!changeSettings(s, parseForm("dayEnd=100&wordDayBri=51"), wrong) && wrong == "wordDayBri" && s.dayEnd == 1320, "all or nothing");
-    for (const char *bad : {"dayStart=1440", "dayStart=-1", "dayStart=", "dayStart=7x", "wordDay=12345", "wordDay=gggggg", "on=maybe", "plate=12", "plate=99999999999",
+    for (const char *bad : {"dayStart=1440", "dayStart=-1", "dayStart=", "dayStart=7x", "wordDay=12345", "wordDay=gggggg", "on=maybe", "boss=3", "plate=99999999999",
                             "nothing=1", "soft=1", "transition=5", "fxFavorites=12", "fxFavorites=g", "reminders=x", "password=x", "token=x", "sessions=x", "ssid=x", "offline=1", "wifiPassword=x", "tz=", "tz=Berlin", "tz=C1", "tz=CET-1;x", "ntp=", "ntp=a%20b", "ntp=%3Cb%3E"})
         check(!changeSettings(s, parseForm(bad), wrong), std::string("refuses ") + bad);
+    check(!changeSettings(s, {{"plate", std::to_string(PLATE_COUNT)}}, wrong), "refuses a plate behind the last one");
     for (const char *good : {"tz=UTC0", "tz=%3C%2B0330%3E-3%3A30", "tz=EST5EDT%2CM3.2.0%2CM11.1.0", "ntp=192.168.1.1", "ntp=fritz.box"})
         check(changeSettings(s, parseForm(good), wrong), std::string("accepts ") + good);
     check(!changeSettings(s, {{"ntp", std::string(64, 'a')}}, wrong) && changeSettings(s, {{"ntp", std::string(63, 'a')}}, wrong), "length of texts");
@@ -247,6 +278,9 @@ static void testSettings() {
     check(s.words == 5, "a backup brings the plate and its words");
     check(changeSettings(s, parseForm("mqttPassword=secret0&mqttHost=homeassistant.local&mqttPort=1884"), wrong) && !strcmp(s.mqttPassword, "secret0") && s.mqttPort == 1884, "MQTT settings");
     check(!changeSettings(s, parseForm("mqttPort=0"), wrong) && !changeSettings(s, parseForm("mqttHost=a%20b"), wrong) && changeSettings(s, parseForm("mqttHost="), wrong), "MQTT limits");
+    check(s.ledPin == 32 && changeSettings(s, parseForm("ledPin=16"), wrong) && s.ledPin == 16, "LED pin");
+    for (const char *pin : {"0", "1", "3", "6", "11", "12", "15", "20", "34", "39", "255", "", "x"})
+        check(!changeSettings(s, parseForm(std::string("ledPin=") + pin), wrong) && s.ledPin == 16, std::string("no LEDs on pin ") + pin);
 
     copyText(s.wifiPassword, "secret1"), copyText(s.password, "secret2"), copyText(s.token, "secret3"), copyText(s.apPassword, "secret4"), copyText(s.sessions, "secret5"), copyText(s.ssid, "a\"b<\n");
     Json json;
@@ -516,6 +550,153 @@ static void testReminders() {
     check(at(tuesday + 13, 18, 2) == 700, "a changed calendar counts afresh");
 }
 
+// Time and extra words are mixed on these plates: a gap has to stay between them, or they read as one word.
+static void testSpreadPlates() {
+    for (const Plate &plate : plates) {
+        if (!strstr(plate.id, "2026")) continue;
+        std::vector<std::pair<std::string, std::string>> phrases;
+        for (int i = 0; i < extraWordCount(plate); i++)
+            for (int boss = 0; boss < (plate.extra[i].boss ? 3 : 1); boss++)
+                phrases.emplace_back(plate.extra[i].name, plate.extra[i].words + (plate.extra[i].boss ? std::string(" ") + plate.boss[boss] : ""));
+        for (const auto &phrase : phrases) {
+            std::string wanted = phrase.first;
+            const size_t at = wanted.find("BOSS");
+            if (at != std::string::npos && phrase.second.find(":LADY") != std::string::npos) wanted.replace(at, 4, phrase.second.find(":BOSS") != std::string::npos ? "LADY BOSS" : "LADY");
+            check(readWords(plate, {phrase.second.c_str()}) == wanted, std::string(plate.id) + ": order of " + wanted);
+        }
+        if (plate.today) phrases.emplace_back("today", plate.today), phrases.emplace_back("tomorrow", plate.tomorrow);
+        for (const auto &phrase : phrases) {
+            checkWords(plate, phrase.second.c_str());
+            Mask words;
+            findWords(plate, phrase.second.c_str(), words);
+            bool apart = true;
+            for (int time = 0; time < 24 * 60; time++) {
+                const Mask mask = timeMask(plate, time / 60, time % 60, true);
+                for (int row = 0; row < SIZE; row++) apart = apart && !((mask.rows[row] | mask.rows[row] << 1 | mask.rows[row] >> 1) & words.rows[row]);
+            }
+            check(apart, std::string(plate.id) + ": gap around " + phrase.first);
+        }
+    }
+}
+
+// Every language says the time as on its older plate, and the own plates of one language say the same.
+static void testSameSentences() {
+    for (const Plate &plate : plates) {
+        const std::string id = plate.id;
+        if (id.find("2026") != 2) continue;
+        const std::string language = id.substr(0, 2);
+        const Plate &old = plateById(language + (language == "pl" ? "2024" : "2025"));
+        for (int time = 0; time < 24 * 60; time += 5) {
+            const std::string text = sentence(plate, time / 60, time % 60);
+            check(text == sentence(old, time / 60, time % 60), id + " " + text);
+        }
+        if (!plate.today) continue;
+        for (int i = 0; i < extraWordCount(plate); i++)
+            for (const char *day : {plate.today, plate.tomorrow})
+                if (plate.extra[i].dated || isTemperature(plate.extra[i]))
+                    check(readWords(plate, {day, plate.extra[i].words}) == readWords(plate, {day}) + " " + plate.extra[i].name, id + ": " + readWords(plate, {day, plate.extra[i].words}));
+    }
+}
+
+// The plate for the office: one phrase at a time, about the BOSS, the LADY or the LADY BOSS.
+static void testOffice() {
+    const int tuesday = dayNumber(2026, 12, 29);
+    int plate = 0;
+    while (strcmp(plates[plate].id, "en2026office")) plate++;
+    const Plate &own = plates[plate];
+    auto bit = [&](const char *name) {
+        int i = 0;
+        while (strcmp(own.extra[i].name, name)) i++;
+        return 1 << i;
+    };
+    static Renderer clock;
+    Settings s = defaultSettings();
+    s.plate = plate, s.transition = 0;
+    Moment m{1000, true, 10, 0, 0, 1, tuesday};
+    auto shows = [&](const char *words) {
+        clock.configure(s);
+        m.now += 60000, clock.update(m), clock.compose(nullptr);
+        Mask mask = timeMask(own, 10, 0, s.minutes);
+        findWords(own, words, mask);
+        for (int i = 0; i < Renderer::PIXELS; i++)
+            if (mask.test(i / SIZE, i % SIZE) != litPixel(clock, i)) return false;
+        return true;
+    };
+    check(shows(""), "only the time");
+    s.words = bit("BLAME THE BOSS");
+    check(shows("5:BLAME 6:THE 11:BOSS"), "BLAME THE BOSS");
+    s.boss = 1;
+    check(shows("5:BLAME 6:THE 8:LADY"), "BLAME THE LADY");
+    s.boss = 2;
+    check(shows("5:BLAME 6:THE 8:LADY 11:BOSS"), "BLAME THE LADY BOSS");
+    s.words = bit("COFFEE TIME") | bit("SEND HELP");
+    check(shows("10:COFFEE 14:TIME"), "never two phrases");
+    copyText(s.reminders, "PIZZA TIME,1,20261229,0,1440,00ff00");
+    check(shows("8:PIZZA 14:TIME"), "the calendar goes first");
+    clock.dismissReminder(8);
+    check(shows("10:COFFEE 14:TIME"), "and then the chosen phrase again");
+}
+
+// The plate with TODAY and TOMORROW: they belong to the dates of the calendar and to the temperature.
+static void testDatedWords() {
+    const int tuesday = dayNumber(2026, 12, 29);
+    int plate = 0;
+    while (strcmp(plates[plate].id, "en2026")) plate++;
+    const Plate &own = plates[plate];
+    static Renderer clock;
+    Settings s = defaultSettings();
+    s.plate = plate, s.transition = 0, s.weather = true, s.weatherEvery = 0, s.weatherShow = 5;
+    Moment m{1000, true, 18, 0, 0, 1, tuesday - 1};
+    auto frame = [&] { clock.update(m), clock.compose(nullptr); };
+    auto shows = [&](int hour, const char *words) {
+        Mask mask = timeMask(own, hour, m.minute, s.minutes);
+        checkWords(own, words), findWords(own, words, mask);
+        for (int i = 0; i < Renderer::PIXELS; i++)
+            if (mask.test(i / SIZE, i % SIZE) != litPixel(clock, i)) return false;
+        return true;
+    };
+    auto at = [&](int day, int hour, const char *calendar) {
+        copyText(s.reminders, calendar);
+        clock.configure(s);
+        m.now += 60000, m.day = day, m.hour = hour;
+        frame();
+    };
+    const char *paper = "PAPER BIN,1,20261229,-360,540,00ff00";
+    at(tuesday - 1, 18, paper);
+    check(shows(18, "2:TOMORROW 4:PAPER 5:BIN"), "TOMORROW PAPER BIN");
+    at(tuesday, 8, paper);
+    check(shows(8, "1:TODAY 4:PAPER 5:BIN"), "TODAY PAPER BIN");
+    clock.dismissReminder(0), frame();
+    check(shows(8, ""), "done, without TODAY");
+    at(tuesday, 10, "PAPER BIN,0,20261229,0,1440,00ff00;TRASH,0,20261230,-1440,0,ffffff");
+    check(shows(10, "4:PAPER 5:BIN 4:TRASH"), "neither word for two different days");
+    at(tuesday, 10, "GOOD MORNING,1,20261229,0,1440,00ff00");
+    check(shows(10, "1:GOOD 2:MORNING"), "no TODAY with a greeting");
+
+    auto temperature = [&](const char *day, int celsius) {
+        Mask mask = temperatureDigits(celsius, 6);
+        findWords(own, day, mask), findWords(own, "3:TEMPERATURE", mask);
+        for (int i = 0; i < Renderer::PIXELS; i++)
+            if (mask.test(i / SIZE, i % SIZE) != litPixel(clock, i)) return false;
+        return true;
+    };
+    at(tuesday, 10, "");
+    clock.setTemperature(true, 3), clock.setTomorrow(tuesday + 1, 8.6f), clock.showTemperature(), frame();
+    check(temperature("1:TODAY", 3), "TODAY TEMPERATURE");
+    m.now += 4900, frame();
+    check(temperature("1:TODAY", 3), "still today");
+    m.now += 100, frame();
+    check(temperature("2:TOMORROW", 9), "TOMORROW TEMPERATURE");
+    m.now += 5000, frame();
+    check(shows(10, ""), "and back to the time");
+    for (int old : {-1, tuesday}) {  // not known, or from before midnight
+        clock.setTomorrow(old, 8.6f), clock.showTemperature(), frame();
+        check(temperature("1:TODAY", 3), "today only");
+        m.now += 5000, frame();
+        check(shows(10, ""), "no old value for tomorrow");
+    }
+}
+
 static void testTransitions() {
     for (int style = 0; style <= int(Transition::Last); style++) {
         static Renderer clocks[5];
@@ -673,6 +854,9 @@ static void testMqtt() {
     check(mqttState(s, status).find("\"timer\":2,\"alarm\":\"OFF\",\"wake\":\"OFF\",\"solar\":null") != std::string::npos, "minutes are rounded up");
     s.fx = true;
     check(mqttState(s, status).find("\"effect\":\"Polar Lights\"") != std::string::npos, "effect in the state");
+    MqttStatus wet = status;
+    wet.sky = skyName(Sky::Rain);
+    check(mqttState(s, wet).find("\"effect\":\"Sky: rain\"") != std::string::npos, "rain hides the effect");
 
     std::string action;
     Params params;
@@ -710,7 +894,7 @@ static void testMqtt() {
 }
 
 static void testWeather() {
-    check(weatherUrl("52.524,-13.4") == "http://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=-13.40&current=temperature_2m,weather_code&hourly=precipitation_probability&forecast_hours=12", "rounded place");
+    check(weatherUrl("52.524,-13.4") == "http://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=-13.40&current=temperature_2m,weather_code&hourly=precipitation_probability&forecast_hours=12&daily=temperature_2m_max&forecast_days=2&timezone=auto", "rounded place");
     check(weatherUrl("").empty() && weatherUrl("91,0").empty(), "no place, no question");
     float t = 99;
     int code = 0, rain = 0;
@@ -748,7 +932,8 @@ static void testWeather() {
         Mask word;
         bool has = false;
         for (int i = 0; i < extraWordCount(plates[plate]); i++)
-            if (!strncmp(plates[plate].extra[i].name, "TEMPERATUR", 10)) has = findWords(plates[plate], plates[plate].extra[i].words, word);
+            if (isTemperature(plates[plate].extra[i])) has = findWords(plates[plate], plates[plate].extra[i].words, word);
+        if (plates[plate].today) findWords(plates[plate], plates[plate].today, word);
         for (int top = 0, found = 0; has && top <= SIZE - 7; top++) {
             Mask both = temperatureDigits(0, top);
             bool apart = true, same = true;
@@ -785,7 +970,6 @@ static void testComments() {
 }
 
 // A clock whose time runs on, 50 pictures per second
-static bool litPixel(const Renderer &r, int i) { return r.frame()[i].r || r.frame()[i].g || r.frame()[i].b; }
 
 struct Run {
     Renderer r;
@@ -952,7 +1136,7 @@ static void testSpelling() {
 }
 
 static void testSky() {
-    check(skyFor(0) == Sky::None && skyFor(3) == Sky::None && skyFor(45) == Sky::None && skyFor(61) == Sky::Rain && skyFor(80) == Sky::Rain && skyFor(75) == Sky::Snow && skyFor(86) == Sky::Snow && skyFor(95) == Sky::Storm, "weather codes");
+    check(skyFor(0) == Sky::None && skyFor(3) == Sky::None && skyFor(45) == Sky::None && skyFor(53) == Sky::None && skyFor(57) == Sky::None && skyFor(61) == Sky::Rain && skyFor(80) == Sky::Rain && skyFor(75) == Sky::Snow && skyFor(86) == Sky::Snow && skyFor(95) == Sky::Storm, "weather codes");
     Run run(dayNumber(2026, 7, 15), 10, 24, 1);
     run.s.skyFx = true;
     run.begin();
@@ -960,6 +1144,7 @@ static void testSky() {
     bool effect = false;
     for (uint32_t ms = 20; ms < 2000; ms += 20) run.at(ms), effect |= run.r.update(run.m), run.r.compose(nullptr);
     check(!run.showsTime() && run.r.moving() && !effect, "rain without the effects of WLED");
+    check(run.r.skyBehind() == Sky::Rain, "rain is reported");
     const Mask time = timeMask(plates[1], 10, 24, true);
     int words = 0, wanted = 0;
     const Rgb color = ledColor(run.s.wordDay, run.s.wordDayBri);
@@ -968,6 +1153,7 @@ static void testSky() {
     run.r.setSky(Sky::None);
     run.play(2000, 3000);
     check(run.showsTime() && !run.r.moving(), "dry again");
+    check(run.r.skyBehind() == Sky::None, "no rain is reported");
     run.s.night = true, run.s.dayStart = 1200, run.s.dayEnd = 1201, run.s.wordNightBri = 20;
     run.r.configure(run.s);
     run.r.setSky(Sky::Snow);
@@ -1303,6 +1489,11 @@ static void testHelpers() {  // light to get up, signals, umbrella, moon, energy
     int code, rain;
     const std::string now = "{\"current\":{\"temperature_2m\":9,\"weather_code\":1},\"hourly_units\":{\"precipitation_probability\":\"%\"},\"hourly\":{\"precipitation_probability\":";
     check(parseWeather(now + "[0,null,63,12]}}", t, code, rain) && rain == 63 && parseWeather(now + "[]}}", t, code, rain) && rain == -1 && parseWeather(now + "[7", t, code, rain) && rain == 7, "probability of rain");
+    int day = 0;
+    const std::string units = "{\"daily_units\":{\"time\":\"iso8601\",\"temperature_2m_max\":\"C\"},\"daily\":{\"time\":[\"2026-12-31\",\"2027-01-01\"],\"temperature_2m_max\":[";
+    check(parseTomorrow(units + "9.2,-3.5]}}", t, day) && t == -3.5f && day == dayNumber(2027, 1, 1), "tomorrow");
+    check(parseTomorrow(units + "null,4]}}", t, day) && t == 4, "only tomorrow known");
+    for (const std::string &bad : {std::string(), now, units, units + "9.2]}}", units + "9.2,null]}}", units + "9.2,900]}}"}) check(!parseTomorrow(bad, t, day), "tomorrow is not known: " + bad);
 }
 
 int main(int, char **arguments) {
@@ -1319,6 +1510,7 @@ int main(int, char **arguments) {
     testSky();
     testGames();
     testGrids();
+    testLockedPlates();
     testWords();
     testReadingOrder();
     testSingular();
@@ -1331,6 +1523,10 @@ int main(int, char **arguments) {
     testRenderer();
     testSetupText();
     testReminders();
+    testDatedWords();
+    testSpreadPlates();
+    testSameSentences();
+    testOffice();
     testTransitions();
     testFavorites();
     testTimer();

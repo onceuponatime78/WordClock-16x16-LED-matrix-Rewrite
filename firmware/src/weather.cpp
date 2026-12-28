@@ -4,13 +4,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "reminders.h"
 #include "sun.h"
 
 std::string weatherUrl(const std::string &place) {
     double latitude, longitude;
     if (!parsePlace(place, latitude, longitude)) return "";
-    char url[192];  // two decimals are exact to a kilometre, nobody has to know more
-    snprintf(url, sizeof(url), "http://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code&hourly=precipitation_probability&forecast_hours=12", latitude, longitude);
+    char url[256];  // two decimals are exact to a kilometre, nobody has to know more
+    snprintf(url, sizeof(url), "http://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code&hourly=precipitation_probability&forecast_hours=12&daily=temperature_2m_max&forecast_days=2&timezone=auto", latitude, longitude);
     return url;
 }
 
@@ -41,5 +42,19 @@ bool parseWeather(const std::string &answer, float &celsius, int &code, int &rai
         if (end != at && percent >= 0 && percent <= 100 && percent > rain) rain = percent;
         at = end == at ? at + 1 : end;  // skips commas and "null"
     }
+    return true;
+}
+
+bool parseTomorrow(const std::string &answer, float &celsius, int &day) {
+    const size_t daily = answer.find("\"daily\":{");  // lists for today and tomorrow
+    if (daily == std::string::npos) return false;
+    const size_t dates = answer.find("\"time\":[", daily), highest = answer.find("\"temperature_2m_max\":[", daily);
+    if (dates == std::string::npos || highest == std::string::npos) return false;
+    int year, month, date;
+    float degrees;
+    if (sscanf(answer.c_str() + dates, "\"time\":[\"%*10[0-9-]\",\"%4d-%2d-%2d\"", &year, &month, &date) != 3) return false;
+    if (sscanf(answer.c_str() + highest, "\"temperature_2m_max\":[%*[^],],%f", &degrees) != 1 || !(degrees > -95 && degrees < 65)) return false;
+    celsius = degrees;
+    day = dayNumber(year, month, date);
     return true;
 }

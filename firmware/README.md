@@ -1,9 +1,9 @@
 # WordClock 16x16 firmware
 
-Firmware and web interface for the WordClock 16x16 (ESP32, 256 WS2812B LEDs on GPIO 32). It is built on the
-GPL-3 sketch of 2023 in [`../Code`](../Code).
+Firmware and web interface for the WordClock 16x16 (ESP32, 256 WS2812B LEDs on GPIO 32 or another pin). It is built on the
+GPL-3 sketch of 2023 in [`legacy`](legacy).
 
-- Time in words on 12 front plates: the 2023 plates (DE, EN, NL, SV), the 2025 plates (DE, EN, ES, FR, IT, NL, SV) and the Polish plate of 2024
+- Time in words on 36 front plates: the 2023 plates (DE, EN, NL, SV), the 2025 plates (DE, EN, ES, FR, IT, NL, SV) and the Polish plate of 2024 (all by AWSW), and "Bottom Half Clock", "Full Front" and "Office" of this project in all eight languages
 - Own colours and brightness for day and night, extra words such as ALARM or URLAUB in their own colour
 - The effects of WLED behind the words, scrolling text, large digits
 - Wake-up light, signals with pictures, energy values, warning of rain
@@ -42,7 +42,7 @@ The [releases](https://github.com/onceuponatime78/WordClock-16x16-LED-matrix-Rew
 2. Run `pio run -t upload`. Some boards need the BOOT button held while the upload starts.
 3. The clock opens the WiFi **WordClock** (no password) and shows this as scrolling text. Connect your phone. If the setup page does not appear, open `http://192.168.4.1`.
 4. Choose your WiFi and enter its password. The page then shows the address of the clock; `http://wordclock.local` works in most networks too.
-5. Choose the front plate under *Settings*.
+5. Choose the front plate under *Settings*. If the data line of the LEDs is not on GPIO 32, the matrix stays dark until you choose its pin there under *Device*.
 
 The first installation replaces the existing firmware. To be able to go back, save the flash first:
 `esptool --chip esp32 read-flash 0 0x400000 backup.bin` (older versions: `read_flash`).
@@ -170,11 +170,14 @@ requests of the page instead of a clock.
 | `src/settings.*`, `src/store.*` | all settings in one table, saving |
 | `src/shared.h`, `src/free_memory.h` | the data that the loop task and the web server exchange; free memory |
 | `lib/wled_fx` | the WLED effects |
+| `legacy` | the program of 2023 by AWSW, unchanged; only the tests use it |
 
 **Release:** change `VERSION` in `src/shared.h`, describe the version in `CHANGELOG.md` and push the tag `v<version>-rewrite`. GitHub then runs the tests, builds
 the files, publishes the release and updates the installation page. `python3 scripts/release.py` makes the same files in `dist/` after `pio run`.
 
-To add a plate, enter its letters and words in `src/plates.cpp`. The tests find words that are not on the plate.
+To add a plate, enter its letters and words **at the end** of the list in `src/plates.cpp`, its letters in `plates/own.txt` and its number in `plates/locked.txt`.
+For a changed copy of one of this project's plates, [`adapt.py`](../3D%20Print%20Files/tools/README.md#other-words) does all of this. The tests find words that are not on the plate.
+Existing plates are fixed: printed fronts have their letters, and clocks save their number. A test compares both with `plates/locked.txt`.
 
 The brightness is limited to 50 of 255 (`MAX_BRIGHTNESS` in `src/settings.h`). Check the power supply before you raise it.
 
@@ -186,7 +189,7 @@ received through [RiverRaid's copy](https://github.com/RiverRaid/WordClock-16x16
 is licensed under the **GNU General Public License, version 3** (GPL-3.0-only), see [`../LICENSE`](../LICENSE). It comes without any warranty.
 
 It contains no code from the vendor's newer firmware. [`../docs/SPEC.md`](../docs/SPEC.md) lists the sources that were used.
-The letters in `plates/` were transcribed from the published front plate models (Printables
+The plates in `plates/2026*.txt` are this project's own. The other letters in `plates/` were transcribed from the published front plate models (Printables
 [1125181](https://www.printables.com/model/1125181) and [768062](https://www.printables.com/model/768062), CC BY-NC 4.0).
 The models themselves are not included.
 

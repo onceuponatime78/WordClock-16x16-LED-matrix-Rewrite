@@ -1,0 +1,13 @@
+partdown 3
+part "Schraube M3" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#b9bcc0"
+  bought
+  designation "Linsenkopfschraube M3 x {length:mm}"
+  param length = 10 mm in 6..16 mm "Länge"
+  sketch shank_plan on xy { shank = circle(d: 3 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  sketch head_plan on xy { head = circle(d: 5.6 mm) }
+  head = extrude(head_plan, 2.4 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,11 +1,11 @@
 # WordClock 16x16, GPL rebuild: functional specification
 
-Goal: a new firmware on top of the GPL-3 sketch in `Code/` (V1.x of 2023), with a newly designed web
+Goal: a new firmware on top of the GPL-3 sketch in `firmware/legacy/` (V1.x of 2023), with a newly designed web
 interface. This document describes behaviour only. It is the only description of newer functions that may be used.
 
 ## Provenance rules
 
-- Allowed sources: this repository (`Code/` with its photos, `firmware/plates`, `firmware/lib/wled_fx`), public library documentation, this document.
+- Allowed sources: this repository (`firmware/legacy`, the photos of 2023 in its history under `Code/Images`, `firmware/plates`, `firmware/lib/wled_fx`), public library documentation, this document.
 - Not allowed: the vendor's newer firmware binaries, anything decompiled or reconstructed from them, texts copied from the vendor's newer web pages.
 - `firmware/plates/2025.txt` was transcribed from the published 3D models of the front plates (Printables model 1125181 by AWSW,
   CC BY-NC 4.0). `firmware/plates/2024-pl.txt` (Polish)
@@ -13,7 +13,7 @@ interface. This document describes behaviour only. It is the only description of
 
 ## Hardware
 
-ESP32 (4 MB flash), 256 WS2812B LEDs (GRB, 800 kHz) on GPIO 32, 16 x 16. LEDs run in a zigzag from the top right as seen from
+ESP32 (4 MB flash), 256 WS2812B LEDs (GRB, 800 kHz) on GPIO 32 (setting `ledPin`), 16 x 16. LEDs run in a zigzag from the top right as seen from
 the front: row 0 right to left, row 1 left to right, and so on. Brightness is limited to 50 of 255 in every mode (compile-time constant).
 
 ## Build
@@ -25,7 +25,7 @@ Web page: hand-written HTML/CSS/JS without framework and without external resour
 
 ## Plates and words
 
-- Plates: the four of 2023 (DE, EN, NL, SWE; LED tables in `Code/Code.ino`, words are two rows high) the seven of 2025 (de, en, es, fr, it, nl, swe) and the Polish one of 2024 (pl).
+- Plates: the four of 2023 (DE, EN, NL, SWE; LED tables in `firmware/legacy/Code.ino`, words are two rows high) the seven of 2025 (de, en, es, fr, it, nl, swe) and the Polish one of 2024 (pl), and the project's own ones of 2026, each in eight languages: Bottom Half Clock (`plates/2026.txt`, time in the lower half), Full Front (`plates/2026full.txt`) and Office (`plates/2026office.txt`), both with the time in the same places all over the plate. They say the time with the same sentences as the older plate of their language; the tests compare them.
 - 2025 plates: store the letter grid and define words by row and text, so that positions are found in the grid, not typed in. A word that is
   not found must fail a host test (or the build). The grid is also the source of the live view in the web page. For the 2023 plates use the LED ranges of the
   GPL code; letters for the live view only where they can be derived with certainty (otherwise show lit cells without letters).
@@ -53,6 +53,8 @@ HEURE is singular for UNE; no HEURES after MIDI and MINUIT. Swedish "I" must sta
 
 Extra words: every meaningful additional word of a plate (for example ALARM, GEBURTSTAG, URLAUB, UPDATE, WLAN, WORDCLOCK; "GELBER SACK" spans two rows)
 can be switched on with its own colour. Time words are drawn on top. Up to 16 per plate.
+On plates with TODAY and TOMORROW the calendar adds one of them to words marked as `dated`, but none if both would apply.
+On plates marked as `single` (Office) the phrases share words, so only one lights up; the calendar goes first. The setting `boss` completes phrases about BOSS, LADY or LADY BOSS.
 
 ## Functions
 
@@ -73,7 +75,7 @@ can be switched on with its own colour. Time words are drawn on top. Up to 16 pe
    Own pictures are **films** (`src/films.*`) of 1 to 42 pictures in full colours with a duration each, four places of 32 KB in the partition `spiffs`, read directly from the flash.
    The browser decodes images and GIFs and scales them down, the clock only checks and stores the finished film. Signals wait for games, texts and each other.
    **Wake-up light**: replaces everything behind the words, ignores the brightness limit and runs with the display off; ten minutes after the wake-up time it ends.
-   **Outside temperature**: from Open-Meteo for the chosen place, off by default; at second 30 of every n-th minute for some seconds, with the word of the plate if it has one, and on request. Not shown if older than two hours.
+   **Outside temperature**: from Open-Meteo for the chosen place, off by default; at second 30 of every n-th minute for some seconds, with the word of the plate if it has one, and on request. Not shown if older than two hours. On plates with TODAY and TOMORROW the highest temperature of tomorrow follows for the same time, if it is known and really for tomorrow.
 8. **Display on/off** as a setting.
 9. **Smart-Home**: simple GET URLs on the normal port under `/do/...`, each answering with short text: display on/off, brightness override and its end, colours, extra word on/off with colour, text, effect, show, status as JSON.
    The page lists them ready to copy with the current address. With a web password they need HTTP Basic auth or a token parameter that can be renewed in the page.

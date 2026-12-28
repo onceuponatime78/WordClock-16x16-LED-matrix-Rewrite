@@ -52,6 +52,7 @@ public:
     void showDigital();
     void showTemperature();           // if it is known
     void setTemperature(bool known, float celsius);
+    void setTomorrow(int day, float celsius);  // the highest temperature of that day, -1 = not known; for plates with TOMORROW
     void setSky(Sky value) { if (sky != value) dirty = true, sky = value; }  // the weather outside
     void setBored(bool value) { bored = value; }                             // nobody has visited the page for a long time
     void setRain(int percent) { rain = percent; }                            // probability, -1 = not known
@@ -68,6 +69,7 @@ public:
     const Game &currentGame() const { return game; }
     bool takeScore(std::string &name, int &points);  // once after the end of a game
     bool wakes() const { return waking; }
+    Sky skyBehind() const { return skyTime; }  // what is behind the time instead of the effect; stays while something else is shown
     const Energy &currentEnergy() const { return energy; }
     void startTimer(int seconds);     // 0 stops it, and the alarm
     void limitBrightness(int value) { limit = value, dirty = true; }  // -1 = back to the settings
@@ -139,6 +141,9 @@ private:
     bool temperatureKnown = false, temperaturePending = false, temperature = false;
     int degrees = 0, temperatureMinute = -1;  // the minute in which it was shown by itself
     uint32_t temperatureUntil = 0;
+    int tomorrowDay = -1, tomorrowDegrees = 0;
+    uint32_t tomorrowFrom = 0;  // the second part of the temperature
+    bool tomorrow = false;
 
     bool timer = false, ringing = false, blink = false;
     uint32_t timerStart = 0, timerEnd = 0, alarmEnd = 0;
@@ -166,7 +171,7 @@ private:
     Game game;
     Game::Kind gamePending = Game::Kind::None;
     bool gameChange = false, bored = false;
-    Sky sky = Sky::None, skyPreview = Sky::None, skyNow = Sky::None, skyShown = Sky::None;
+    Sky sky = Sky::None, skyPreview = Sky::None, skyNow = Sky::None, skyShown = Sky::None, skyTime = Sky::None;
     uint32_t skyUntil = 0;
     Overlay overlay;
     uint32_t skyFrame[PIXELS] = {};
@@ -177,6 +182,7 @@ private:
     std::vector<Reminder> reminders;
     std::vector<uint32_t> reminderColors[16];  // of the active ones, for each extra word
     uint16_t reminded = 0, dismissed = 0;
+    uint16_t dueToday = 0, dueTomorrow = 0;    // those that TODAY and TOMORROW belong to
 
     Transition transition = Transition::Fade;  // the one that runs or ran last
     uint32_t transitionMs = 0, transitionSeed = 0;

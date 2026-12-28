@@ -11,7 +11,7 @@
 #include "settings.h"
 
 constexpr char HOSTNAME[] = "wordclock";
-constexpr char VERSION[] = "1.10.1";  // see CHANGELOG.md
+constexpr char VERSION[] = "1.13.0";  // see CHANGELOG.md
 
 struct Command {
     enum Type : uint8_t {
@@ -69,6 +69,7 @@ struct Report {
     const char *weather = "off";          // off, waiting, ok, failed
     const char *mqtt = "";                // copied from Shared::mqtt
     int effect = 0;                       // the one that runs, may differ from the setting
+    const char *sky = "";                 // what hides it, see skyName()
 };
 
 struct Shared {

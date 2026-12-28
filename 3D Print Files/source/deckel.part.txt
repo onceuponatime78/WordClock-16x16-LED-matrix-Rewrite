@@ -1,0 +1,81 @@
+partdown 3
+part "Deckel" {
+  material "PETG"
+  color "#2f4a43"
+  made by print(walls: 3, infill: 20)
+
+  param rise = 18 mm in 15..26 mm "Höhe des Deckels"
+  param size = 184 mm in 183..200 mm "Kantenlänge (wie Front)"
+  param slope = 14 mm in 8..15 mm "Einzug zur Wand hin"
+  param plate_t = 3 mm in 2.4..4 mm "Dicke der Rückwand"
+  param play = 0.25 mm in 0.15..0.4 mm "Spiel am Rand"
+  param usb_h = 7 mm in 5..8 mm "Flansch der Buchse: Höhe"
+  let half = size / 2
+  let seat_z = 2.4 mm
+  let lid_spots = [[-83.5 mm, -83.5 mm], [83.5 mm, -83.5 mm], [-83.5 mm, 83.5 mm], [83.5 mm, 83.5 mm]]
+  let carrier_spots = [[-85.5 mm, -50 mm], [-85.5 mm, 50 mm], [85.5 mm, -50 mm], [85.5 mm, 50 mm], [-50 mm, -85.5 mm], [50 mm, -85.5 mm], [-50 mm, 85.5 mm], [50 mm, 85.5 mm]]
+
+  // Schale: läuft oben und seitlich schräg zur Wand, unten bleibt sie gerade, damit die Uhr auch stehen kann
+  sketch rim_plan on xy { outline = rect(size, size, corner: 14 mm) }
+  sketch back_plan on xy(rise) { outline = rect(size - 2 * slope, size - slope, center: [0, -slope / 2], corner: 11 mm) }
+  shell_body = loft([rim_plan, back_plan])
+  let in_z = rise - plate_t
+  let in_half = half - slope * in_z / rise - 3.05 mm
+  sketch rim_inside on xy(-0.01 mm) { outline = rect(size - 8 mm, size - 8 mm, corner: 10 mm) }
+  sketch back_inside on xy(in_z) { outline = rect(2 * in_half, in_half + half - 3 mm, center: [0, (in_half - half + 3 mm) / 2], corner: 8 mm) }
+  hollow = cut(loft: [rim_inside, back_inside])
+
+  // Schraubsäulen in den Ecken, Kabelkanal und Niederhalter
+  sketch column_plan on xy { columns = repeat(circle(d: 10 mm), at: lid_spots) }
+  columns = extrude(column_plan, rise)
+  sketch channel_block_plan on xy(4 mm) { block = rect(19.2 mm, 35.6 mm, center: [0, -74.2 mm]) }
+  channel_block = extrude(channel_block_plan, rise - 5 mm)
+  // why: halten Klemmen und Buchse in ihren Taschen, ohne sie zu drücken (0.3 bis 0.5 mm Luft)
+  sketch wago_pad_plan on xy(rise - 6.1 mm) { pads = repeat(rect(12 mm, 5 mm, corner: 1 mm), at: [[50 mm, -3.5 mm], [10 mm, -3.5 mm]]) }
+  wago_pads = extrude(wago_pad_plan, 4 mm)
+  let usb_pad_z = 10 mm + usb_h / 2
+  sketch usb_pad_plan on xy(usb_pad_z) { pad = rect(12 mm, 5 mm, center: [0, -50.2 mm], corner: 1 mm) }
+  usb_pad = extrude(usb_pad_plan, rise - 1.5 mm - usb_pad_z)
+
+  // Alles, was außen übersteht, wieder auf die Schalenform schneiden
+  trimmed = cut(loft: [rim_plan, back_plan], outside: true)
+
+  // Rand, der in die Front greift und den Deckel führt
+  sketch lip_plan on xy(-1.5 mm) {
+    ring_shape = rect(size - 5 mm - 2 * play, size - 5 mm - 2 * play, corner: 11.25 mm) - rect(size - 8.8 mm, size - 8.8 mm, corner: 9.6 mm)
+    outline = ring_shape - repeat(circle(d: 10.4 mm), at: lid_spots) - repeat(circle(d: 9 mm), at: carrier_spots)
+  }
+  lip = extrude(lip_plan, 3 mm)
+
+  // Vier M3x12 von hinten, die Köpfe liegen versenkt in der Schräge
+  sketch screw_plan on xy(-1 mm + 40 mm) { holes = repeat(circle(d: 3.4 mm), at: lid_spots) }
+  screw_holes = cut(screw_plan, depth: 40 mm)
+  sketch head_plan on xy(seat_z + 40 mm) { heads = repeat(circle(d: 6.6 mm), at: lid_spots) }
+  head_room = cut(head_plan, depth: 40 mm)
+
+  // Kanal für den USB-C-Stecker: das Kabel läuft unten oder hinten heraus, die Rückwand bleibt frei
+  sketch channel_plan on xy(5.6 mm + 40 mm) { channel = rect(16 mm, 38 mm, center: [0, -77 mm]) }
+  channel = cut(channel_plan, depth: 40 mm)
+  sketch port_plan on xy(3 mm + rise - 7.2 mm) { port = rect(14.4 mm, 5 mm, center: [0, -57 mm]) }
+  port_window = cut(port_plan, depth: rise - 7.2 mm)
+
+  // Lüftung im Raster der Buchstaben: unten seitlich hinein, oben hinaus. why: in der Schräge bleibt sie auch an der Wand frei
+  sketch vent_plan on xy {
+    upper = repeat(rect(4 mm, 6 mm, corner: 1.5 mm), at: row(from: [-60 mm, 82.5 mm], to: [60 mm, 82.5 mm], count: 13))
+    lower_a = repeat(rect(6 mm, 4 mm, corner: 1.5 mm), at: row(from: [-82.5 mm, -65 mm], to: [-82.5 mm, -25 mm], count: 5))
+    lower_b = repeat(rect(6 mm, 4 mm, corner: 1.5 mm), at: row(from: [82.5 mm, -65 mm], to: [82.5 mm, -25 mm], count: 5))
+  }
+  vents = cut(vent_plan)
+
+  // Zwei Schlüssellöcher für Wandschrauben mit 4 mm Schaft, 100 mm Abstand
+  sketch key_plan on xy(rise) {
+    left_key = circle(d: 9 mm, center: [-50 mm, 48 mm]) + slot(from: [-50 mm, 48 mm], to: [-50 mm, 58 mm], width: 4.6 mm)
+    right_key = circle(d: 9 mm, center: [50 mm, 48 mm]) + slot(from: [50 mm, 48 mm], to: [50 mm, 58 mm], width: 4.6 mm)
+  }
+  keyholes = cut(key_plan, depth: plate_t + 1 mm)
+
+  frame screw_seats = spin(place(origin: [83.5 mm, 83.5 mm, seat_z], z: [0, 0, 1], x: [1, 0, 0]), count: 4, about: z)
+  frame rim = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, rise], z: [0, 0, 1], x: [1, 0, 0])
+  check min_wall >= 1 mm
+}

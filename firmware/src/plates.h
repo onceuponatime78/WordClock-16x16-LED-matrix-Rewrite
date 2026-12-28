@@ -23,6 +23,8 @@ struct Mask {
 struct ExtraWord {
     const char *name;
     const char *words;
+    bool dated = false;  // the calendar adds TODAY or TOMORROW
+    bool boss = false;   // the words of Plate::boss follow
 };
 
 struct Plate {
@@ -36,12 +38,17 @@ struct Plate {
     const char *minutes[4];   // "+ 1 minute" ... "+ 4 minutes"
     const char *wifi;         // status word while there is no connection
     ExtraWord extra[16];
+    const char *today = nullptr, *tomorrow = nullptr;  // if the plate has them
+    bool single = false;       // the phrases share words, so only one at a time can be read
+    const char *boss[3] = {};  // whom the setting `boss` means: BOSS, LADY or LADY BOSS
 };
 
-constexpr int PLATE_COUNT = 12;
+constexpr int PLATE_COUNT = 36;
 extern const Plate plates[PLATE_COUNT];
 
 int extraWordCount(const Plate &plate);
+bool isTemperature(const ExtraWord &word);
+std::string plateJson(const Plate &plate);  // for the page
 
 // Finds the words in the grid. Returns false and sets `missing` if one is not there or ambiguous.
 bool findWords(const Plate &plate, const char *words, Mask &mask, std::string *missing = nullptr);

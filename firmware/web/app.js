@@ -20,7 +20,7 @@ const TEXTS = {
     fun: 'Spaß', funHint: 'Spiele, Bilder, Rätsel, Orakel, Geist und Haustier', tryIt: 'Vorführen: {0}', funOff: 'Schalte zuerst die Anzeige ein.',
     ghost: 'Geisterstunde', ghostNote: 'Um Mitternacht, an Halloween den ganzen Abend zu jeder Stunde', pacman: 'Pac-Man', pacmanNote: 'Frisst zu jeder vollen Stunde die alte Zeit, nicht nachts',
     pet: 'Haustier', petNote: 'Kommt zweimal in der Stunde vorbei. Friert bei Frost, schwitzt bei Hitze und schmollt, wenn drei Tage niemand diese Seite öffnet', tipsy: 'Angetrunken', tipsyNote: 'In den Nächten auf Samstag und Sonntag bis 5 Uhr torkeln die Wörter, wenn sich die Zeit ändert',
-    newYear: 'Silvester', newYearNote: 'Zählt die letzte Minute des Jahres herunter, dann Feuerwerk', skyFx: 'Echtes Wetter', skyNote: 'Regen, Schnee und Gewitter hinter den Wörtern, wenn es draußen so ist. Nachts nur, wenn „Auch nachts“ bei der Animation an ist', skyPlace: 'Dafür braucht die Uhr deinen Ort.', skyTry: ['Regen', 'Schnee', 'Gewitter'],
+    newYear: 'Silvester', newYearNote: 'Zählt die letzte Minute des Jahres herunter, dann Feuerwerk', skyFx: 'Echtes Wetter', skyNote: 'Regen, Schnee und Gewitter hinter den Wörtern, wenn es draußen so ist. Nieselregen zählt nicht. Nachts nur, wenn „Auch nachts“ bei der Animation an ist', skyPlace: 'Dafür braucht die Uhr deinen Ort.', skyTry: ['Regen', 'Schnee', 'Gewitter'],
     spell: 'Geheime Botschaft', spellHint: 'Die Uhr buchstabiert mit ihren eigenen Buchstaben', spellNote: 'Die Buchstaben leuchten nacheinander auf der Frontplatte auf. Wer zusieht, muss mitlesen.', spellMissing: 'Diese Zeichen fehlen auf der Frontplatte und werden ausgelassen: {0}',
     games: 'Spiele', gamesHint: 'Snake, Tetris und Pong, gesteuert vom Telefon', gamesNote: 'Gespielt wird auf der Uhr, gesteuert hier oder mit den Pfeiltasten. Nach einer Minute ohne Taste kommt die Uhrzeit zurück.', pongNote: 'Zu zweit öffnet jeder diese Seite auf seinem Telefon und wählt eine Seite. Fehlt jemand, spielt die Uhr.', sides: ['Links', 'Rechts'], stopGame: 'Beenden', points: 'Punkte: {0}', keys: { left: 'Links', right: 'Rechts', up: 'Hoch', down: 'Runter', turn: 'Drehen', drop: 'Fallen lassen' },
     moody: 'Kommentare', moodyHint: 'Was die Uhr von sich aus sagt', moodyOn: 'Kommentare einschalten', moodyNote: 'Zur eingestellten Zeit läuft der Text über die Uhr. Mehrere Texte, getrennt durch „ / “, wechseln sich zufällig ab.', moodyAdd: 'Kommentar hinzufügen', moodyText: 'Text', moodyTime: 'Uhrzeit', moodyDays: 'Tage', moodyBad: 'Text, Uhrzeit und mindestens ein Tag fehlen noch.', moodyFill: 'Beispiele eintragen', everyDay: 'Jeden Tag',
@@ -33,7 +33,7 @@ const TEXTS = {
     smart: 'Smart Home', smartHint: 'Adressen zum Kopieren', settings: 'Einstellungen', settingsHint: 'Frontplatte, Zeit, WLAN, Passwort',
     wordColor: 'Farbe der Wörter', background: 'Hintergrund', wordBri: 'Helligkeit der Wörter', backBri: 'Helligkeit des Hintergrunds', random: 'Jede Minute eine neue Farbe', randomNote: 'Nur am Tag',
     nightMode: 'Nachts eigene Farben und Helligkeit', dayStart: 'Der Tag beginnt um', dayEnd: 'Die Nacht beginnt um', colorValue: 'Eigene Farbe',
-    fxOn: 'Animation hinter den Wörtern', effect: 'Effekt', running: 'Gerade läuft {0}', search: 'Effekt suchen', noEffect: 'Kein Effekt gefunden', palette: 'Farbpalette', speed: 'Tempo', intensity: 'Stärke', custom: 'Regler {0}', option: 'Option {0}',
+    fxOn: 'Animation hinter den Wörtern', effect: 'Effekt', running: 'Gerade läuft {0}', skies: { rain: 'Regen', snow: 'Schnee', storm: 'Gewitter', sunrise: 'Sonnenaufgang' }, search: 'Effekt suchen', noEffect: 'Kein Effekt gefunden', palette: 'Farbpalette', speed: 'Tempo', intensity: 'Stärke', custom: 'Regler {0}', option: 'Option {0}',
     fxColor: ['Farbe', 'Hintergrund', 'Dritte Farbe'], fxBri: 'Helligkeit der Animation', fxEdge: 'Dunkler Rand um die Wörter', fxNight: 'Auch nachts', fxChange: 'Effekt wechseln', never: 'nie', minutes: '{0} min', adjust: 'Anpassen', behaviour: 'Verhalten',
     showTitle: 'Show', showNote: 'Die Animation für kurze Zeit ohne Wörter.', showLength: 'Dauer', seconds: '{0} s', fxHourly: 'Zu jeder vollen Stunde', notNight: 'Nicht nachts', showNow: 'Show starten', matrix: 'Fläche',
     favorite: 'Favorit', allEffects: 'Alle', favorites: 'Favoriten', noFavorites: 'Noch keine Favoriten. Tippe auf den Stern neben einem Effekt.', favoritesNote: 'Der automatische Wechsel nimmt nur deine Favoriten.', anyNote: 'Der automatische Wechsel nimmt alle Effekte für Flächen. Mit Favoriten wählst du selbst aus.',
@@ -50,9 +50,10 @@ const TEXTS = {
     trash: 'Müllabfuhr', birthday: 'Geburtstag', otherDate: 'Anderer Termin', word: 'Wort', repeat: 'Wiederholung', repeats: { 0: 'Einmal', 1: 'Jede Woche', 2: 'Alle 2 Wochen', 3: 'Alle 3 Wochen', 4: 'Alle 4 Wochen', 12: 'Jedes Jahr' },
     weekday: 'Wochentag', nextDate: 'Nächster Termin', date: 'Datum', lightFrom: 'Leuchtet ab', dayBefore: 'Am Tag davor', sameDay: 'Am selben Tag', lightUntil: 'Bis, am Tag selbst', binColor: 'Farbe, zum Beispiel die der Tonne', remove: 'Löschen', add: 'Hinzufügen', edit: 'Bearbeiten',
     badTimes: 'Das Ende muss nach dem Anfang liegen.', badDate: 'Bitte wähle ein Datum.', full: 'Mehr Termine passen nicht in die Uhr.', notOnPlate: 'Dieses Wort gibt es auf deiner Frontplatte nicht.', next: 'nächster Termin {0}', past: 'vorbei', done: '{0} ist erledigt', reminded: 'Erinnerung',
-    wordsNote: 'Diese Wörter leuchten zusätzlich zur Uhrzeit.', message: 'Nachricht', send: 'Über die Uhr schicken', sent: 'Läuft über die Uhr', textColor: 'Farbe', offNote: 'Die Anzeige ist ausgeschaltet.',
+    wordsNote: 'Diese Wörter leuchten zusätzlich zur Uhrzeit.', singleWord: 'Auf dieser Frontplatte leuchtet immer nur ein Spruch. Der nächste löst ihn ab, ein Termin im Kalender geht vor.', boss: 'Boss oder Lady', bossNote: 'Wer in den Sprüchen gemeint ist', message: 'Nachricht', send: 'Über die Uhr schicken', sent: 'Läuft über die Uhr', textColor: 'Farbe', offNote: 'Die Anzeige ist ausgeschaltet.',
     smartNote: 'Jede Adresse ist ein einfacher Aufruf, zum Beispiel für Home Assistant, Shelly oder einen Kurzbefehl.', copy: 'Kopieren', copied: 'Kopiert', token: 'Schlüssel erneuern', tokenNote: 'Die Adressen enthalten einen geheimen Schlüssel, weil ein Passwort gesetzt ist. Nach dem Erneuern gelten die alten Adressen nicht mehr.', tokenDone: 'Neuer Schlüssel gilt',
     doOn: 'Anzeige ein', doOff: 'Anzeige aus', doBri: 'Helligkeit in Prozent begrenzen', doBriAuto: 'Begrenzung aufheben', doColor: 'Farbe der Wörter und des Hintergrunds', doWord: 'Zusatzwort einschalten', doWordOff: 'Zusatzwort ausschalten', doText: 'Lauftext', doEffect: 'Animation starten', doEffectOff: 'Animation beenden', doShow: 'Show in Sekunden', doTime: 'Uhrzeit in Ziffern', doStatus: 'Zustand als JSON', sampleText: 'Essen ist fertig',
+    ledPin: 'Datenpin der LED-Matrix', ledPinNote: 'Nur ändern, wenn die Matrix an einem anderen Pin angeschlossen ist. Üblich ist GPIO 32.', ledPinAsk: 'Daten an GPIO {0} senden? Ist die Matrix dort nicht angeschlossen, bleibt sie dunkel. Diese Seite geht weiter, du kannst den Pin hier wieder zurückstellen.', ledPinYes: 'Umstellen',
     plate: 'Frontplatte', transition: 'Wenn sich die Zeit ändert', transitions: ['Sofort umschalten', 'Weich überblenden', 'Fallende Buchstaben', 'Auflösen', 'Tippen'], singleMinutes: 'Einzelne Minuten anzeigen', singleNote: 'In der letzten Zeile, zum Beispiel „+ 2 Minuten“', digitalOn: 'Zu jeder halben Stunde große Ziffern', digitalNote: 'Für 15 Sekunden', showIp: 'Nach dem Einschalten die Adresse zeigen',
     time: 'Zeit', zone: 'Zeitzone', otherZone: 'Andere …', zoneText: 'Zeitzone in POSIX-Schreibweise', ntp: 'Zeitserver', page: 'Diese Seite', theme: 'Darstellung', auto: 'Automatisch', dark: 'Dunkel', light: 'Hell', language: 'Sprache',
     wifi: 'WLAN', security: 'Passwort', firmware: 'Firmware', about: 'Über diese Uhr', notSet: 'Nicht gesetzt', isSet: 'Gesetzt', device: 'Gerät', restart: 'Neu starten', restartAsk: 'Die Uhr neu starten?', restarting: 'Die Uhr startet neu', reset: 'Alles zurücksetzen', resetAsk: 'Alle Einstellungen löschen, auch WLAN und Passwort? Die Uhr öffnet danach das WLAN „WordClock“.', cancel: 'Abbrechen',
@@ -80,7 +81,7 @@ const TEXTS = {
     fun: 'Fun', funHint: 'Games, pictures, quiz, magic ball, ghost and pet', tryIt: 'Show: {0}', funOff: 'Switch the display on first.',
     ghost: 'Ghost hour', ghostNote: 'At midnight, and at Halloween every hour of the evening', pacman: 'Pac-Man', pacmanNote: 'Eats the old time at every full hour, not at night',
     pet: 'Pet', petNote: 'Drops in twice an hour. Shivers in frost, sweats in the heat and sulks when nobody opens this page for three days', tipsy: 'Tipsy', tipsyNote: 'In the nights to Saturday and Sunday until 5:00 the words stagger when the time changes',
-    newYear: 'New Year', newYearNote: 'Counts down the last minute of the year, then fireworks', skyFx: 'Real weather', skyNote: 'Rain, snow and thunderstorms behind the words when it is like that outside. At night only if “At night too” is on for the animation', skyPlace: 'The clock needs your place for this.', skyTry: ['Rain', 'Snow', 'Storm'],
+    newYear: 'New Year', newYearNote: 'Counts down the last minute of the year, then fireworks', skyFx: 'Real weather', skyNote: 'Rain, snow and thunderstorms behind the words when it is like that outside. Drizzle does not count. At night only if “At night too” is on for the animation', skyPlace: 'The clock needs your place for this.', skyTry: ['Rain', 'Snow', 'Storm'],
     spell: 'Secret message', spellHint: 'The clock spells with its own letters', spellNote: 'The letters light up one after the other on the front plate. Whoever is watching has to read along.', spellMissing: 'These characters are not on the front plate and are left out: {0}',
     games: 'Games', gamesHint: 'Snake, Tetris and Pong, controlled by phone', gamesNote: 'The game is on the clock, the controls are here or on the arrow keys. After a minute without a key the time comes back.', pongNote: 'For two players, each opens this page on a phone and chooses a side. The clock plays for whoever is missing.', sides: ['Left', 'Right'], stopGame: 'End the game', points: 'Points: {0}', keys: { left: 'Left', right: 'Right', up: 'Up', down: 'Down', turn: 'Turn', drop: 'Drop' },
     moody: 'Comments', moodyHint: 'What the clock says by itself', moodyOn: 'Switch comments on', moodyNote: 'The text scrolls over the clock at the chosen time. Several texts, separated by “ / ”, take turns at random.', moodyAdd: 'Add a comment', moodyText: 'Text', moodyTime: 'Time', moodyDays: 'Days', moodyBad: 'It needs a text, a time and at least one day.', moodyFill: 'Fill in examples', everyDay: 'Every day',
@@ -93,7 +94,7 @@ const TEXTS = {
     smart: 'Smart home', smartHint: 'Addresses to copy', settings: 'Settings', settingsHint: 'Front plate, time, WiFi, password',
     wordColor: 'Colour of the words', background: 'Background', wordBri: 'Brightness of the words', backBri: 'Brightness of the background', random: 'A new colour every minute', randomNote: 'During the day only',
     nightMode: 'Separate colours and brightness at night', dayStart: 'Day starts at', dayEnd: 'Night starts at', colorValue: 'Own colour',
-    fxOn: 'Animation behind the words', effect: 'Effect', running: 'Now playing: {0}', search: 'Find an effect', noEffect: 'No effect found', palette: 'Colour palette', speed: 'Speed', intensity: 'Intensity', custom: 'Control {0}', option: 'Option {0}',
+    fxOn: 'Animation behind the words', effect: 'Effect', running: 'Now playing: {0}', skies: { rain: 'Rain', snow: 'Snow', storm: 'Thunderstorm', sunrise: 'Sunrise' }, search: 'Find an effect', noEffect: 'No effect found', palette: 'Colour palette', speed: 'Speed', intensity: 'Intensity', custom: 'Control {0}', option: 'Option {0}',
     fxColor: ['Colour', 'Background', 'Third colour'], fxBri: 'Brightness of the animation', fxEdge: 'Dark edge around the words', fxNight: 'At night too', fxChange: 'Change the effect', never: 'never', minutes: '{0} min', adjust: 'Adjust', behaviour: 'Behaviour',
     showTitle: 'Show', showNote: 'The animation without words for a short time.', showLength: 'Length', seconds: '{0} s', fxHourly: 'At every full hour', notNight: 'Not at night', showNow: 'Start the show', matrix: 'matrix',
     favorite: 'Favourite', allEffects: 'All', favorites: 'Favourites', noFavorites: 'No favourites yet. Tap the star next to an effect.', favoritesNote: 'The automatic change uses only your favourites.', anyNote: 'The automatic change uses all effects made for a matrix. Mark favourites to choose yourself.',
@@ -110,9 +111,10 @@ const TEXTS = {
     trash: 'Trash day', birthday: 'Birthday', otherDate: 'Other date', word: 'Word', repeat: 'Repeat', repeats: { 0: 'Once', 1: 'Every week', 2: 'Every 2 weeks', 3: 'Every 3 weeks', 4: 'Every 4 weeks', 12: 'Every year' },
     weekday: 'Weekday', nextDate: 'Next date', date: 'Date', lightFrom: 'Lights up from', dayBefore: 'The day before', sameDay: 'The same day', lightUntil: 'Until, on the day itself', binColor: 'Colour, for example that of the bin', remove: 'Delete', add: 'Add', edit: 'Edit',
     badTimes: 'The end has to be after the beginning.', badDate: 'Please choose a date.', full: 'The clock has no room for more dates.', notOnPlate: 'Your front plate does not have this word.', next: 'next on {0}', past: 'over', done: '{0} is done', reminded: 'Reminder',
-    wordsNote: 'These words light up in addition to the time.', message: 'Message', send: 'Send across the clock', sent: 'On its way across the clock', textColor: 'Colour', offNote: 'The display is switched off.',
+    wordsNote: 'These words light up in addition to the time.', singleWord: 'On this front plate only one phrase lights up at a time. The next one replaces it, a date of the calendar goes first.', boss: 'Boss or lady', bossNote: 'Who is meant in the phrases', message: 'Message', send: 'Send across the clock', sent: 'On its way across the clock', textColor: 'Colour', offNote: 'The display is switched off.',
     smartNote: 'Each address is a plain request, for example for Home Assistant, Shelly or a shortcut.', copy: 'Copy', copied: 'Copied', token: 'Renew the key', tokenNote: 'The addresses contain a secret key because a password is set. After renewing it the old addresses stop working.', tokenDone: 'The new key is valid',
     doOn: 'Display on', doOff: 'Display off', doBri: 'Limit the brightness in percent', doBriAuto: 'Remove the limit', doColor: 'Colour of the words and the background', doWord: 'Extra word on', doWordOff: 'Extra word off', doText: 'Scrolling text', doEffect: 'Start an animation', doEffectOff: 'End the animation', doShow: 'Show, in seconds', doTime: 'Time in digits', doStatus: 'Status as JSON', sampleText: 'Dinner is ready',
+    ledPin: 'Data pin of the LED matrix', ledPinNote: 'Change this only if the matrix is connected to another pin. The usual one is GPIO 32.', ledPinAsk: 'Send the data to GPIO {0}? If the matrix is not connected there, it stays dark. This page goes on working, so you can change the pin back here.', ledPinYes: 'Change',
     plate: 'Front plate', transition: 'When the time changes', transitions: ['Switch at once', 'Fade', 'Falling letters', 'Dissolve', 'Typing'], singleMinutes: 'Show single minutes', singleNote: 'In the last row, for example “+ 2 minutes”', digitalOn: 'Large digits every half hour', digitalNote: 'For 15 seconds', showIp: 'Show the address after switching on',
     time: 'Time', zone: 'Time zone', otherZone: 'Other …', zoneText: 'Time zone in POSIX notation', ntp: 'Time server', page: 'This page', theme: 'Appearance', auto: 'Automatic', dark: 'Dark', light: 'Light', language: 'Language',
     wifi: 'WiFi', security: 'Password', firmware: 'Firmware', about: 'About this clock', notSet: 'Not set', isSet: 'Set', device: 'Device', restart: 'Restart', restartAsk: 'Restart the clock?', restarting: 'The clock is restarting', reset: 'Reset everything', resetAsk: 'Delete all settings, WiFi and password included? The clock then opens the WiFi “WordClock”.', cancel: 'Cancel',
@@ -548,13 +550,16 @@ const facts = pairs => {
 
 const plate = () => plates[state.settings.plate];
 const wordOn = i => (state.settings.words >> i & 1) === 1;
-const switchWord = i => set({ words: state.settings.words ^ 1 << i });
+const switchWord = i => set({ words: (plate().single ? state.settings.words & 1 << i : state.settings.words) ^ 1 << i });
+const BOSSES = ['BOSS', 'LADY', 'LADY BOSS'];
+const wordsKey = () => plate().id + state.settings.boss;
+const wordName = word => plate().boss ? word.replace(/\bBOSS\b/, BOSSES[state.settings.boss]) : word;
 const reminded = i => (state.status.reminded >> i & 1) === 1;
 // A word that the calendar has switched on: the tap means "done".
 async function tapWord(i) {
   if (!reminded(i)) return switchWord(i);
   if (wordOn(i)) switchWord(i);
-  if (await post('/api/dismiss', { word: i })) toast(t('done', plate().words[i]));
+  if (await post('/api/dismiss', { word: i })) toast(t('done', wordName(plate().words[i])));
 }
 
 /* Dates of the calendar, stored as text: see src/reminders.h */
@@ -622,7 +627,7 @@ const HINTS = {
   mqtt: () => t('mqttStates')[state.status.mqtt],
   calendar: () => { const count = reminders().length; return count ? t('entries')[count === 1 ? 0 : 1].replace('{0}', count) : t('calendarHint'); },
   words: () => { const on = plate().words.filter((_, i) => wordOn(i)).length; return on ? t('wordsOn', on) : t('noWords'); },
-  animation: () => state.settings.fx ? (effectName(state.status.effect) || t('on')) : t('animationHint'),
+  animation: () => state.status.sky ? t('skies')[state.status.sky] : state.settings.fx ? (effectName(state.status.effect) || t('on')) : t('animationHint'),
   wifi: networkText,
   security: () => t(state.status.hasPassword ? 'isSet' : 'notSet'),
   firmware: () => state.status.newer ? t('updateNew', state.status.latest) : `${t('version')} ${state.status.version}`,
@@ -645,9 +650,9 @@ function homePage() {
   const current = () => state.status.night ? 'wordNightBri' : 'wordDayBri';
   const words = h('div', { class: 'words' });
   live(words, () => {
-    if (words.plate !== plate()) {
-      words.plate = plate();
-      words.replaceChildren(...plate().words.map((word, i) => h('button', { type: 'button', onclick: () => tapWord(i) }, word)));
+    if (words.known !== wordsKey()) {
+      words.known = wordsKey();
+      words.replaceChildren(...plate().words.map((word, i) => h('button', { type: 'button', onclick: () => tapWord(i) }, wordName(word))));
     }
     [...words.children].forEach((element, i) => {
       const reminder = reminded(i) && reminders().find(entry => entry.word === plate().words[i] && isDue(entry));
@@ -761,8 +766,9 @@ function animationPage() {
   const search = h('input', { class: 'input', type: 'search', placeholder: t('search'), 'aria-label': t('search'), oninput: filter });
   const running = h('p', { class: 'note', 'aria-live': 'polite' });
   live(running, () => {
-    running.hidden = !effects || state.status.effect === state.settings.fxId || !state.settings.fxChange;
-    running.textContent = t('running', effectName(state.status.effect));
+    const { sky } = state.status;
+    running.hidden = sky ? false : !effects || state.status.effect === state.settings.fxId || !state.settings.fxChange;
+    running.textContent = t('running', sky ? t('skies')[sky] : effectName(state.status.effect));
   });
 
   let onlyFavorites = false;
@@ -828,9 +834,9 @@ function wordsPage() {
   const list = h('div', { class: 'rows' });
   let shown;
   live(list, () => {
-    if (shown === plate()) return;
-    shown = plate();
-    list.replaceChildren(...shown.words.map((word, i) => {
+    if (shown === wordsKey()) return;
+    shown = wordsKey();
+    list.replaceChildren(...plate().words.map(wordName).map((word, i) => {
       const input = h('input', { type: 'checkbox', class: 'switch', role: 'switch', 'aria-label': word, onchange: () => switchWord(i) });
       const own = live(input, () => { input.checked = wordOn(i); });
       input.checked = wordOn(i);
@@ -839,7 +845,11 @@ function wordsPage() {
       return h('div', { class: 'row' }, h('span', { class: 'letters' }, word), color, own);
     }));
   });
-  return [note(t('wordsNote')), list];
+  const boss = h('div', { class: 'group' }, segments(BOSSES.map((name, i) => [i, name]), () => state.settings.boss, value => set({ boss: value }), t('boss')), note(t('bossNote')));
+  live(boss, () => { boss.hidden = !plate().boss; });
+  const single = note(t('singleWord'));
+  live(single, () => { single.hidden = !plate().single; });
+  return [note(t('wordsNote')), single, boss, list];
 }
 
 const BINS = ['#ffd400', '#2f7bff', '#2fd05a', '#c8692c', '#ff3b30', '#ffffff'];
@@ -856,7 +866,7 @@ function calendarPage() {
       swatch.style.setProperty('--c', entry.color);
       const when = day === null ? t('past') : t('next', showDate(day, { weekday: 'long', day: 'numeric', month: 'long' }));
       return h('button', { type: 'button', class: 'row entry', 'aria-label': `${t('edit')}: ${entry.word}`, onclick: () => open(entry, i) }, swatch,
-        h('span', {}, h('span', { class: 'letters' }, entry.word), h('small', {}, plate().words.includes(entry.word) ? `${t('repeats')[entry.every]}, ${when}` : t('notOnPlate'))), icon('next'));
+        h('span', {}, h('span', { class: 'letters' }, wordName(entry.word)), h('small', {}, plate().words.includes(entry.word) ? `${t('repeats')[entry.every]}, ${when}` : t('notOnPlate'))), icon('next'));
     }));
     list.hidden = !list.children.length;
   });
@@ -877,7 +887,7 @@ function calendarPage() {
       return element;
     };
     const words = plate().words.includes(entry.word) ? plate().words : [entry.word, ...plate().words];
-    const word = options(words.map(name => [name, name]), entry.word);
+    const word = options(words.map(name => [name, wordName(name)]), entry.word);
     const every = options(Object.entries(t('repeats')), entry.every, () => arrange());
     // 5 January 1970 was a Monday.
     const weekday = options([4, 5, 6, 7, 8, 9, 10].map(day => [day % 7, showDate(day, { weekday: 'long' })]), dayOf(entry.date) % 7);
@@ -929,7 +939,7 @@ function calendarPage() {
   return [
     note(t('calendarNote')), list,
     h('div', { class: 'actions' },
-      button(t('trash'), () => add({ word: find(/MÜLL|GARBAGE|BASURA|POUBELLE|SPAZZATURA|RIFIUTI|AFVAL|VUILNIS|SOPOR|SOPHÄMTNING|ŚMIECI/), every: 1, from: -360, to: 540, color: BINS[0] })),
+      button(t('trash'), () => add({ word: find(/MÜLL|GARBAGE|\bBIN$|BASURA|POUBELLE|SPAZZATURA|RIFIUTI|AFVAL|VUILNIS|SOPOR|SOPHÄMTNING|ŚMIECI/), every: 1, from: -360, to: 540, color: BINS[0] })),
       button(t('birthday'), () => add({ word: find(/GEBURTSTAG|BIRTHDAY|CUMPLEAÑOS|ANNIVERSAIRE|COMPLEANNO|VERJAARDAG|FÖDELSEDAG|URODZINY/), every: 12, color: '#ff6fa8' })),
       button(t('otherDate'), () => add({}))),
     form,
@@ -1249,6 +1259,9 @@ function smartPage() {
   return [linkList(['signals']), note(t('smartNote')), secret, list];
 }
 
+// Same list as in settings.cpp
+const LED_PINS = [2, 4, 5, 13, 14, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33];
+
 function settingsPage() {
   const zone = savedText('tz', t('zoneText'));
   let free = false;
@@ -1264,7 +1277,8 @@ function settingsPage() {
     group(t('page'), segments([['auto', t('auto')], ['dark', t('dark')], ['light', t('light')]], () => stored.get('theme') || 'auto', value => { stored.set('theme', value); applyTheme(); sync(); }, t('theme')),
       segments([['de', 'Deutsch'], ['en', 'English']], () => language, value => { language = value; stored.set('language', value); route(); }, t('language'))),
     group(t('backup'), note(t('backupNote')), h('div', { class: 'actions' }, button(t('backupSave'), saveBackup), button(t('backupLoad'), loadBackup))),
-    group(t('device'), h('div', { class: 'actions' },
+    group(t('device'), h('label', { class: 'field' }, t('ledPin'), select(LED_PINS.map(pin => [pin, `GPIO ${pin}`]), () => state.settings.ledPin,
+      async value => { if (await ask(t('ledPinAsk', value), t('ledPinYes'))) set({ ledPin: +value }); else sync(); }, t('ledPin'))), note(t('ledPinNote')), h('div', { class: 'actions' },
       button(t('restart'), async () => { if (await ask(t('restartAsk'), t('restart')) && await post('/api/restart')) toast(t('restarting')); }),
       button(t('reset'), async () => { if (await ask(t('resetAsk'), t('reset')) && await post('/api/reset')) toast(t('restarting')); }, 'danger'))),
   ];

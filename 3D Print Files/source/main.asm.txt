@@ -1,0 +1,41 @@
+partdown 3
+assembly "Wortuhr 16x16" {
+  param depth = 36 mm in 33..42 mm "Gesamttiefe"
+  param foil = 0.6 mm in 0.2..1.2 mm "Dicke der Matrix-Folie (nachmessen)"
+  param sprache: count = 1 in 1..8 "Sprache: 1 = English, 2 = Deutsch, 3 = Español, 4 = Français, 5 = Italiano, 6 = Nederlands, 7 = Svenska, 8 = Polski"
+  param layout: count = 1 in 1..3 "Wortfeld: 1 = Full Front, 2 = Bottom Half Clock, 3 = Office"
+
+  use front = part("front.part", sprache: sprache, layout: layout, post_rise: foil - 0.12 mm)
+  use sichtschicht = part("sichtschicht.part", size: front.size, skin: front.skin, strich: front.strich, sprache: front.sprache, layout: front.layout)
+  use matrix = part("matrix.part", foil: foil)
+  use usb_c = part("usb_c.part")
+  use traeger = part("traeger.part", usb_l: usb_c.flange_l, usb_h: usb_c.flange_h, usb_t: usb_c.flange_t, usb_body: usb_c.body_w)
+  use deckel = part("deckel.part", rise: depth - front.front_h, size: front.size, usb_h: usb_c.flange_h)
+  use esp32 = part("esp32.part")
+  use wago = part("wago.part", copies: 2)
+  use wago_2 = part("wago_2.part")
+  use fuss = part("fuss.part", depth: depth)
+  use schraube_traeger = part("schraube.part", copies: 8, length: 10 mm)
+  use schraube_deckel = part("schraube.part", copies: 4, length: 12 mm)
+  use kabelbinder = part("kabelbinder.part", copies: 2)
+
+  // Die Uhr steht im Fuß oder hängt ohne ihn an der Wand; Träger und Deckel lassen sich gerade nach hinten abziehen
+  joint stand = fixed(world, fuss.ground, same_way: true)
+  joint in_der_nut = fixed(fuss.seat, front.stand, same_way: true)
+  joint sicht_auf_front = fixed(front.face, sichtschicht.face, same_way: true)
+  joint matrix_auf_front = fixed(front.rib_top, matrix.underside, same_way: true)
+  joint traeger_abziehen = prismatic(matrix.top, traeger.underside, limit: 0..60 mm, at: 0 mm, same_way: true)
+  joint deckel_abziehen = prismatic(front.lid_seat, deckel.rim, limit: 0..120 mm, at: 0 mm, same_way: true)
+  joint esp32_auf_traeger = fixed(traeger.esp_seat, esp32.seat, same_way: true)
+  joint buchse = fixed(traeger.usb_seat, usb_c.seat, same_way: true)
+  joint klemme_a = fixed(traeger.wago_a, wago[0].seat, same_way: true)
+  joint klemme_b = fixed(traeger.wago_b, wago[1].seat, same_way: true)
+  joint klemme_daten = fixed(traeger.wago_data, wago_2.seat, same_way: true)
+  joint traegerschrauben = fixed(traeger.tab_seats, schraube_traeger.seat, same_way: true)
+  joint deckelschrauben = fixed(deckel.screw_seats, schraube_deckel.seat, same_way: true)
+  joint binder_a = fixed(traeger.tie_a, kabelbinder[0].seat, same_way: true)
+  joint binder_b = fixed(traeger.tie_b, kabelbinder[1].seat, same_way: true)
+
+  fit gewinde_traeger = threaded(schraube_traeger, front)
+  fit gewinde_deckel = threaded(schraube_deckel, front)
+}

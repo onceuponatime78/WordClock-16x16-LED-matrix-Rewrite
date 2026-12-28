@@ -14,6 +14,8 @@ constexpr int MAX_BRIGHTNESS = 50;  // of 255, in every mode. 256 white LEDs at 
 // How the words change with the time
 enum class Transition : uint8_t { None, Fade, Fall, Dissolve, Type, Last = Type, Pacman };  // Pacman only at the full hour
 
+constexpr int LED_PIN = 32;  // unless the settings say something else
+
 struct Settings {
     uint8_t plate;
     bool on, minutes;
@@ -30,6 +32,7 @@ struct Settings {
 
     uint16_t words;  // extra words of the plate, one bit each
     uint32_t wordColor[16];
+    uint8_t boss;  // see Plate::boss
     char reminders[640];  // see reminders.h
 
     bool fx;
@@ -77,6 +80,7 @@ struct Settings {
 
     char ntp[64], tz[64];
     bool offline;  // own access point instead of a router
+    uint8_t ledPin;  // GPIO of the data line, see LED_PINS
 
     bool mqtt;
     char mqttHost[64], mqttUser[65], mqttPassword[65];

@@ -71,32 +71,23 @@ void sendPage(Request *request) {
     request->send(response);
 }
 
-// Creates the list piece by piece, because it is too long for one block of memory.
-void sendEffects(Request *request) {
+// Creates a list piece by piece, because it is too long for one block of memory. `make` writes piece number n and returns false behind the last one.
+void sendPieces(Request *request, bool (*make)(int, std::string &)) {
     struct State {
-        int next = -1;
+        int next = 0;
         size_t sent = 0;
-        std::string piece = "{\"effects\":[";
-        bool first = true;
+        std::string piece;
     };
     auto state = std::make_shared<State>();
-    auto *response = request->beginChunkedResponse("application/json", [state](uint8_t *to, size_t room, size_t) -> size_t {
+    auto *response = request->beginChunkedResponse("application/json", [state, make](uint8_t *to, size_t room, size_t) -> size_t {
         size_t filled = 0;
         try {
-            const int count = WledFx::effectCount();
             while (filled < room) {
                 if (state->sent == state->piece.size()) {
-                    if (++state->next > count) break;
                     state->sent = 0;
                     state->piece.clear();
-                    if (state->next == count) {
-                        state->piece = "],\"palettes\":";
-                        state->piece += WledFx::paletteNames();
-                        state->piece += '}';
-                    } else if (const char *info = WledFx::info(state->next)) {
-                        state->piece = (state->first ? "[" : ",[") + std::to_string(state->next) + "," + jsonString(info) + "]";
-                        state->first = false;
-                    }
+                    if (!make(state->next, state->piece)) break;
+                    state->next++;
                     continue;
                 }
                 const size_t copied = state->piece.copy(reinterpret_cast<char *>(to) + filled, room - filled, state->sent);
@@ -112,17 +103,28 @@ void sendEffects(Request *request) {
     request->send(response);
 }
 
+void sendEffects(Request *request) {
+    sendPieces(request, [](int number, std::string &piece) {
+        const int count = WledFx::effectCount();
+        if (number > count) return false;
+        if (number == 0) piece = "{\"effects\":[";
+        if (number == count) {
+            piece += "],\"palettes\":";
+            piece += WledFx::paletteNames();
+            piece += '}';
+        } else if (const char *info = WledFx::info(number)) {
+            piece += (number ? ",[" : "[") + std::to_string(number) + "," + jsonString(info) + "]";
+        }
+        return true;
+    });
+}
+
 void sendPlates(Request *request) {
-    std::string text = "[";
-    for (const Plate &plate : plates) {
-        std::string grid, words;
-        for (int i = 0; i < plate.letterRows; i++) grid += (i ? "," : "") + jsonString(plate.grid[i]);
-        for (int i = 0; i < extraWordCount(plate); i++) words += (i ? "," : "") + jsonString(plate.extra[i].name);
-        Json json;
-        json.add("id", plate.id).add("name", plate.name).raw("grid", "[" + grid + "]").raw("words", "[" + words + "]");
-        text += (text.size() > 1 ? "," : "") + json.str();
-    }
-    send(request, 200, "application/json", text + "]");
+    sendPieces(request, [](int number, std::string &piece) {
+        if (number >= PLATE_COUNT) return false;
+        piece = (number ? "," : "[") + plateJson(plates[number]) + (number == PLATE_COUNT - 1 ? "]" : "");
+        return true;
+    });
 }
 
 // Revision (4 bytes, little endian), flags (1 = moving), 3 bytes unused, 256 x RGB
@@ -160,7 +162,7 @@ void sendCrashReport(Request *request) {
 void addStatus(Json &json, const Report &report, const Settings &settings) {
     size_t crashAddress;
     json.add("version", VERSION).add("time", report.time).add("timeValid", report.timeValid).add("sentence", report.sentence);
-    json.add("night", report.night).add("effect", report.effect).add("limit", report.brightnessLimit).add("reminded", report.reminded);
+    json.add("night", report.night).add("effect", report.effect).add("sky", report.sky).add("limit", report.brightnessLimit).add("reminded", report.reminded);
     json.add("timer", report.timer).add("alarm", report.alarm).add("dayStart", report.day.start).add("dayEnd", report.day.end);
     json.raw("temperature", report.temperature).add("weather", report.weather).add("game", report.game).add("score", report.score);
     json.add("waking", report.waking).add("solar", report.energy.solar).add("battery", report.energy.battery).add("car", report.energy.car);

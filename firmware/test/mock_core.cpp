@@ -79,15 +79,8 @@ static std::string effectsJson() {
 
 static std::string platesJson() {
     std::string text;
-    for (const Plate &plate : plates) {
-        std::string grid, words;
-        for (int i = 0; i < plate.letterRows; i++) grid += (i ? "," : "") + jsonString(plate.grid[i]);
-        for (int i = 0; i < extraWordCount(plate); i++) words += (i ? "," : "") + jsonString(plate.extra[i].name);
-        Json json;
-        json.add("id", plate.id).add("name", plate.name).raw("grid", "[" + grid + "]").raw("words", "[" + words + "]");
-        text += (text.empty() ? "" : ",") + json.str();
-    }
-    return "[" + text + "]";
+    for (const Plate &plate : plates) text += (text.empty() ? "[" : ",") + plateJson(plate);
+    return text + "]";
 }
 
 static std::string answer(const std::string &line) {
@@ -127,6 +120,8 @@ static std::string answer(const std::string &line) {
     } else if (command == "temperature") {
         if (rest.empty()) renderer.showTemperature();
         else renderer.setTemperature(rest != "none", atof(rest.c_str()));
+    } else if (command == "tomorrow") {
+        renderer.setTomorrow(atoi(rest.c_str()), 9.1f);
     } else if (command == "act") {
         const Act act = actByName(rest);
         if (act == Act::None && rest != "off") out << "wrong value: name";
@@ -188,6 +183,8 @@ static std::string answer(const std::string &line) {
         out << (renderer.currentGame().running() ? renderer.currentGame().name() : "-") << ' ' << (score.empty() ? "-" : score) << ' ';
         const Energy &energy = renderer.currentEnergy();
         out << renderer.wakes() << ' ' << energy.solar << ' ' << energy.battery << ' ' << energy.car << ' ';
+        const char *sky = skyName(renderer.skyBehind());
+        out << (*sky ? sky : "-") << ' ';
         for (int i = 0; i < Renderer::PIXELS; i++) out << colorText(uint32_t(renderer.frame()[i].r) << 16 | renderer.frame()[i].g << 8 | renderer.frame()[i].b).substr(1);
         out << ' ' << renderer.sentence();
     }

@@ -13,7 +13,7 @@ namespace {
 
 constexpr uint32_t PERIOD_MS = 15 * 60000, RETRY_MS = 2 * 60000, MAX_AGE_MS = 2 * 3600000;
 constexpr int TIMEOUT_MS = 10000;
-constexpr size_t MAX_ANSWER = 2047;  // the real one has about 880 bytes
+constexpr size_t MAX_ANSWER = 2047;  // the real one has about 1100 bytes
 
 enum class Request : uint8_t { None, Running, Good, Failed };
 
@@ -21,7 +21,8 @@ enum class Request : uint8_t { None, Running, Good, Failed };
 std::atomic<Request> request{Request::None};
 std::string url;
 float answer = 0;
-int answerCode = 0, answerRain = -1;
+int answerCode = 0, answerRain = -1, answerTomorrow = -1;
+float answerHighest = 0;
 
 bool fetch() {
     esp_http_client_config_t config{};
@@ -37,6 +38,7 @@ bool fetch() {
     esp_http_client_cleanup(client);
     if (length <= 0) return false;
     text.resize(length);
+    if (!parseTomorrow(text, answerHighest, answerTomorrow)) answerTomorrow = -1;
     return parseWeather(text, answer, answerCode, answerRain);
 }
 
@@ -74,6 +76,8 @@ Weather updateWeather(const Settings &settings, bool online, uint32_t now) {
                 weather.celsius = answer;
                 weather.code = answerCode;
                 weather.rain = answerRain;
+                weather.tomorrow = answerTomorrow;
+                weather.tomorrowCelsius = answerHighest;
                 goodAt = now;
             }
         }

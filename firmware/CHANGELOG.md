@@ -4,6 +4,31 @@ This firmware has its own version numbers. They have nothing to do with the V1 t
 The last number stands for corrections, the middle one for new functions, the first one for changes after which the
 clock has to be set up again.
 
+## 1.13.0
+
+- The data pin of the LED matrix can be chosen under *Settings → Device*, for clocks with other wiring. It stays GPIO 32 unless you change it
+
+## 1.12.1
+
+- *Real weather* no longer shows rain for drizzle, which the weather service often reports while it is dry
+- While rain, snow, a thunderstorm or the sunrise hides the animation, the page and Home Assistant say so, for example "Sky: rain"
+
+## 1.12.0
+
+- Two more kinds of front plates of this project, with the time spread over the whole plate: "Full Front" has the words of Bottom Half Clock,
+  "Office" phrases for the office door: READY FOR TALK, DO NOT DISTURB, COFFEE TIME, BLAME THE WIFI, MEETING BINGO and more
+- On the office plate one phrase lights up at a time, and *Words* has a choice whether the phrases mean the BOSS, the LADY or the LADY BOSS
+- Bottom Half Clock, Full Front and Office in all eight languages: English, German, Spanish, French, Italian, Dutch, Swedish and Polish.
+  Not every phrase found room in Spanish, French, Italian and Polish
+- The outside temperature uses the largest gap between the lit words on these plates
+
+## 1.11.0
+
+- New front plate "Bottom Half Clock English", this project's own, with the time in the lower half and everything else above it: PAPER BIN, BIO BIN, PLASTIC BIN, TRASH, MAIL, LAUNDRY READY, CAR READY, WINDOW OPEN, GOOD NIGHT and more.
+  Trash days, birthdays and holidays of the calendar light up with TODAY or TOMORROW
+- On this plate the outside temperature has two parts: TODAY TEMPERATURE is the one of now, TOMORROW TEMPERATURE the highest one of tomorrow
+- More reserve for sending the picture to the LEDs, against single wrong colours that flash up
+
 ## 1.10.1
 
 - The picture of the car is more angular, the way children draw it, and easier to recognise

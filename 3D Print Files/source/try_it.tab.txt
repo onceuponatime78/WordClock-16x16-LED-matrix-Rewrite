@@ -1,0 +1,533 @@
+{
+ "title": "Try it",
+ "show": "world",
+ "format": "4.160",
+ "physics": 8,
+ "result": "illustrated",
+ "place": "workbench",
+ "design": {
+  "fixed": true
+ },
+ "camera": {
+  "from": [
+   "145 deg",
+   "12 deg"
+  ],
+  "at": [
+   0,
+   "70 mm",
+   "96 mm"
+  ],
+  "span": "480 mm"
+ },
+ "scenes": [
+  {
+   "title": "Öffnen und schließen",
+   "duration": "14 s",
+   "expect": [
+    "design stays upright"
+   ],
+   "steps": [
+    {
+     "t": "0.8 s",
+     "for": "1.6 s",
+     "change": "deckel",
+     "shift": [
+      0,
+      0,
+      "170 mm"
+     ],
+     "button": "Deckel abnehmen"
+    },
+    {
+     "t": "0.8 s",
+     "for": "0.4 s",
+     "change": "fuss",
+     "opacity": 0
+    },
+    {
+     "t": "0.8 s",
+     "for": "1.6 s",
+     "change": "schraube_deckel[0]",
+     "shift": [
+      0,
+      0,
+      "170 mm"
+     ]
+    },
+    {
+     "t": "0.8 s",
+     "for": "1.6 s",
+     "change": "schraube_deckel[1]",
+     "shift": [
+      0,
+      0,
+      "170 mm"
+     ]
+    },
+    {
+     "t": "0.8 s",
+     "for": "1.6 s",
+     "change": "schraube_deckel[2]",
+     "shift": [
+      0,
+      0,
+      "170 mm"
+     ]
+    },
+    {
+     "t": "0.8 s",
+     "for": "1.6 s",
+     "change": "schraube_deckel[3]",
+     "shift": [
+      0,
+      0,
+      "170 mm"
+     ]
+    },
+    {
+     "t": "3 s",
+     "for": "1.6 s",
+     "change": "traeger",
+     "shift": [
+      0,
+      0,
+      "85 mm"
+     ],
+     "button": "Träger lösen"
+    },
+    {
+     "t": "3 s",
+     "for": "1.6 s",
+     "change": "esp32",
+     "shift": [
+      0,
+      0,
+      "85 mm"
+     ]
+    },
+    {
+     "t": "3 s",
+     "for": "1.6 s",
+     "change": "usb_c",
+     "shift": [
+      0,
+      0,
+      "85 mm"
+     ]
+    },
+    {
+     "t": "3 s",
+     "for": "1.6 s",
+     "change": "wago[0]",
+     "shift": [
+      0,
+      0,
+      "85 mm"
+     ]
+    },
+    {
+     "t": "3 s",
+     "for": "1.6 s",
+     "change": "wago[1]",
+     "shift": [
+      0,
+      0,
+      "85 mm"
+     ]
+    },
+    {
+     "t": "3 s",
+     "for": "1.6 s",
+     "change": "wago_2",
+     "shift": [
+      0,
+      0,
+      "85 mm"
+     ]
+    },
+    {
+     "t": "3 s",
+     "for": "1.6 s",
+     "change": "kabelbinder[0]",
+     "shift": [
+      0,
+      0,
+      "85 mm"
+     ]
+    },
+    {
+     "t": "3 s",
+     "for": "1.6 s",
+     "change": "kabelbinder[1]",
+     "shift": [
+      0,
+      0,
+      "85 mm"
+     ]
+    },
+    {
+     "t": "3 s",
+     "for": "1.6 s",
+     "change": "schraube_traeger[0]",
+     "shift": [
+      0,
+      0,
+      "85 mm"
+     ]
+    },
+    {
+     "t": "3 s",
+     "for": "1.6 s",
+     "change": "schraube_traeger[1]",
+     "shift": [
+      0,
+      0,
+      "85 mm"
+     ]
+    },
+    {
+     "t": "3 s",
+     "for": "1.6 s",
+     "change": "schraube_traeger[2]",
+     "shift": [
+      0,
+      0,
+      "85 mm"
+     ]
+    },
+    {
+     "t": "3 s",
+     "for": "1.6 s",
+     "change": "schraube_traeger[3]",
+     "shift": [
+      0,
+      0,
+      "85 mm"
+     ]
+    },
+    {
+     "t": "3 s",
+     "for": "1.6 s",
+     "change": "schraube_traeger[4]",
+     "shift": [
+      0,
+      0,
+      "85 mm"
+     ]
+    },
+    {
+     "t": "3 s",
+     "for": "1.6 s",
+     "change": "schraube_traeger[5]",
+     "shift": [
+      0,
+      0,
+      "85 mm"
+     ]
+    },
+    {
+     "t": "3 s",
+     "for": "1.6 s",
+     "change": "schraube_traeger[6]",
+     "shift": [
+      0,
+      0,
+      "85 mm"
+     ]
+    },
+    {
+     "t": "3 s",
+     "for": "1.6 s",
+     "change": "schraube_traeger[7]",
+     "shift": [
+      0,
+      0,
+      "85 mm"
+     ]
+    },
+    {
+     "t": "5 s",
+     "for": "1.6 s",
+     "change": "matrix",
+     "shift": [
+      0,
+      0,
+      "40 mm"
+     ],
+     "button": "Matrix herausnehmen"
+    },
+    {
+     "t": "7.5 s",
+     "for": "1.6 s",
+     "change": "matrix",
+     "shift": [
+      0,
+      0,
+      0
+     ],
+     "button": "Matrix einlegen"
+    },
+    {
+     "t": "9.3 s",
+     "for": "1.6 s",
+     "change": "traeger",
+     "shift": [
+      0,
+      0,
+      0
+     ],
+     "button": "Träger anschrauben"
+    },
+    {
+     "t": "9.3 s",
+     "for": "1.6 s",
+     "change": "esp32",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "9.3 s",
+     "for": "1.6 s",
+     "change": "usb_c",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "9.3 s",
+     "for": "1.6 s",
+     "change": "wago[0]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "9.3 s",
+     "for": "1.6 s",
+     "change": "wago[1]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "9.3 s",
+     "for": "1.6 s",
+     "change": "wago_2",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "9.3 s",
+     "for": "1.6 s",
+     "change": "kabelbinder[0]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "9.3 s",
+     "for": "1.6 s",
+     "change": "kabelbinder[1]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "9.3 s",
+     "for": "1.6 s",
+     "change": "schraube_traeger[0]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "9.3 s",
+     "for": "1.6 s",
+     "change": "schraube_traeger[1]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "9.3 s",
+     "for": "1.6 s",
+     "change": "schraube_traeger[2]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "9.3 s",
+     "for": "1.6 s",
+     "change": "schraube_traeger[3]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "9.3 s",
+     "for": "1.6 s",
+     "change": "schraube_traeger[4]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "9.3 s",
+     "for": "1.6 s",
+     "change": "schraube_traeger[5]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "9.3 s",
+     "for": "1.6 s",
+     "change": "schraube_traeger[6]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "9.3 s",
+     "for": "1.6 s",
+     "change": "schraube_traeger[7]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "11.3 s",
+     "for": "1.6 s",
+     "change": "deckel",
+     "shift": [
+      0,
+      0,
+      0
+     ],
+     "button": "Deckel schließen"
+    },
+    {
+     "t": "11.3 s",
+     "for": "1.6 s",
+     "change": "schraube_deckel[0]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "11.3 s",
+     "for": "1.6 s",
+     "change": "schraube_deckel[1]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "11.3 s",
+     "for": "1.6 s",
+     "change": "schraube_deckel[2]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "11.3 s",
+     "for": "1.6 s",
+     "change": "schraube_deckel[3]",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": "12.6 s",
+     "for": "0.4 s",
+     "change": "fuss",
+     "opacity": 1
+    }
+   ]
+  },
+  {
+   "title": "Im Standfuß",
+   "place": "desk",
+   "camera": {
+    "from": [
+     "18 deg",
+     "9 deg"
+    ],
+    "at": [
+     0,
+     0,
+     "92 mm"
+    ],
+    "span": "420 mm"
+   },
+   "design": {
+    "fixed": false
+   },
+   "duration": "3 s",
+   "expect": [
+    "design stays upright"
+   ],
+   "steps": [
+    {
+     "t": "0.8 s",
+     "for": "0.3 s",
+     "push": [
+      "design",
+      0,
+      0,
+      "174 mm"
+     ],
+     "force": [
+      0,
+      "1.5 N",
+      0
+     ],
+     "button": "Antippen"
+    }
+   ]
+  }
+ ]
+}

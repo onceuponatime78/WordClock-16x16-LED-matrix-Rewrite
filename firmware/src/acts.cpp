@@ -380,8 +380,14 @@ void drawOracle(Overlay &to, const std::vector<Mask> &letters, uint32_t ms) {
 Sky skyFor(int code) {
     if (code >= 95 && code <= 99) return Sky::Storm;
     if ((code >= 71 && code <= 77) || code == 85 || code == 86) return Sky::Snow;
-    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return Sky::Rain;
+    // Drizzle (51 to 57) does not count: the weather models often report it while it is dry.
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return Sky::Rain;
     return Sky::None;
+}
+
+const char *skyName(Sky sky) {
+    static const char *const NAMES[] = {"", "rain", "snow", "storm", "sunrise"};
+    return NAMES[int(sky)];
 }
 
 void drawSky(uint32_t (&frame)[SIZE * SIZE], Sky sky, uint32_t now) {

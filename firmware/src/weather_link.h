@@ -11,6 +11,8 @@ struct Weather {
     int code;            // of the weather, see skyFor()
     const char *status;  // off, waiting, ok, failed
     int rain = -1;       // see parseWeather()
+    int tomorrow = -1;   // the day the next value is for, -1 = not known
+    float tomorrowCelsius = 0;
 };
 
 // Only for the loop task

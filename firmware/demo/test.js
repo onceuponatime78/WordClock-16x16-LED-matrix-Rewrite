@@ -17,7 +17,7 @@ const folder = path.resolve(process.argv[2]);
 
   const { settings, status } = await get('state');
   assert(settings.fx && settings.sandglass && status.timeValid && status.sentence && status.network === 'online');
-  assert((await get('plates')).length === 12 && (await get('effects')).effects.length > 180);
+  assert((await get('plates')).length === 36 && (await get('effects')).effects.length > 180);
   assert((await frame()).length === 768 && (await frame()).some(value => value));
 
   assert((await post('settings', { fx: 0, wordDay: 'ff0000', textBri: 30 })).ok && (await get('state')).settings.wordDay === '#ff0000');

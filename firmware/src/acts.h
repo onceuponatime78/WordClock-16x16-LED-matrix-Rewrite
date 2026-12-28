@@ -61,5 +61,6 @@ void drawOracle(Overlay &to, const std::vector<Mask> &letters, uint32_t ms);
 
 enum class Sky : uint8_t { None, Rain, Snow, Storm, Sunrise };  // same order as in Act
 Sky skyFor(int weatherCode);  // of the World Meteorological Organization
+const char *skyName(Sky sky);  // "" for None
 void drawSky(uint32_t (&frame)[SIZE * SIZE], Sky sky, uint32_t now);
 void drawSunrise(uint32_t (&frame)[SIZE * SIZE], float level);  // 0 = night ... 1 = day

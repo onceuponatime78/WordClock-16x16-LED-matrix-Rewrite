@@ -1,0 +1,39 @@
+# Fixed plates: number in the firmware, name, fingerprint of the letters.
+# Fronts with these letters are printed, and clocks save the number of their plate. So nothing here ever changes: a changed
+# front becomes a new plate at the end ("3D Print Files/tools/word-fields/adapt.py"). "-" = plates of AWSW, only the number is fixed.
+0 de2025 -
+1 en2025 -
+2 es2025 -
+3 fr2025 -
+4 it2025 -
+5 nl2025 -
+6 sv2025 -
+7 pl2024 -
+8 de2023 -
+9 en2023 -
+10 nl2023 -
+11 sv2023 -
+12 en2026 595560e9
+13 de2026 2b976289
+14 es2026 e1fd47f3
+15 fr2026 d3270ff7
+16 it2026 e8af76d0
+17 nl2026 71b6d6d2
+18 sv2026 624ab629
+19 pl2026 fc9d7b90
+20 en2026full 95e170d3
+21 de2026full 5d8bad3e
+22 es2026full 0bd078f7
+23 fr2026full 99ef7dcf
+24 it2026full b31b181b
+25 nl2026full 408b35d9
+26 sv2026full 899d36fe
+27 pl2026full 9f242a88
+28 en2026office 20c57267
+29 de2026office 06410136
+30 es2026office 96dfcdf8
+31 fr2026office 55423da9
+32 it2026office e6e66998
+33 nl2026office a63f1da6
+34 sv2026office bbe57cfe
+35 pl2026office 773eadb6

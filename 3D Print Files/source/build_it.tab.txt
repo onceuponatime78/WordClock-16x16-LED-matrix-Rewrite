@@ -1,0 +1,676 @@
+{
+ "title": "Build it",
+ "about": "Einkaufsliste und Bauanleitung mit Verkabelung",
+ "show": "build",
+ "format": "4.160",
+ "buy": [
+  {
+   "name": "{material}-Filament, hell",
+   "parts": [
+    "sichtschicht.part"
+   ],
+   "note": "Etwa 20 g, für die helle Schicht der Front. Weiß oder naturfarben.",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "{material}-Filament, schwarz",
+   "parts": [
+    "front.part"
+   ],
+   "note": "Etwa 175 g, für die dunkle Maske und den Rest der Front. Muss lichtdicht sein.",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "{material}-Filament für Träger, Deckel und Standfuß",
+   "parts": [
+    "traeger.part",
+    "deckel.part",
+    "fuss.part"
+   ],
+   "note": "Etwa 270 g, Farbe nach Wunsch: Träger 91 g, Deckel 123 g, Standfuß 56 g.",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "USB-Netzteil 5 V, mindestens 3 A, mit USB-A-Ausgang",
+   "count": 1,
+   "note": "Fertiges Netzteil mit CE-Zeichen. Es bleibt außerhalb der Uhr."
+  },
+  {
+   "name": "Kabel USB-A auf USB-C, mit Datenleitungen",
+   "count": 1,
+   "note": "Für Strom und späteres Aufspielen. Bis 3 A belastbar, etwa 1,5 m."
+  },
+  {
+   "name": "Zweites Kabel USB-A auf USB-C, mit Datenleitungen",
+   "count": 1,
+   "note": "Wird zerschnitten, gebraucht werden etwa 20 cm mit dem USB-C-Stecker. Die roten und schwarzen Adern brauchen mindestens 0,14 mm² (AWG 26 oder dicker), sonst halten die Klemmen sie nicht sicher. Ein flacher Stecker passt am besten."
+  },
+  {
+   "name": "Litze 0,5 mm², rot und schwarz",
+   "count": 1,
+   "note": "Je etwa 0,5 m, für 5 V und Masse."
+  },
+  {
+   "name": "Dünne Litze 0,14 mm²",
+   "count": 1,
+   "note": "Etwa 0,5 m in drei Farben, für die Datenleitungen."
+  },
+  {
+   "name": "Schrumpfschlauch, 2 bis 6 mm",
+   "count": 1,
+   "note": "Ein kleines Sortiment, für Lötstellen und unbenutzte Adern."
+  },
+  {
+   "name": "Elektronik-Lötzinn",
+   "count": 1,
+   "note": "Etwa 1 mm dick, mit Flussmittel."
+  },
+  {
+   "name": "Doppelseitiges Klebepad, 1 mm dick",
+   "count": 1,
+   "note": "Nicht leitend. Hebt den ESP32 an, falls der Stecker am Träger anstößt."
+  },
+  {
+   "name": "Widerstand 330 bis 470 Ω",
+   "count": 1,
+   "note": "Freiwillig. In der Datenleitung nahe der Matrix kann er Störungen dämpfen."
+  },
+  {
+   "name": "Widerstand 5,1 kΩ",
+   "count": 2,
+   "note": "Nur falls ein Kabel von USB-C auf USB-C funktionieren soll und die Messung zeigt, dass sie auf der Buchse fehlen."
+  },
+  {
+   "name": "Schraube mit 4 mm Schaft und passender Dübel",
+   "count": 2,
+   "note": "Nur für die Wand. Der Kopf muss 7 bis 8,5 mm breit sein. Dübel nach der Wand wählen."
+  },
+  {
+   "name": "Kabelbinder 2,5 × 100 mm für die Kabel",
+   "count": 8,
+   "note": "Zusätzlich zu den zweien für den ESP32. Sie passen durch die Löcher im Gitter."
+  }
+ ],
+ "tools": [
+  "Lötkolben",
+  "Multimeter",
+  "Kreuzschlitz- oder Innensechskant-Schraubendreher, passend zu den M3-Schrauben",
+  "Abisolierzange",
+  "Seitenschneider",
+  "Heißluft oder Feuerzeug für Schrumpfschlauch"
+ ],
+ "inputs": [
+  "main.depth = 36 mm"
+ ],
+ "before": [
+  {
+   "title": "Buchse mit dem Multimeter prüfen",
+   "note": "Nur die Buchse mit Kabel und Netzteil verbinden, sonst nichts.\nZwischen V und G müssen etwa 5 V liegen. Rot an V, Schwarz an G: Die Anzeige darf kein Minus zeigen.\nStecker umdrehen und noch einmal messen.\nKeine Spannung? Dann nicht einbauen. Ein Kabel von C auf C liefert an dieser Buchse vermutlich nichts."
+  },
+  {
+   "title": "Teile nachmessen",
+   "note": "Matrix: höchstens 161 mm breit und hoch.\nGriff des USB-C-Steckers für den ESP32: Ist er dicker als 6 mm, leg später das 1-mm-Klebepad unter die Platine.\nNetzteil und Buchse: Steht im Datenblatt, dass sie 3 A aushalten?"
+  },
+  {
+   "title": "Firmware auf den ESP32 spielen",
+   "note": "Den ESP32 allein, ohne Matrix, direkt am Computer anschließen und die Firmware aufspielen.\nHelligkeit danach niedrig einstellen.\nAb Version 1.12.0 kennt die Firmware alle drei Wortfelder in acht Sprachen. Das passende unter Einstellungen → Frontplatte wählen."
+  }
+ ],
+ "making": [
+  {
+   "parts": [
+    "front.part",
+    "sichtschicht.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Front in zwei Farben drucken",
+     "note": "Die vorbereitete PrusaSlicer-Datei für dein Wortfeld und deine Sprache nehmen.\nMit hellem Filament starten. Bei 0,6 mm hält der Drucker an: auf Schwarz wechseln.\nIn der Vorschau dürfen von 0,6 bis 1,2 mm nur die Buchstaben offen sein.\nOhne Stützen, dauert etwa 13,5 Stunden.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "traeger.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Träger drucken",
+     "note": "Erst drucken, wenn die Matrix gut in die Front passt.\n4 Wände, 40 % Füllung, ohne Stützen. Etwa 6 Stunden.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "deckel.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Deckel drucken",
+     "note": "Rückwand nach unten, 3 Wände, 20 % Füllung, ohne Stützen. Etwa 4,5 Stunden.\nDie Warnung vor langen Brücken ist zu erwarten, sie sind höchstens 16 mm lang.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "fuss.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Standfuß drucken",
+     "note": "Nur nötig, wenn die Uhr stehen soll.\n3 Wände, 40 % Füllung, ohne Stützen. Etwa 1 Stunde 40.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  }
+ ],
+ "flexible": [
+  "kabelbinder"
+ ],
+ "steps": [
+  {
+   "title": "Front mit dem Gesicht nach unten legen",
+   "note": "Auf ein weiches, sauberes Tuch.\nFäden in den Lichtkammern entfernen.\nHelle Schicht und Maske sind schon ein Stück.",
+   "moves": [
+    {
+     "on": "front",
+     "up": "+y"
+    },
+    {
+     "add": "sichtschicht",
+     "on": "front",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Matrix in die Vertiefung legen",
+   "note": "LEDs nach unten, jede mittig in ihre Kammer. Die Matrix soll flach aufliegen.\nAlle Kabel zeigen nach oben.\nNicht knicken und nicht mit Kraft drücken.",
+   "moves": [
+    {
+     "add": "matrix",
+     "on": "front",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Träger auflegen, Kabel durchfädeln",
+   "note": "Die Kabel der Matrix durch die Felder des Gitters nach oben ziehen.\nDie Öffnung für die USB-Buchse zeigt nach unten, zur Zeile mit den Minuten.\nDie Lötstellen der Matrix müssen frei in den Feldern liegen. Drückt ein Steg darauf, nicht weiterbauen.",
+   "moves": [
+    {
+     "add": "traeger",
+     "on": "matrix",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Träger mit acht Schrauben befestigen",
+   "note": "M3 × 10, reihum über Kreuz.\nNur anziehen, bis die Laschen aufliegen, dann aufhören. Die Schrauben schneiden sich ihr Gewinde in den Kunststoff.",
+   "moves": [
+    {
+     "add": "schraube_traeger",
+     "on": "traeger",
+     "from": "+y",
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Vier Litzen an die Buchse löten",
+   "note": "Je etwa 15 cm: Rot an V, Schwarz an G, zwei dünne an D+ und D−.\nDie Lötpunkte liegen eng. Danach auf Kurzschluss messen, vor allem zwischen V und G.\nJede Lötstelle mit Schrumpfschlauch schützen.",
+   "moves": [
+    {
+     "on": "usb_c",
+     "up": "+y"
+    }
+   ],
+   "do": {
+    "tool": "soldering_iron",
+    "on": "usb_c.pads"
+   }
+  },
+  {
+   "title": "Buchse von hinten einstecken",
+   "note": "Den Flansch in den Schlitz schieben, die Öffnung zeigt nach unten aus der Uhr.\nMit leichtem Druck gerade hineinschieben, bis der Flansch unten aufsitzt. Schrauben oder Kleber braucht sie nicht.\nSie lässt sich noch herausziehen. Erst der Deckel sichert sie von oben: Zieh deshalb nicht am Kabel, solange er fehlt.\nDie Litzen laufen flach über das Gitter.",
+   "moves": [
+    {
+     "add": "usb_c",
+     "on": "traeger",
+     "by": "press",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Datenleitung an den ESP32 löten",
+   "note": "Eine dünne Litze, etwa 20 cm, an GPIO 32. Geh nach dem Aufdruck, die Reihenfolge der Pins ist nicht bei jeder Platine gleich.\nDer Pin 5V am ESP32 bleibt frei.",
+   "moves": [
+    {
+     "on": "esp32",
+     "up": "+y"
+    }
+   ],
+   "do": {
+    "tool": "soldering_iron",
+    "at": [
+     [
+      "6.3 mm",
+      "26.1 mm",
+      "113.3 mm"
+     ]
+    ],
+    "body": "esp32",
+    "from": "+y"
+   }
+  },
+  {
+   "title": "ESP32 mit Kabelbindern befestigen",
+   "note": "Auf den Sattel legen, das hintere Ende an den Anschlag. Der USB-Anschluss zeigt vom Anschlag weg.\nBei einem dicken Stecker zuerst das Klebepad darunter.\nDie Kabelbinder um Platine und Sattel ziehen, nur handfest und nicht über Bauteile. Enden abschneiden.",
+   "moves": [
+    {
+     "add": "esp32",
+     "on": "traeger",
+     "from": "+y"
+    },
+    {
+     "add": "kabelbinder",
+     "on": "traeger",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Klemmen in ihre Taschen setzen",
+   "note": "Die Hebel zeigen nach oben. Hineindrücken, bis die Haken einrasten. Zum Lösen die Haken nach außen biegen.\nBeim Öffnen der Hebel die Klemme mit dem Daumen festhalten, sonst springt sie aus den Haken.\nKlemme 1 ist für 5 V, Klemme 2 für Masse, die schmale Klemme 3 für die Datenleitung. Am besten beschriften.",
+   "moves": [
+    {
+     "add": "wago",
+     "on": "traeger",
+     "by": "snap",
+     "from": "+y"
+    },
+    {
+     "add": "wago_2",
+     "on": "traeger",
+     "by": "snap",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Klemme 1: alle 5-V-Adern",
+   "note": "Netzteil ist nicht angeschlossen!\n1. Rot von der Buchse (V)\n2. Rot der Einspeisung der Matrix (5V)\n3. Rot des USB-Kabels zum ESP32, auf etwa 20 cm gekürzt\nJe 11 mm abisolieren, Hebel schließen, an jeder Ader ziehen.",
+   "wires": [
+    {
+     "color": [
+      "red"
+     ],
+     "d": "1.8 mm",
+     "ends": [
+      "solder",
+      "plug"
+     ],
+     "from": [
+      [
+       "usb_c",
+       "-12.6 mm",
+       "-3.3 mm",
+       "-1.3 mm"
+      ]
+     ],
+     "to": [
+      [
+       "wago[0]",
+       "-5.8 mm",
+       "-9.3 mm",
+       "4 mm"
+      ]
+     ]
+    },
+    {
+     "color": [
+      "red"
+     ],
+     "d": "1.8 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      [
+       "matrix",
+       "-41 mm",
+       "-2 mm",
+       "3.1 mm"
+      ]
+     ],
+     "to": [
+      [
+       "wago[0]",
+       "0 mm",
+       "-9.3 mm",
+       "4 mm"
+      ]
+     ]
+    },
+    {
+     "color": [
+      "red"
+     ],
+     "d": "1.8 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      [
+       "esp32",
+       "27 mm",
+       0,
+       "3.15 mm"
+      ]
+     ],
+     "to": [
+      [
+       "wago[0]",
+       "5.8 mm",
+       "-9.3 mm",
+       "4 mm"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Klemme 2: alle Masse-Adern",
+   "note": "1. Schwarz von der Buchse (G)\n2. Schwarz der Einspeisung der Matrix (GND)\n3. Schwarz des zerschnittenen USB-Kabels zum ESP32\nSo haben Matrix und ESP32 dieselbe Masse.",
+   "wires": [
+    {
+     "color": [
+      "black"
+     ],
+     "d": "1.8 mm",
+     "ends": [
+      "solder",
+      "plug"
+     ],
+     "from": [
+      [
+       "usb_c",
+       "-12.6 mm",
+       "3.3 mm",
+       "-1.3 mm"
+      ]
+     ],
+     "to": [
+      [
+       "wago[1]",
+       "-5.8 mm",
+       "-9.3 mm",
+       "4 mm"
+      ]
+     ]
+    },
+    {
+     "color": [
+      "black"
+     ],
+     "d": "1.8 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      [
+       "matrix",
+       "-41 mm",
+       "2 mm",
+       "3.1 mm"
+      ]
+     ],
+     "to": [
+      [
+       "wago[1]",
+       "0 mm",
+       "-9.3 mm",
+       "4 mm"
+      ]
+     ]
+    },
+    {
+     "color": [
+      "black"
+     ],
+     "d": "1.8 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      [
+       "esp32",
+       "27 mm",
+       0,
+       "3.15 mm"
+      ]
+     ],
+     "to": [
+      [
+       "wago[1]",
+       "5.8 mm",
+       "-9.3 mm",
+       "4 mm"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Datenadern der Buchse verbinden",
+   "note": "D+ an die grüne, D− an die weiße Ader des zerschnittenen USB-Kabels löten und einzeln isolieren.\nFarben sind nicht genormt: vorher mit dem Multimeter prüfen.\nDann den USB-C-Stecker in den ESP32 stecken.\nEinfacher, aber ohne Aufspielen über die Buchse: D+ und D− weglassen.",
+   "wires": [
+    {
+     "color": [
+      "white"
+     ],
+     "d": "1.2 mm",
+     "ends": [
+      "solder",
+      "plug"
+     ],
+     "from": [
+      [
+       "usb_c",
+       "-12.6 mm",
+       "-1.1 mm",
+       "-1.3 mm"
+      ]
+     ],
+     "to": [
+      [
+       "esp32",
+       "27 mm",
+       0,
+       "3.15 mm"
+      ]
+     ]
+    },
+    {
+     "color": [
+      "green"
+     ],
+     "d": "1.2 mm",
+     "ends": [
+      "solder",
+      "plug"
+     ],
+     "from": [
+      [
+       "usb_c",
+       "-12.6 mm",
+       "1.1 mm",
+       "-1.3 mm"
+      ]
+     ],
+     "to": [
+      [
+       "esp32",
+       "27 mm",
+       0,
+       "3.15 mm"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Klemme 3: Datenleitung",
+   "note": "1. Die Litze von GPIO 32\n2. Die Datenader der Matrix an DIN, nicht an DOUT\nJe 11 mm abisolieren, Hebel schließen, an jeder Ader ziehen.\nDOUT und die übrigen Adern an DIN und DOUT bleiben frei: jede einzeln isolieren.\nZum Zerlegen, etwa für eine neue Front: Netzteil abziehen, die drei Adern der Matrix aus den Klemmen 1, 2 und 3 lösen, dann den Träger abschrauben.",
+   "wires": [
+    {
+     "color": [
+      "yellow"
+     ],
+     "d": "1.2 mm",
+     "ends": [
+      "solder",
+      "plug"
+     ],
+     "from": [
+      [
+       "esp32",
+       "-5 mm",
+       "-12.7 mm",
+       "1.8 mm"
+      ]
+     ],
+     "to": [
+      [
+       "wago_2",
+       "2.9 mm",
+       "-9.3 mm",
+       "4 mm"
+      ]
+     ]
+    },
+    {
+     "color": [
+      "green"
+     ],
+     "d": "1.2 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      [
+       "matrix",
+       "-41 mm",
+       "40 mm",
+       "3.1 mm"
+      ]
+     ],
+     "to": [
+      [
+       "wago_2",
+       "-2.9 mm",
+       "-9.3 mm",
+       "4 mm"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Vor dem Einschalten messen",
+   "note": "Netzteil noch nicht anschließen.\nZwischen Klemme 1 und Klemme 2 darf das Multimeter keinen dauerhaften Durchgang melden.\nLass die 5-V-Verkabelung von jemandem mit Elektrik-Erfahrung ansehen.",
+   "show": [
+    "wago",
+    "wago_2"
+   ]
+  },
+  {
+   "title": "Offen testen, mit wenig Licht",
+   "note": "Netzteil anschließen, Helligkeit niedrig. Die Firmware begrenzt die Helligkeit, misst aber keinen Strom.\nNach 10 Minuten prüfen: Kabel, Klemmen und Buchse sollen höchstens handwarm sein. Riecht oder schmort etwas, sofort ausstecken.\nNie ein zweites Netzteil oder den Computer zusätzlich am ESP32 anschließen.",
+   "show": [
+    "matrix",
+    "usb_c"
+   ]
+  },
+  {
+   "title": "Kabel verlegen und festbinden",
+   "note": "Netzteil abziehen.\nDie Kabel oben auf das Gitter legen. Einen Kabelbinder durch das Loch im Steg fädeln, um Steg und Kabel schließen, nur handfest.\nDie drei Adern der Matrix nicht mit den anderen zusammenbinden: So lässt sich die Front später leicht lösen.\nKein Kabel über Schraubsäulen, Hebel oder Haken führen. Enden abschneiden.",
+   "show": [
+    "traeger"
+   ]
+  },
+  {
+   "title": "Deckel aufsetzen",
+   "note": "Zuerst das USB-Kabel abziehen, sonst ist der Deckel im Weg.\nKeine Ader darf zwischen Rand und Deckel liegen.\nDer Kabelkanal zeigt nach unten.",
+   "moves": [
+    {
+     "add": "deckel",
+     "on": "front",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Deckel mit vier Schrauben schließen",
+   "note": "M3 × 12 in die vier Ecken, nur handfest.",
+   "moves": [
+    {
+     "add": "schraube_deckel",
+     "on": "deckel",
+     "from": "+y",
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Aufstellen oder aufhängen",
+   "note": "Stehend: in die Nut des Standfußes stellen, das Kabel läuft hinten durch die Lücke.\nAn der Wand: zwei Schrauben waagerecht, 100 mm Abstand, Kopf etwa 4 mm vor der Wand. Vorher auf Leitungen prüfen.\nZum Aufspielen am Computer die Helligkeit ganz herunterstellen: Sein USB-Anschluss kann die volle Matrix nicht versorgen. Wird die Uhr nicht erkannt, den Stecker umdrehen.\nZum Öffnen erst das Kabel abziehen und die Uhr aus dem Fuß nehmen.",
+   "moves": [
+    {
+     "up": "+z",
+     "add": "fuss",
+     "on": "front",
+     "from": "-z"
+    }
+   ]
+  }
+ ]
+}

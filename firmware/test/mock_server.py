@@ -121,10 +121,11 @@ class Clock:
         self.command(f"sky {0 if self.temperature() == 'none' else options.weather}")
         now = time.localtime(time.time() + self.offset)
         ms = int((time.monotonic() - self.start) * 1000)
+        self.command(f"tomorrow {date(now.tm_year, now.tm_mon, now.tm_mday).toordinal() - 719162}")
         line = f"frame {ms} {int(self.time_valid)} {now.tm_hour} {now.tm_min} {now.tm_sec} {random.getrandbits(31)} {date(now.tm_year, now.tm_mon, now.tm_mday).toordinal() - 719163} {now.tm_gmtoff // 60}"
-        moving, night, limit, effect, reminded, timer, timer_end, alarm, day_start, day_end, game, score, waking, solar, battery, car, pixels, *sentence = self.command(line).split(" ", 17)
+        moving, night, limit, effect, reminded, timer, timer_end, alarm, day_start, day_end, game, score, waking, solar, battery, car, sky, pixels, *sentence = self.command(line).split(" ", 18)
         self.timer = int(timer)
-        status = [night, limit, effect, reminded, timer_end, alarm, day_start, day_end, sentence[0] if sentence else "", game.strip("-"), score.strip("-"), now.tm_min, waking, solar, battery, car]
+        status = [night, limit, effect, reminded, timer_end, alarm, day_start, day_end, sentence[0] if sentence else "", game.strip("-"), score.strip("-"), now.tm_min, waking, solar, battery, car, sky.strip("-")]
         if status != self.last:
             self.last = status
             self.revision += 1
@@ -132,7 +133,7 @@ class Clock:
 
     def state(self):
         self.frame()
-        night, limit, effect, reminded, _, alarm, day_start, day_end, sentence, game, score, _, waking, solar, battery, car = self.last
+        night, limit, effect, reminded, _, alarm, day_start, day_end, sentence, game, score, _, waking, solar, battery, car, sky = self.last
         now = time.localtime(time.time() + self.offset)
         settings = json.loads(self.command("settings"))
         settings.update(ssid=self.ssid, offline=self.offline)
@@ -142,7 +143,7 @@ class Clock:
             "settings": settings,
             "status": {
                 "version": "mock", "time": time.strftime("%H:%M", now) if self.time_valid else "", "timeValid": self.time_valid,
-                "sentence": sentence, "night": night == "1", "effect": int(effect), "limit": int(limit), "reminded": int(reminded),
+                "sentence": sentence, "night": night == "1", "effect": int(effect), "sky": sky, "limit": int(limit), "reminded": int(reminded),
                 "timer": self.timer, "alarm": alarm == "1", "dayStart": int(day_start), "dayEnd": int(day_end),
                 "temperature": None if self.temperature() == "none" else self.temperature(), "weather": "off" if self.temperature() == "none" else "ok",
                 "game": game, "score": score, "waking": waking == "1", "solar": int(solar), "battery": int(battery), "car": int(car),

@@ -1,0 +1,97 @@
+{
+ "title": "Stecker einstecken",
+ "format": "5.160",
+ "target": 2,
+ "body": "traeger",
+ "inputs": [
+  "traeger.usb_l",
+  "traeger.usb_h",
+  "traeger.usb_play",
+  "traeger.usb_t",
+  "traeger.usb_body",
+  "traeger.rib_h",
+  "traeger.usb_gap",
+  "traeger.usb_grip"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=dxwluy62166136261;axis=z;parts=4jkkf,1,0 5jmpr,1,1 6q1vw,1,1 991gl,1,1 9ysiq,2,2 c9zxe,1,1 ebdjl,1,1 p4ixl,1,1 p81zr,2,2 qqin7,1,1 xdqrp,12,12;5jmpr:contact=-88.5,88.5,-80,80 -88.5,88.5,-80,80 0,20.5,0,2.5;6q1vw:contact=-88.5,88.5,-88.5,88.5 -88.5,88.5,-88.5,88.5 0,20.5,4.5,20.5;991gl:contact=-88.5,88.5,-27.9,25.6 -88.5,88.5,15.8,44.3 0,20.5,10.8,17.3;9ysiq:contact=-88.5,88.5,0.6,40.6,19.4,59.4 -88.5,88.5,-19.4,-19.4,-0.6,-0.6 0,20.5,9,9,17.5,17.5;c9zxe:contact=-88.5,88.5,-10,10 -88.5,88.5,-52.3,-36.7 0,20.5,9.3,19;ebdjl:contact=-88.5,88.5,-65,65 -88.5,88.5,-88.5,-83 0,20.5,0,20.5;p4ixl:contact=-88.5,88.5,-26.6,-13.4 -88.5,88.5,-19.4,-0.6 0,20.5,9,17.5;p81zr:contact=-88.5,88.5,-27.2,12.8,-22.8,17.2 -88.5,88.5,14.6,14.6,48.5,48.5 0,20.5,9.6,9.6,15.2,15.2;qqin7:contact=-88.5,88.5,-88.5,88.5 -88.5,88.5,-88.5,88.5 0,20.5,0,6;xdqrp:contact=-88.5,88.5,-88.3,-2.8,2.8,88.3 -88.5,88.5,-88.3,-2.8,2.8,88.3 0,20.5,0,0,6.5,10.8;qqin7:material=PETG;xdqrp:material=Steel;ebdjl:material=PETG;traeger.usb_l @ traeger.usb_l:mm1:20 @ traeger.usb_l=20;traeger.usb_h @ traeger.usb_h:mm1:7 @ traeger.usb_h=7;traeger.usb_play @ traeger.usb_play:mm1:0.6 @ traeger.usb_play=0.6;traeger.usb_t @ traeger.usb_t:mm1:1.9 @ traeger.usb_t=1.9;traeger.usb_body @ traeger.usb_body:mm1:10 @ traeger.usb_body=10;traeger.rib_h @ traeger.rib_h:mm1:9 @ traeger.rib_h=9;traeger.usb_gap @ traeger.usb_gap:mm1:0.3 @ traeger.usb_gap=0.3;traeger.usb_grip @ traeger.usb_grip:mm1:0.1 @ traeger.usb_grip=0.1;c9zxe:layout=312,0,0,-44.5,14.2,177,177,20.5;6q1vw:layout=33900,0,0,0,14.3,177,177,20.5;#=1077ece",
+  "touches": "0=1;0:qqin7=1;0:xdqrp=1;1=1;1:qqin7=1;1:xdqrp=1;2=1;2:qqin7=1;2:xdqrp=1;3=1;3:qqin7=1;3:xdqrp=1;4=1;4:qqin7=1;4:ebdjl=1;4:xdqrp=1;5=1;5:qqin7=1;5:ebdjl=1;5:xdqrp=1;6=1;6:qqin7=1;6:xdqrp=1;7=1;7:qqin7=1;7:xdqrp=1;8=1;8:c9zxe=1;8:6q1vw=1;9=1;9:c9zxe=1;9:6q1vw=1",
+  "strength": "formed=",
+  "answer": "source=dxwluy62166136261;axis=z;solid=1131071144;strength=1542854692;up=[0,1,0];asked=3139949697;seconds=24"
+ },
+ "partBox": [
+  [-88.5,-88.5,0],
+  [88.5,88.5,20.5]
+ ],
+ "partUp": [0,1,0],
+ "down": [0,-1,0],
+ "loadDuration": 0,
+ "temperature": "40 °C",
+ "clamps": [
+  {
+   "name": "Lasche 1",
+   "faces": [
+    "tab_holes hole [0,0,-1] from [-87.2,-51.7,0] to [-83.8,-48.3,2] 0t7z-9zj8-185-3ztf-5104-@epf0"
+   ]
+  },
+  {
+   "name": "Lasche 2",
+   "faces": [
+    "tab_holes hole [0,0,-1] from [-87.2,48.3,0] to [-83.8,51.7,2] 0t7z-pvfi-185-5f78-uzkr-@l3w3"
+   ]
+  },
+  {
+   "name": "Lasche 3",
+   "faces": [
+    "tab_holes hole [0,0,-1] from [83.8,-51.7,0] to [87.2,-48.3,2] 0t7z-wli6-185-097a-zqoj-@9016"
+   ]
+  },
+  {
+   "name": "Lasche 4",
+   "faces": [
+    "tab_holes hole [0,0,-1] from [83.8,48.3,0] to [87.2,51.7,2] 0t7z-gplw-185-9y8j-dpma-@e75t"
+   ]
+  },
+  {
+   "name": "Lasche 5",
+   "faces": [
+    "tab_holes hole [0,0,-1] from [-51.7,-87.2,0] to [-48.3,-83.8,2] 0t7z-d0tg-185-uzkr-097a-@q6m0"
+   ]
+  },
+  {
+   "name": "Lasche 6",
+   "faces": [
+    "tab_holes hole [0,0,-1] from [48.3,-87.2,0] to [51.7,-83.8,2] 0t7z-6bge-185-dpma-3ztf-@n7an"
+   ]
+  },
+  {
+   "name": "Lasche 7",
+   "faces": [
+    "tab_holes hole [0,0,-1] from [-51.7,83.8,0] to [-48.3,87.2,2] 0t7z-swpq-185-5104-9y8j-@n3km"
+   ]
+  },
+  {
+   "name": "Lasche 8",
+   "faces": [
+    "tab_holes hole [0,0,-1] from [48.3,83.8,0] to [51.7,87.2,2] 0t7z-ukzo-185-zqoj-5f78-@qpfx"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Flansch links",
+   "faces": [
+    "usb_slot flat [0,-1,0] from [-10.3,-49.6,12] to [10.3,-49.6,18.8] 0t7z-lpm3-34-@bjfe"
+   ],
+   "force": [0,"20 N",0]
+  },
+  {
+   "name": "Flansch rechts",
+   "faces": [
+    "usb_slot flat [0,-1,0] from [-10.3,-49.6,12] to [10.3,-49.6,18.8] 0t7z-lpm3-34-@bjfe"
+   ],
+   "force": [0,"20 N",0]
+  }
+ ]
+}

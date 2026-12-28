@@ -1,0 +1,20 @@
+partdown 3
+part "LED-Matrix 16x16 flexibel" {
+  color "#1d1e21"
+  bought
+  designation "WS2812B 16x16 flexibel, 160 x 160 mm"
+  mass 60 g
+  param foil = 0.6 mm in 0.2..1.2 mm "Dicke der Folie (nachmessen)"
+  // rough: Folie, LEDs und Lötstellen als einfache Körper, ohne Kabel
+  sketch foil_plan on xy { foil_shape = rect(160 mm, 160 mm) }
+  sheet = extrude(foil_plan, foil)
+  sketch led_plan on xy { leds = repeat(rect(5 mm, 5 mm), at: grid(center: [0, 0], count: [16, 16], step: [10 mm, 10 mm])) }
+  leds = extrude(led_plan, 1.6 mm, down: true)
+  color leds.end "#f3efe2"
+  // Lötstellen der drei Kabelanschlüsse auf der Rückseite, Höhe geschätzt. why: sie müssen frei in den Feldern des Trägers liegen
+  sketch solder_plan on xy(foil - 0.1 mm) { pads = repeat(rect(5 mm, 9 mm, corner: 1 mm), at: [[-41 mm, -40 mm], [-41 mm, 0], [-41 mm, 40 mm]]) }
+  solder = extrude(solder_plan, 2.6 mm)
+  color solder.end "#b9bcc0"
+  frame underside = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame top = place(origin: [0, 0, foil], z: [0, 0, 1], x: [1, 0, 0])
+}

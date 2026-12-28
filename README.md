@@ -1,9 +1,18 @@
 # WordClock 16x16 Rewrite
 
-New firmware and web interface for the [WordClock 16x16 by AWSW](https://www.printables.com/@AWSW), a 3D printed clock that tells the
-time in words with an ESP32 and 256 LEDs.
+A clock that tells the time in words, with an ESP32 and 256 LEDs: a case to print yourself, and a firmware with a web interface.
 
-![The web interface with a live view of the clock](docs/images/desktop.png)
+[![The word clock of this project in its stand, showing IT IS TEN PAST TEN](docs/images/clock.jpg)](3D%20Print%20Files)
+
+*Rendering of the 3D model with the front Bottom Half Clock English*
+
+**[3D model and print files](3D%20Print%20Files)** ·
+**[Parts list](3D%20Print%20Files/PARTS.md)** ·
+**[Assembly with video](3D%20Print%20Files/ASSEMBLY.md)**
+
+> **You already have a WordClock 16x16 by [AWSW](https://www.printables.com/@AWSW)?** The firmware is compatible: it is made for the same hardware, an ESP32 with the
+> LEDs on GPIO 32, so nothing has to be rebuilt, and it knows [the AWSW front plates](#front-plates) of 2023, 2024 and 2025. Tested on a real AWSW clock
+> with the English plate of 2025. Only the printed parts of the two designs do not fit each other.
 
 **[Try the demo](https://onceuponatime78.github.io/WordClock-16x16-LED-matrix-Rewrite/demo/)** ·
 **[Install from the browser](https://onceuponatime78.github.io/WordClock-16x16-LED-matrix-Rewrite/)** ·
@@ -13,7 +22,30 @@ time in words with an ESP32 and 256 LEDs.
 
 ## The clock to print
 
-The case and the front plates are made by AWSW and are on Printables:
+A flat case of 184 x 184 x 36 mm with one USB-C cable. The letters are behind a smooth, light face and only stand out when they light up.
+The front can be changed without soldering.
+
+[![How the clock goes together](docs/images/assembly.webp)](3D%20Print%20Files/ASSEMBLY.md)
+
+There are three fronts, each in English, German, Spanish, French, Italian, Dutch, Swedish and Polish:
+
+| Front | Idea |
+|---|---|
+| **Bottom Half Clock** | The time is in the lower half, the day above it, with words that can be combined: TODAY or TOMORROW with PAPER BIN, BIRTHDAY or TEMPERATURE, LAUNDRY READY, WINDOW OPEN, GOOD NIGHT |
+| **Full Front** | The same words, with the time spread over the whole plate |
+| **Office** | Phrases for the office door, like DO NOT DISTURB or COFFEE TIME |
+
+<p>
+  <img src="docs/images/front-bottom-half-clock-english.jpg" width="32%" alt="Bottom Half Clock English at ten past ten, with TOMORROW PAPER BIN in green">
+  <img src="docs/images/front-full-front-english.jpg" width="32%" alt="Full Front English at ten past ten, with GOOD MORNING in green">
+  <img src="docs/images/front-office-english.jpg" width="32%" alt="Office English at ten past ten, with COFFEE TIME in green">
+</p>
+
+*Renderings of Bottom Half Clock, Full Front and Office in English, each at ten past ten with one of its other words in green*
+
+## Front plates
+
+Besides the three fronts above, the firmware supports the plates of AWSW, whose files are on Printables:
 
 | Model | Front plates |
 |---|---|
@@ -21,9 +53,11 @@ The case and the front plates are made by AWSW and are on Printables:
 | [WordClock 16x16 - 2024](https://www.printables.com/model/768062) | Polish |
 | [WordClock 16x16 LED matrix 2023-V1](https://www.printables.com/model/350568-wordclock-16x16-led-matrix-2023-v1) and [2023-V2](https://www.printables.com/model/361861-wordclock-16x16-led-matrix-2023-v2) | German, English, Dutch, Swedish |
 
-This firmware supports the plates in this table. Choose yours under *Settings → Front plate*; those of 2023 have the year in their name.
+Choose yours under *Settings → Front plate*; those of 2023 have the year in their name.
 
 ## Functions
+
+![The web interface with a live view of the clock](docs/images/desktop.png)
 
 <p>
   <img src="docs/images/phone-home.png" width="32%" alt="Start page on the phone">
@@ -117,7 +151,8 @@ Details, the backup of the existing firmware and building it yourself: [firmware
 The WordClock 16x16 is a project by **AWSW** ([Printables](https://www.printables.com/@AWSW), [GitHub](https://github.com/AWSW-de)). This is an
 independent rebuild based on AWSW's GPL-3 program of 2023. AWSW's repository of that program is no longer online; it came here through
 [RiverRaid's copy](https://github.com/RiverRaid/WordClock-16x16-LED-matrix-2023), which added the background colour and
-more addresses for switching. That version is kept in [`Code/`](Code/) together with its [description and photos](Code/README.md).
+more addresses for switching. That version is kept in [`firmware/legacy/`](firmware/legacy).
 
 The firmware is licensed under the [GPL-3.0](LICENSE), the effects of WLED under the EUPL-1.2. The other libraries are listed in
-[firmware/README.md](firmware/README.md#origin-and-licence). The 3D models have their own licence on Printables.
+[firmware/README.md](firmware/README.md#origin-and-licence). The 3D models of AWSW have their own licence on Printables.
+The files in [`3D Print Files`](3D%20Print%20Files) are an own design and are licensed under [CC BY-NC-SA 4.0](3D%20Print%20Files/LICENSE), not under the GPL.

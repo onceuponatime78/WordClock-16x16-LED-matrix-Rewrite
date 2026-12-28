@@ -1,0 +1,29 @@
+partdown 3
+part "Standfuß" {
+  material "PETG"
+  color "#d9773f"
+  made by print(walls: 3, infill: 40)
+
+  param depth = 36 mm in 33..42 mm "Tiefe der Uhr"
+  param reach = 32 mm in 25..50 mm "Überstand vorn und hinten"
+  param lip_h = 9 mm in 6..11 mm "Höhe der Wangen"
+  let base_t = 4 mm
+  let gap = 0.4 mm
+  let wall = 3.6 mm
+
+  // Bodenplatte: Die Uhr steht lose in der Nut. why: allein ist sie nur 36 mm tief und kippt beim Antippen
+  sketch base_plan on xy { outline = rect(130 mm, depth + 2 * reach, center: [0, depth / 2], corner: 12 mm) }
+  base = extrude(base_plan, base_t)
+  sketch cheek_plan on xy(base_t - 0.01 mm) {
+    front_cheek = rect(120 mm, wall, center: [0, -gap - wall / 2], corner: 1.4 mm)
+    back_cheek = rect(120 mm, wall, center: [0, depth + gap + wall / 2], corner: 1.4 mm)
+    // Lücke für das Kabel
+    outline = front_cheek + back_cheek - rect(24 mm, 10 mm, center: [0, depth + 4 mm])
+  }
+  cheeks = extrude(cheek_plan, lip_h)
+  bed_edge = chamfer(edges(base.bottom, base.sides), 0.4 mm)
+
+  frame ground = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, base_t], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

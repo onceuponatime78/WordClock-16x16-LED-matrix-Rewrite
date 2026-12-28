@@ -18,7 +18,7 @@ std::string mqttState(const Settings &s, const MqttStatus &status) {
     snprintf(rgb, sizeof(rgb), "%u,%u,%u", unsigned(color >> 16 & 255), unsigned(color >> 8 & 255), unsigned(color & 255));
     Json json;
     json.add("light", onOff(s.on)).add("brightness", brightness * 100 / MAX_BRIGHTNESS).add("color", rgb);
-    json.add("effect", s.fx ? status.effect : "off");
+    json.add("effect", *status.sky ? std::string("Sky: ") + status.sky : s.fx ? status.effect : "off");  // WLED has an effect "Rain" too
     const Plate &plate = plates[s.plate];
     for (int i = 0; i < extraWordCount(plate); i++)
         json.add(("word" + std::to_string(i + 1)).c_str(), onOff((s.words | status.reminded) >> i & 1));

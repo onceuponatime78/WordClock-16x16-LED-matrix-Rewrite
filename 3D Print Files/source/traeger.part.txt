@@ -1,0 +1,154 @@
+partdown 3
+part "Träger" {
+  material "PETG"
+  color "#d9773f"
+  made by print(walls: 4, infill: 40)
+
+  param rib_h = 9 mm in 7..9 mm "Höhe des Gitters"
+  param rib_w = 2 mm in 1.6..3 mm "Dicke der Gitterstege"
+  param tab_h = 2 mm in 1.6..3 mm "Dicke der Federlaschen"
+  let spots = [[-85.5 mm, -50 mm], [-85.5 mm, 50 mm], [85.5 mm, -50 mm], [85.5 mm, 50 mm], [-50 mm, -85.5 mm], [50 mm, -85.5 mm], [-50 mm, 85.5 mm], [50 mm, 85.5 mm]]
+
+  // Gitter über die ganze Matrix. why: um 10 mm versetzt, damit die Lötpunkte der Matrix (x -41, y 0 und ±40) frei in den Feldern liegen
+  sketch grid_plan on xy {
+    ring_shape = rect(160.8 mm, 160.8 mm, corner: 6 mm) - rect(156.4 mm, 156.4 mm, corner: 4 mm)
+    upright = repeat(rect(rib_w, 160 mm), at: row(from: [-70 mm, 0], to: [70 mm, 0], count: 8))
+    level = repeat(rect(160 mm, rib_w), at: row(from: [0, -70 mm], to: [0, 70 mm], count: 8))
+    outline = ring_shape + upright + level
+  }
+  grid = extrude(grid_plan, rib_h)
+
+  // Acht Federlaschen: je ein Steg längs der Kante, nur an den Enden mit dem Gitter verbunden
+  // why: beim Anziehen biegt sich der Steg nur etwa 0.12 mm, dann sitzt er auf der Säule auf, und drückt die Matrix sanft an, auch wenn die Folie etwas dicker ist als gedacht
+  sketch tab_plan on xy {
+    bar = rect(54 mm, 4.6 mm, center: [0, 85.1 mm], corner: 1 mm) + rect(15 mm, 6.4 mm, center: [0, 85.3 mm], corner: 2 mm)
+    pair = move(bar, by: [-50 mm, 0]) + move(bar, by: [50 mm, 0])
+    outline = pair + turn(pair, angle: 90 deg) + turn(pair, angle: 180 deg) + turn(pair, angle: 270 deg)
+  }
+  tabs = extrude(tab_plan, tab_h)
+  // why: hohe Füße an den Enden, damit sich nur der Steg biegt und nicht die Ecke am Gitter
+  sketch foot_plan on xy {
+    foot = rect(4.5 mm, 8.2 mm, center: [-24.75 mm, 83.3 mm], corner: 0.6 mm) + rect(4.5 mm, 8.2 mm, center: [24.75 mm, 83.3 mm], corner: 0.6 mm)
+    pair = move(foot, by: [-50 mm, 0]) + move(foot, by: [50 mm, 0])
+    outline = pair + turn(pair, angle: 90 deg) + turn(pair, angle: 180 deg) + turn(pair, angle: 270 deg)
+  }
+  feet = extrude(foot_plan, 5 mm)
+  tab_holes = hole(tabs.end.near([-85.5 mm, -50 mm, tab_h]), at: spots, d: 3.4 mm)
+
+  // Sattel für ESP32-Platinen verschiedener Größe, gehalten von zwei Kabelbindern bis 3 mm Breite
+  // why: vom Nutzer so gewünscht, die Schraublöcher der Platinen sind nicht genormt. Der Sattel ist schmal, damit Lötstellen und Stiftleisten links und rechts frei hängen
+  param deck_h = 12.5 mm in 12..13.5 mm "Höhe der ESP-Auflage"
+  let esp_y = 30 mm
+  sketch esp_plan on xy { saddle = rect(71 mm, 12.4 mm, center: [4.5 mm, esp_y], corner: 1 mm) }
+  esp_saddle = extrude(esp_plan, deck_h)
+  // Anschlag am hinteren Ende. why: nimmt den Druck beim Einstecken des USB-Kabels auf; niedriger als die Platine, damit ein überstehendes Funkmodul darüber passt
+  sketch stop_plan on xy { stop = rect(3 mm, 12.4 mm, center: [-29.5 mm, esp_y], corner: 0.8 mm) }
+  esp_stop = extrude(stop_plan, deck_h + 1.4 mm)
+  // Sieben Durchlässe für die Kabelbinder, passend zu kurzen und langen Platinen. why: alle 10 mm, damit kein Gittersteg davor steht
+  sketch tie_plan on xz(-esp_y) { gates = repeat(rect(7 mm, 3 mm, center: [0, deck_h - 3.3 mm], corner: 0.5 mm), at: row(from: [-25 mm, 0], to: [35 mm, 0], count: 7)) }
+  tie_gates = cut(tie_plan, depth: 12.4 mm, both: true)
+  // Kerben in drei Gitterstegen. why: Platz für nach unten stehende Stifte, unten bleibt der Steg durchgehend
+  sketch pin_plan on xy(20 mm) { notch = repeat(rect(4 mm, 4 mm), at: [[-10 mm, esp_y - 12.7 mm], [-10 mm, esp_y + 12.7 mm], [10 mm, esp_y - 12.7 mm], [10 mm, esp_y + 12.7 mm], [30 mm, esp_y - 12.7 mm], [30 mm, esp_y + 12.7 mm]]) }
+  pin_notches = cut(pin_plan, depth: 17 mm)
+
+  // Drei Taschen, vorn offen für die Drähte: zwei für Wago 221-413 (5 V und GND), eine schmale für Wago 221-412 (Daten)
+  // why: mit der Datenklemme lassen sich Front und Matrix ohne Löten vom Träger trennen
+  let wago_y = -10 mm
+  let data_x = -20 mm
+  param wago_h = 8.4 mm in 8..9 mm "Klemme: Höhe"
+  sketch wago_plan on xy {
+    pocket = rect(22.3 mm, 22.4 mm, corner: 1 mm) - rect(19.1 mm, 19.2 mm)
+    slim = rect(16.8 mm, 22.4 mm, corner: 1 mm) - rect(13.6 mm, 19.2 mm)
+    pockets = repeat(pocket, at: [[50 mm, wago_y], [10 mm, wago_y]]) + move(slim, by: [data_x, wago_y])
+  }
+  wago_walls = extrude(wago_plan, rib_h + 5 mm)
+  // Auflage der schmalen Klemme, dort läuft kein Steg des Gitters längs
+  sketch rest_plan on xy { rest = rect(rib_w, 20.4 mm, center: [data_x, wago_y]) }
+  data_rest = extrude(rest_plan, rib_h)
+  sketch wire_plan on xy(rib_h + 10 mm) { gate = repeat(rect(17 mm, 4 mm), at: [[50 mm, -20.4 mm], [10 mm, -20.4 mm]]) + rect(11.5 mm, 4 mm, center: [data_x, -20.4 mm]) }
+  wire_gates = cut(wire_plan, depth: 10 mm)
+  // Fenster für die Federn. why: so sind sie nur unten verbunden und biegen sich auf ganzer Länge
+  sketch clip_window_plan on xy(rib_h + 15 mm) {
+    window = rect(19.4 mm, 4 mm, center: [0, 10.6 mm]) + rect(4 mm, 7.6 mm, center: [-10.6 mm, -2 mm]) + rect(4 mm, 7.6 mm, center: [10.6 mm, -2 mm])
+    slim = rect(9.6 mm, 4 mm, center: [0, 10.6 mm]) + rect(2.8 mm, 7.6 mm, center: [-7.7 mm, -2 mm]) + rect(2.8 mm, 7.6 mm, center: [7.7 mm, -2 mm])
+    windows = repeat(window, at: [[50 mm, wago_y], [10 mm, wago_y]]) + move(slim, by: [data_x, wago_y])
+  }
+  clip_windows = cut(clip_window_plan, depth: rib_h + 13 mm)
+  // Hintere Federn mit Haken über dem Gehäuse. why: die Haken der großen Klemmen sitzen außen, weil in der Mitte die Niederhalter des Deckels stehen; oben bleiben 0.5 mm Luft zur Rückwand
+  param clip_t = 1.3 mm in 1.1..1.6 mm "Dicke der Federn"
+  let hook_top = rib_h + 11.5 mm
+  sketch rear_plan on xy(1 mm) {
+    leaf = rect(17.8 mm, clip_t, center: [0, 9.5 mm + clip_t / 2])
+    slim = rect(8 mm, clip_t, center: [0, 9.5 mm + clip_t / 2])
+    leaves = repeat(leaf, at: [[50 mm, wago_y], [10 mm, wago_y]]) + move(slim, by: [data_x, wago_y])
+  }
+  rear_leaves = extrude(rear_plan, hook_top - 1 mm)
+  sketch nose_side on yz { nose = polygon([[wago_y + 9.6 mm, rib_h + wago_h - 1.4 mm], [wago_y + 9.5 mm, rib_h + wago_h - 1.3 mm], [wago_y + 7.3 mm, rib_h + wago_h + 0.9 mm], [wago_y + 7.3 mm, rib_h + wago_h + 1.1 mm], [wago_y + 9.5 mm, hook_top], [wago_y + 9.6 mm, hook_top]]) }
+  nose_a1 = extrude(nose_side, 2.5 mm, from: 41.1 mm)
+  nose_a2 = extrude(nose_side, 2.5 mm, from: 56.4 mm)
+  nose_b1 = extrude(nose_side, 2.5 mm, from: 1.1 mm)
+  nose_b2 = extrude(nose_side, 2.5 mm, from: 16.4 mm)
+  nose_c = extrude(nose_side, 8 mm, from: data_x - 4 mm)
+  // Seitenhaken greifen über den Gehäuserand. why: reines Klemmen hielt im Probestück 3 nicht; die Spitze bleibt kurz, damit die Hebel frei sind
+  sketch side_plan on xz(-wago_y + 5 mm) {
+    side = polygon([[9.55 mm, 1.00 mm], [9.55 mm, 16.45 mm], [8.10 mm, 17.90 mm], [8.10 mm, 18.20 mm], [9.90 mm, 20.10 mm], [11.15 mm, 20.10 mm], [11.15 mm, 1.00 mm]])
+    pair = side + mirror(side, across: y)
+    slim = move(side, by: [-2.75 mm, 0]) + mirror(move(side, by: [-2.75 mm, 0]), across: y)
+    outline = move(pair, by: [50 mm, 0]) + move(pair, by: [10 mm, 0]) + move(slim, by: [data_x, 0])
+  }
+  side_leaves = extrude(side_plan, 6 mm, down: true)
+
+  // Durchlässe in den Gitterstegen für Kabelbinder bis 3.5 mm Breite. why: der Binder läuft durch den Steg und über das Kabel, das oben auf dem Gitter liegt
+  sketch guide_plan on xy(5.8 mm) { guides = repeat(rect(4.2 mm, 3 mm), at: [[-60 mm, -30 mm], [-40 mm, -30 mm], [-20 mm, -30 mm], [0 mm, -30 mm], [20 mm, -30 mm], [40 mm, -30 mm], [60 mm, -30 mm], [-60 mm, -50 mm], [-40 mm, -50 mm], [-20 mm, -50 mm], [20 mm, -50 mm], [40 mm, -50 mm], [60 mm, -50 mm], [-60 mm, 10 mm], [-40 mm, 10 mm], [-20 mm, 10 mm], [0 mm, 10 mm], [20 mm, 10 mm], [40 mm, 10 mm], [60 mm, 10 mm], [-40 mm, 50 mm], [-20 mm, 50 mm], [0 mm, 50 mm], [20 mm, 50 mm], [40 mm, 50 mm]]) + repeat(rect(3 mm, 4.2 mm), at: [[-50 mm, -40 mm], [-50 mm, -20 mm], [-50 mm, 0 mm], [-50 mm, 20 mm], [-50 mm, 40 mm], [-30 mm, -40 mm], [-30 mm, 20 mm], [-30 mm, 40 mm], [30 mm, -40 mm], [50 mm, -40 mm], [50 mm, 20 mm], [50 mm, 40 mm]]) }
+  cable_guides = cut(guide_plan, depth: 2.5 mm)
+
+  // Halter für die USB-C-Buchse, Öffnung zeigt nach unten. Der Flansch wird von hinten in den Schlitz gesteckt
+  // why: hinten fängt die Wand das Einstecken ab, vorn halten zwei Backen beim Abziehen, und der Niederhalter des Deckels sichert sie von oben. Schrauben sind nicht nötig
+  param usb_l = 20 mm in 18..23 mm "Flansch der Buchse: Länge"
+  param usb_h = 7 mm in 5..8 mm "Flansch der Buchse: Höhe"
+  param usb_t = 1.9 mm in 1..4 mm "Flansch der Buchse: Dicke"
+  param usb_body = 10 mm in 8..12 mm "Breite der Platine hinter dem Flansch"
+  param usb_play = 0.6 mm in 0.3..1 mm "Spiel im Schlitz: Länge"
+  param usb_gap = 0.3 mm in 0.2..0.7 mm "Spiel im Schlitz: Dicke"
+  param usb_grip = 0.1 mm in 0..0.4 mm "Klemmrippen der Buchse: Untermaß"
+  let usb_z = rib_h + 6.5 mm
+  let usb_floor = usb_z - usb_h / 2
+  let usb_front = -55.8 mm
+  let usb_jaw = 4 mm
+  let usb_slot_y = usb_front + usb_jaw
+  let usb_back = usb_slot_y + usb_t + usb_gap
+  sketch usb_plan on xy { block = rect(usb_l + usb_play + 10 mm, usb_back + 7.4 mm - usb_front, center: [0, (usb_front + usb_back + 7.4 mm) / 2], corner: 1 mm) }
+  usb_block = extrude(usb_plan, usb_z + usb_h / 2 - 0.2 mm)
+  // Schlitz für den Flansch, dahinter Öffnung für Gehäuse und Platine, damit die Lötpunkte dahinter frei liegen
+  sketch usb_slot_plan on xy(usb_z + 10 mm) {
+    flange_slot = rect(usb_l + usb_play, usb_t + usb_gap, center: [0, usb_slot_y + (usb_t + usb_gap) / 2])
+  }
+  usb_slot = cut(usb_slot_plan, depth: 10 mm + usb_z - usb_floor)
+  // why: der Boden unter der Platine liegt 0.6 mm höher, das versteift die Wände und stützt die Platine
+  sketch usb_body_plan on xy(usb_z + 10 mm) { body_slot = rect(usb_body + 1.4 mm, 10 mm, center: [0, usb_back + 4.9 mm]) }
+  usb_body_slot = cut(usb_body_plan, depth: 9.4 mm + usb_z - usb_floor)
+  // Aussparung für den Griff des Steckers. why: er muss bis an den Flansch reichen
+  sketch usb_gate_plan on xy(usb_z + 10 mm) { gate = rect(13.4 mm, usb_jaw + 1 mm, center: [0, usb_front + usb_jaw / 2]) }
+  usb_gate = cut(usb_gate_plan, depth: 14.2 mm)
+
+  // Vier schmale Klemmrippen hinter dem Flansch
+  // why: sie nehmen das Spiel in der Dicke weg. Im Probestück 3 ging die Buchse mit 0.1 mm Untermaß leicht hinein und heraus, mit 0.3 mm nur mit Gewalt
+  let rib_y = usb_slot_y + usb_t - usb_grip
+  sketch crush_plan on yz { rib = polygon([[usb_back + 0.3 mm, usb_floor - 0.5 mm], [rib_y, usb_floor - 0.5 mm], [rib_y, usb_floor + 4.5 mm], [usb_back, usb_floor + 6.6 mm], [usb_back + 0.3 mm, usb_floor + 6.6 mm]]) }
+  crush_a = extrude(crush_plan, 0.8 mm, from: usb_l / 2 - 1.2 mm)
+  crush_b = extrude(crush_plan, 0.8 mm, from: usb_l / 2 - 3 mm)
+  crush_c = mirror(crush_a, across: yz)
+  crush_d = mirror(crush_b, across: yz)
+
+  frame underside = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame esp_seat = place(origin: [-1.4 mm, esp_y, deck_h], z: [0, 0, 1], x: [1, 0, 0])
+  frame tie_a = place(origin: [-25 mm, esp_y, deck_h - 2.9 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame tie_b = place(origin: [15 mm, esp_y, deck_h - 2.9 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame usb_seat = place(origin: [0, usb_slot_y, usb_z], z: [0, 0, 1], x: [0, -1, 0])
+  frame wago_a = place(origin: [50 mm, -10 mm, rib_h], z: [0, 0, 1], x: [1, 0, 0])
+  frame wago_b = place(origin: [10 mm, -10 mm, rib_h], z: [0, 0, 1], x: [1, 0, 0])
+  frame wago_data = place(origin: [data_x, wago_y, rib_h], z: [0, 0, 1], x: [1, 0, 0])
+  frame tab_seats = axis(tab_holes, at: tabs.end)
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  check min_wall >= 0.7 mm
+}

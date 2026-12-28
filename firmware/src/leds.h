@@ -5,5 +5,6 @@
 #include <stdint.h>
 
 void beginLeds(int pin);
+void moveLeds(int pin);  // to another pin; the LEDs on the old one go dark
 void setLed(int index, uint8_t red, uint8_t green, uint8_t blue);  // waits until the last picture has been sent
 void showLeds();                                                   // returns at once

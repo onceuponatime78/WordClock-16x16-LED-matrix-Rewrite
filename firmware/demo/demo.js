@@ -24,12 +24,13 @@
     run(`temperature ${weather ? TEMPERATURE : 'none'}`);
     run(`sky ${weather ? WEATHER : 0}`);
     const day = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5;
+    run(`tomorrow ${day + 1}`);
     const parts = run(`frame ${Math.round(performance.now() - begun)} 1 ${now.getHours()} ${now.getMinutes()} ${now.getSeconds()} ${Math.floor(Math.random() * 2 ** 31)} ${day} ${-now.getTimezoneOffset()}`).split(' ');
-    const [moving, night, limit, effect, reminded, timer, timerEnd, alarm, dayStart, dayEnd, game, score, waking, solar, battery, car, pixels] = parts;
+    const [moving, night, limit, effect, reminded, timer, timerEnd, alarm, dayStart, dayEnd, game, score, waking, solar, battery, car, sky, pixels] = parts;
     const text = value => value === '-' ? '' : value;
     last = {
       night: night === '1', limit: +limit, effect: +effect, reminded: +reminded, alarm: alarm === '1', dayStart: +dayStart, dayEnd: +dayEnd,
-      game: text(game), score: text(score), waking: waking === '1', solar: +solar, battery: +battery, car: +car, sentence: parts.slice(17).join(' '),
+      game: text(game), score: text(score), waking: waking === '1', solar: +solar, battery: +battery, car: +car, sky: text(sky), sentence: parts.slice(18).join(' '),
       time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
     };
     const news = JSON.stringify(last) + timerEnd;

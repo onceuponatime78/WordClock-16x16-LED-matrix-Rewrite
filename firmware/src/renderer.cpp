@@ -59,6 +59,13 @@ void Renderer::setTemperature(bool known, float celsius) {
     degrees = rounded;
 }
 
+void Renderer::setTomorrow(int day, float celsius) {
+    const int rounded = lroundf(celsius);
+    if (tomorrow && rounded != tomorrowDegrees) dirty = true;
+    tomorrowDay = day;
+    tomorrowDegrees = rounded;
+}
+
 void Renderer::startAct(Act wanted) {
     actPending = wanted;
     if (wanted != Act::None) return;
@@ -318,13 +325,15 @@ void Renderer::dismissReminder(int word) {
 // Which extra words does the calendar switch on, and in which colours?
 void Renderer::collectReminders(const Moment &moment) {
     const Plate &plate = plates[settings.plate];
-    reminded = 0;
+    reminded = dueToday = dueTomorrow = 0;
     for (auto &colors : reminderColors) colors.clear();
     for (const Reminder &reminder : reminders) {
-        if (!reminder.activeAt(moment.day, moment.hour * 60 + moment.minute)) continue;
+        const int minute = moment.hour * 60 + moment.minute;
+        if (!reminder.activeAt(moment.day, minute)) continue;
         for (int i = 0; i < extraWordCount(plate); i++) {
             if (reminder.word != plate.extra[i].name) continue;
             reminded |= 1 << i;
+            if (plate.extra[i].dated) (reminder.forToday(moment.day, minute) ? dueToday : dueTomorrow) |= 1 << i;
             reminderColors[i].push_back(reminder.color);
         }
     }
@@ -387,9 +396,11 @@ Renderer::Mode Renderer::chooseMode(const Moment &moment) {
     if (temperaturePending && !performing) {
         temperaturePending = false;
         temperature = true;
-        temperatureUntil = now + settings.weatherShow * 1000;
+        temperatureUntil = tomorrowFrom = now + settings.weatherShow * 1000;
+        if (plates[settings.plate].tomorrow && tomorrowDay == moment.day + 1) temperatureUntil += settings.weatherShow * 1000;
     }
     if (temperature && (!temperatureKnown || reached(now, temperatureUntil))) temperature = false;
+    if (const bool next = temperature && reached(now, tomorrowFrom); next != tomorrow) tomorrow = next, dirty = true;
     if (showPending && !performing) {
         showPending = false;
         show = showSeconds > 0;
@@ -436,6 +447,7 @@ bool Renderer::update(const Moment &moment) {
     const Mode next = chooseMode(moment);
     const bool quiet = night && !settings.fxNight;
     const Sky above = chooseSky(next, moment);
+    skyTime = chooseSky(Mode::Time, moment);
     if (above == Sky::Sunrise && !waking) wakeLevel = std::min(1.0f, 1.1f - (skyUntil - now) / float(SKY_PREVIEW_MS));
     const bool nowAnimated = next == Mode::Show || next == Mode::Alarm || above != Sky::None || (next == Mode::Time && settings.fx && !quiet);
     if (above != skyNow) dirty = true;
@@ -532,22 +544,27 @@ static Mask surroundings(const Mask &mask) {
     return out;
 }
 
-// The word of the plate, if it has one, and the number where there is more room
+// The word of the plate, if it has one, and the number where there is more room.
+// Plates with TODAY and TOMORROW show the temperature of now and then the highest one of tomorrow.
 void Renderer::buildTemperature(uint32_t wordColor, int brightness) {
     constexpr int ROWS = 7;
     const Plate &plate = plates[settings.plate];
     Mask word;
     for (int i = 0; i < extraWordCount(plate); i++)
-        if (!strncmp(plate.extra[i].name, "TEMPERATUR", 10)) findWords(plate, plate.extra[i].words, word);
-    int first = 0, last = SIZE - 1, top = (SIZE - ROWS) / 2;
-    while (first < SIZE && !word.rows[first]) first++;
-    while (last >= 0 && !word.rows[last]) last--;
-    if (first < SIZE) {
-        const int below = SIZE - 1 - last;
-        top = below >= first ? last + 1 + (below - ROWS + 1) / 2 : (first - ROWS) / 2;
+        if (isTemperature(plate.extra[i])) findWords(plate, plate.extra[i].words, word);
+    const bool next = tomorrow && plate.tomorrow;
+    if (plate.today) findWords(plate, next ? plate.tomorrow : plate.today, word);
+    const int number = next ? tomorrowDegrees : degrees;
+    int room = 0, top = (SIZE - ROWS) / 2;  // in the largest gap between the words, the lowest one if there are several
+    for (int first = 0, row = 0; row < SIZE; row++) {
+        if (word.rows[row]) first = row + 1;
+        const int free = row + 1 - first;
+        if (free < room || free < ROWS) continue;
+        room = free;
+        top = first + (free - ROWS + (first && row == SIZE - 1)) / 2;
     }
     paint(word, wordColor, brightness);
-    paint(temperatureDigits(degrees, top), settings.weatherColor ? temperatureColor(degrees) : wordColor, brightness);
+    paint(temperatureDigits(number, top), settings.weatherColor ? temperatureColor(number) : wordColor, brightness);
 }
 
 void Renderer::buildScene(const Moment &moment) {
@@ -608,10 +625,18 @@ void Renderer::buildScene(const Moment &moment) {
             uint16_t lit = settings.words | remindedWords();
             for (int i = 0; waking && wakeRings && i < extraWordCount(plate); i++)
                 if (!strncmp(plate.extra[i].name, "ALARM", 5)) lit |= 1 << i;
-            Mask extra[16], all = time;
+            if (plate.single) {  // the calendar goes first
+                if (remindedWords()) lit = remindedWords();
+                lit &= -lit;
+            }
+            Mask extra[16], date, all = time;
+            const bool today = dueToday & remindedWords(), next = dueTomorrow & remindedWords();
+            if (today != next && plate.today) findWords(plate, today ? plate.today : plate.tomorrow, date);  // with both it would be unclear
+            all |= date;
             for (int i = 0; i < extraWordCount(plate); i++) {
                 if (!(lit >> i & 1)) continue;
                 findWords(plate, plate.extra[i].words, extra[i]);
+                if (plate.extra[i].boss) findWords(plate, plate.boss[settings.boss], extra[i]);
                 all |= extra[i];
             }
             if (animated && (settings.fxEdge || sunrise)) {
@@ -635,6 +660,7 @@ void Renderer::buildScene(const Moment &moment) {
                     paint(share, reminderColors[i][part], wordBrightness);
                 }
             }
+            paint(date, wordColor, wordBrightness);
             paint(time, wordColor, wordBrightness);
             spoken = readWords(plate, timeWords(plate, moment.hour, moment.minute, settings.minutes));
             break;

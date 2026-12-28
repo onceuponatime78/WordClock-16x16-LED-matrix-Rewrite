@@ -1,0 +1,1 @@
+{"name": "Prusa CORE One", "bed": ["250 mm", "220 mm", "270 mm"]}

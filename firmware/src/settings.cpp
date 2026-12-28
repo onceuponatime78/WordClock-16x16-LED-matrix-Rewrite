@@ -24,6 +24,18 @@ static bool validPlace(const std::string &text) {
     return text.empty() || parsePlace(text, latitude, longitude);
 }
 
+// Pins of the ESP32 that can send and are free on usual boards. Not: 0 (button), 1 and 3 (USB), 6 to 11 (flash),
+// 12 and 15 (read at the start), 34 to 39 (only inputs). The page has the same list.
+static const int LED_PINS[] = {2, 4, 5, 13, 14, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33};
+
+static bool validLedPin(const std::string &text) {
+    int pin;
+    if (!parseNumber(text, 0, 255, pin)) return false;
+    for (const int known : LED_PINS)
+        if (pin == known) return true;
+    return false;
+}
+
 static bool validFavorites(const std::string &text) {
     return text.empty() || (text.size() == 64 && text.find_first_not_of("0123456789abcdef") == std::string::npos);
 }
@@ -80,6 +92,7 @@ const Field fields[] = {
     WORD_COLOR(0), WORD_COLOR(1), WORD_COLOR(2), WORD_COLOR(3), WORD_COLOR(4), WORD_COLOR(5),
     WORD_COLOR(6), WORD_COLOR(7), WORD_COLOR(8), WORD_COLOR(9), WORD_COLOR(10), WORD_COLOR(11),
     WORD_COLOR(12), WORD_COLOR(13), WORD_COLOR(14), WORD_COLOR(15),
+    FIELD(boss, U8, User, 0, 2, 0),
 
     TEXT(reminders, User, "", validReminders),
 
@@ -146,6 +159,7 @@ const Field fields[] = {
     TEXT(ntp, User, "pool.ntp.org", validHost),
     TEXT(tz, User, "CET-1CEST,M3.5.0,M10.5.0/3", validTimeZone),
     FIELD(offline, Bool, ReadOnly, 0, 1, false),
+    {"ledPin", Field::U8, Field::User, offsetof(Settings, ledPin), 0, 33, LED_PIN, nullptr, validLedPin},
 
     SWITCH(mqtt, false),
     TEXT(mqttHost, User, "", validBroker),
@@ -195,11 +209,12 @@ bool setField(Settings &s, const Field &f, const std::string &text) {
     int number;
     uint32_t color;
     bool on;
+    if (f.valid && !f.valid(text)) return false;
     switch (f.type) {
         case Field::Bool: return parseBool(text, on) && setField(s, f, uint32_t(on));
         case Field::Color: return parseColor(text, color) && setField(s, f, color);
         case Field::Text:
-            if (text.size() >= f.max || (f.valid && !f.valid(text))) return false;
+            if (text.size() >= f.max) return false;
             strcpy(data(s, f), text.c_str());
             return true;
         default: return parseNumber(text, f.min, f.max, number) && setField(s, f, uint32_t(number));
