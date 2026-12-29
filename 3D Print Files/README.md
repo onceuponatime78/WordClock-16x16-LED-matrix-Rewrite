@@ -23,7 +23,8 @@ case: the parts do not fit the AWSW parts, but the firmware runs on both.
 
 > **Status:** built and running with the fronts Bottom Half Clock English and Full Front English, and with the carrier, lid and stand
 > from this folder. The other fronts have the same geometry apart from the letters. They are checked in the slicer and against the
-> firmware, not printed.
+> firmware, not printed. Since then the lid has got one more bar, over the small
+> clamp. This version is checked in the design and the slicer, not printed. The lid without the bar fits too.
 
 ## Folders
 

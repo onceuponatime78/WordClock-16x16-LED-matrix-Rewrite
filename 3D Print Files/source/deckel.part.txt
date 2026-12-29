@@ -33,6 +33,9 @@ part "Deckel" {
   // why: halten Klemmen und Buchse in ihren Taschen, ohne sie zu drücken (0.3 bis 0.5 mm Luft)
   sketch wago_pad_plan on xy(rise - 6.1 mm) { pads = repeat(rect(12 mm, 5 mm, corner: 1 mm), at: [[50 mm, -3.5 mm], [10 mm, -3.5 mm]]) }
   wago_pads = extrude(wago_pad_plan, 4 mm)
+  // Schmaler Niederhalter für die Datenklemme. why: er steht zwischen dem mittleren Haken und den Hebeln, mit 0.65 mm Luft zu beiden
+  sketch data_pad_plan on xy(rise - 6.1 mm) { pad = rect(10 mm, 3.5 mm, center: [-20 mm, -5.1 mm], corner: 1 mm) }
+  data_pad = extrude(data_pad_plan, 4 mm)
   let usb_pad_z = 10 mm + usb_h / 2
   sketch usb_pad_plan on xy(usb_pad_z) { pad = rect(12 mm, 5 mm, center: [0, -50.2 mm], corner: 1 mm) }
   usb_pad = extrude(usb_pad_plan, rise - 1.5 mm - usb_pad_z)
