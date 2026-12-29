@@ -27,12 +27,13 @@ A flat case of 184 x 184 x 36 mm with one USB-C cable. The letters are behind a 
 The front can be changed without soldering.
 
 <p>
-  <img src="docs/images/photo-front.jpg" width="32%" alt="Photo of the printed clock in its stand, showing IT IS TWENTY TO TWELVE + 4 MINUTES in red">
-  <img src="docs/images/photo-back.jpg" width="32%" alt="Photo of the back with the cable, the holes for the wall and the slots for air">
-  <img src="docs/images/photo-side.jpg" width="32%" alt="Photo of the flat clock from the side">
+  <img src="docs/images/photo-front.jpg" width="24%" alt="Photo of the printed clock in its stand, showing IT IS TWENTY TO TWELVE + 4 MINUTES in red">
+  <img src="docs/images/photo-full-front.jpg" width="24%" alt="Photo of the clock with the front Full Front English, showing IT IS TWENTY PAST TWELVE in warm white over a blue effect">
+  <img src="docs/images/photo-back.jpg" width="24%" alt="Photo of the back with the cable, the holes for the wall and the slots for air">
+  <img src="docs/images/photo-side.jpg" width="24%" alt="Photo of the flat clock from the side">
 </p>
 
-*Photos of the first printed clock, with the front Bottom Half Clock English*
+*Photos of the printed clock: Bottom Half Clock English on the left, Full Front English next to it*
 
 [![How the clock goes together](docs/images/assembly.webp)](3D%20Print%20Files/ASSEMBLY.md)
 

@@ -26,6 +26,10 @@
 
 ## Wiring
 
+![Photo of the wired carrier: ESP32 with the cut USB cable at the top, the three clamps in the middle, the USB-C socket at the bottom](../docs/images/photo-inside.jpg)
+
+*The finished wiring. Clamps from left to right: data, ground, 5 V. Go by the table, not by the colours: here the ground wire of the matrix is white.*
+
 Strip 11 mm, close the lever, pull at every wire.
 
 | Clamp | Wires |

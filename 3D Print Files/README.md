@@ -3,12 +3,13 @@
 ![The clock in its stand](../docs/images/clock.jpg)
 
 <p>
-  <img src="../docs/images/photo-front.jpg" width="32%" alt="Photo of the printed clock in its stand, showing IT IS TWENTY TO TWELVE + 4 MINUTES in red">
-  <img src="../docs/images/photo-back.jpg" width="32%" alt="Photo of the back with the cable, the holes for the wall and the slots for air">
-  <img src="../docs/images/photo-side.jpg" width="32%" alt="Photo of the flat clock from the side">
+  <img src="../docs/images/photo-front.jpg" width="24%" alt="Photo of the printed clock in its stand, showing IT IS TWENTY TO TWELVE + 4 MINUTES in red">
+  <img src="../docs/images/photo-full-front.jpg" width="24%" alt="Photo of the clock with the front Full Front English, showing IT IS TWENTY PAST TWELVE in warm white over a blue effect">
+  <img src="../docs/images/photo-back.jpg" width="24%" alt="Photo of the back with the cable, the holes for the wall and the slots for air">
+  <img src="../docs/images/photo-side.jpg" width="24%" alt="Photo of the flat clock from the side">
 </p>
 
-*Photos of the first printed clock, with the front Bottom Half Clock English*
+*Photos of the printed clock: Bottom Half Clock English on the left, Full Front English next to it*
 
 A flat clock, 184 x 184 x 36 mm, with three word fields in eight languages. It is not a copy of the AWSW
 case: the parts do not fit the AWSW parts, but the firmware runs on both.
@@ -20,9 +21,9 @@ case: the parts do not fit the AWSW parts, but the firmware runs on both.
 - The front can be changed without soldering
 - Stands in its stand or hangs on the wall
 
-> **Status:** the first clock is built and running, with the front Bottom Half Clock English, this lid and this stand. The carrier here is
-> its successor with better holders for the clamps and the socket. It is printed too, and the ESP32, the clamps, the socket and the cables fit.
-> The other fronts are checked in the slicer and against the firmware, not printed.
+> **Status:** built and running with the fronts Bottom Half Clock English and Full Front English, and with the carrier, lid and stand
+> from this folder. The other fronts have the same geometry apart from the letters. They are checked in the slicer and against the
+> firmware, not printed.
 
 ## Folders
 
