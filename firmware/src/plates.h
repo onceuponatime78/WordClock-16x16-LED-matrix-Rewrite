@@ -28,7 +28,7 @@ struct ExtraWord {
 };
 
 constexpr int WORD_PLACES = 30;  // that can be switched on: the phrases of the plate, then texts of the owner, see own_texts.h
-constexpr int MAX_PHRASES = 24;  // of a plate, so that some places are always left
+constexpr int MAX_PHRASES = 25;  // of a plate, so that some places are always left
 
 struct Plate {
     const char *id, *name;

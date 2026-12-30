@@ -4,7 +4,7 @@
 import sys
 sys.path[:0]=[sys.path[0]+'/..']
 from firmware_plates import *
-MOST=24   # phrases of a plate. The clock has 30 places, the rest is for texts of its owner
+MOST=25   # phrases of a plate. The clock has 30 places, the rest is for texts of its owner
 # * = with TODAY or TOMORROW in the calendar. BOSS stands for LADY and LADY BOSS, too
 OWN='''
 en2026 en2026full: GOOD DAY, GOOD HOLIDAY, TRASH DAY*, BIRTHDAY DINNER*, HOLIDAY DINNER*, CAR OPEN, CAR DOOR OPEN, CAR WINDOW OPEN, WIFI READY
@@ -41,6 +41,7 @@ it2026 it2026full: AUTO, FINESTRA
 nl2026full: GFT AFVAL*, WAS
 sv2026 sv2026full: MAT, BIL
 pl2026 pl2026full: DRZWI OKNO OTWARTE
+en2026office: PANIC TIME
 nl2026office: WEEKEND NU
 pl2026office: SPOTKANIE BEZ PANIKI, BOSS DRZEMKA, BOSS PRACA ZDALNA
 de2025: WORDCLOCK NEUSTART, NEUSTART, MÜLL

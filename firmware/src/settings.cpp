@@ -161,6 +161,8 @@ const Field fields[] = {
     TEXT(schedule, User, "", validSchedule),
     FIELD(scheduleDone, U32, Secret, 0, UINT32_MAX, 0),
     SWITCH(updates, false),
+    SWITCH(autoUpdate, false),
+    TEXT(triedVersion, Secret, "", nullptr),
 
     TEXT(ntp, User, "pool.ntp.org", validHost),
     TEXT(tz, User, "CET-1CEST,M3.5.0,M10.5.0/3", validTimeZone),

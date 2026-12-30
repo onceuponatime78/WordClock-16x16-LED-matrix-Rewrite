@@ -64,4 +64,8 @@ bool isNewer(const std::string &version, const std::string &than) {
     return false;
 }
 
+bool installsItself(const std::string &latest, const std::string &current, const std::string &tried, int hour) {
+    return (hour == 3 || hour == 4) && latest != tried && isNewer(latest, current);
+}
+
 std::string updateFile(const std::string &version) { return "wordclock-" + version + "-update.bin"; }

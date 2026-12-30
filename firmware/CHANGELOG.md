@@ -4,6 +4,12 @@ This firmware has its own version numbers. They have nothing to do with the V1 t
 The last number stands for corrections, the middle one for new functions, the first one for changes after which the
 clock has to be set up again.
 
+## 1.15.0
+
+- The clock can install new versions by itself, at night between 3 and 5 o'clock. Off by default, under *Settings → Firmware*. It waits for the end of a timer, an alarm, the wake-up light or a game, and it does not try a version again that did not start properly
+- One more phrase on the English Office front: PANIC TIME
+- The page shows the phrases of a plate in alphabetical order
+
 ## 1.14.0
 
 - 238 more phrases on the 24 fronts to print and on eight older plates, from words that they have already, such as GOOD DAY, CAR DOOR OPEN, NOT NOW or READY FOR THE LADY. Printed fronts get them with the update, no letter changes

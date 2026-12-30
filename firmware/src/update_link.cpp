@@ -122,6 +122,7 @@ void work(bool wanted) {
     tell("loading", latest);
     if (!install(site, *latest)) return tell("broken");
     claim.restarts = true;
+    change([&latest](Settings &s) { copyText(s.triedVersion, latest->version); });  // saved before the restart
     tell("restart");
     sendCommand({Command::Restart});
 }
@@ -154,10 +155,22 @@ bool startUpdate(bool install) {
     return running;
 }
 
-void watchUpdates(bool wanted, bool online, uint32_t now) {
+static void installAtNight(const Settings &settings, int hour, uint32_t now) {
+    static uint32_t startedAt = 0;
+    static bool started = false;
+    if (hour < 0 || (started && now - startedAt < RETRY_MS)) return;
+    const auto latest = updateState().latest;
+    if (!latest || !installsItself(latest->version, VERSION, settings.triedVersion, hour) || !startUpdate(true)) return;
+    started = true;
+    startedAt = now;
+}
+
+void watchUpdates(const Settings &settings, bool online, int hour, uint32_t now) {
     static uint32_t askedAt = 0;
     static bool asked = false;
-    if (!wanted || !online || now - askedAt < FIRST_MS) return;
+    if (!online) return;
+    if (settings.autoUpdate) installAtNight(settings, hour, now);
+    if (!(settings.updates || settings.autoUpdate) || now - askedAt < FIRST_MS) return;
     const uint32_t pause = !asked ? 0 : !strcmp(updateState().status, "failed") ? RETRY_MS : PERIOD_MS;
     if (now - askedAt < pause || !startUpdate(false)) return;
     asked = true;

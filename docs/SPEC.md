@@ -52,7 +52,7 @@ Where the 2023 GPL code phrases a language differently on its own plate, keep it
 HEURE is singular for UNE; no HEURES after MIDI and MINUIT. Swedish "I" must stand between the minute word and HALV or the hour.
 
 Extra words: every meaningful additional word of a plate (for example ALARM, GEBURTSTAG, URLAUB, UPDATE, WLAN, WORDCLOCK; "GELBER SACK" spans two rows)
-can be switched on with its own colour. Time words are drawn on top. Up to 24 per plate. The places up to 30 take own scrolling texts, counted from the last one (`src/own_texts.h`).
+can be switched on with its own colour. Time words are drawn on top. Up to 25 per plate. The places up to 30 take own scrolling texts, counted from the last one (`src/own_texts.h`).
 On plates with TODAY and TOMORROW the calendar adds one of them to words marked as `dated`, but none if both would apply.
 On plates marked as `single` (Office) the phrases share words, so only one lights up; the calendar goes first. The setting `boss` completes phrases about BOSS, LADY or LADY BOSS.
 
@@ -89,7 +89,7 @@ On plates marked as `single` (Office) the phrases share words, so only one light
 14. **Security**: requests that change something need POST and a custom header (Smart-Home URLs excepted), Host check against DNS rebinding, body size limit except for authorised firmware uploads.
     WiFi password and secrets are never sent to the browser. All strings are escaped in HTML and JSON.
 15. **Settings** in NVS under an own namespace, one place that defines name, type, range and default. Changes are saved at most every few seconds. Factory reset. Export and import are not needed.
-16. No cloud, no telemetry, nothing is installed by itself. Looking for a new version once a day is off by default.
+16. No cloud, no telemetry, nothing is installed by itself unless the user has switched that on. Looking for a new version once a day and installing it at night are off by default.
 17. **Online update** (`src/update_link.*`), started by page, MQTT or `/do/update`: the clock reads `update.json` and the image from the installation page on GitHub. The address is fixed, the
     certificate is checked, so this needs no password. TLS needs about 45 KB for a moment: one connection for both files, the effect pauses, and during an installation MQTT pauses too.
 18. **Schedule** (`src/schedule.*`): up to 12 entries with days, time and what changes. After a power cut the clock catches up on what it missed.

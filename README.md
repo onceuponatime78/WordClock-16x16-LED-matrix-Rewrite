@@ -100,7 +100,7 @@ Choose yours under *Settings → Front plate*; those of 2023 have the year in th
 
 <img src="docs/images/signals.png" alt="Wake-up light, finished washing machine, warning of rain and a picture of your own on the front plate">
 
-- 30 places per plate: up to 24 extra words and phrases, such as ALARM, BIRTHDAY or GARBAGE, and own scrolling texts in the rest, each with its own colour
+- 30 places per plate: up to 25 extra words and phrases, such as ALARM, BIRTHDAY or GARBAGE, and own scrolling texts in the rest, each with its own colour
 - Calendar: the word for trash day lights up from the evening before in the colour of the bin, every 1 to 4 weeks; also for birthdays and single dates. Tap the word when it is done
 - Your own messages as scrolling text
 - Kitchen timer with a countdown in large digits or as an hourglass with running sand
@@ -146,7 +146,7 @@ Each of them can be switched on separately and tried out at once. Only New Year 
 - Works without a router too, with its own WiFi
 - Optional password, and a key for the smart home addresses; the browser stays signed in, also after a restart of the clock
 - All settings can be saved to a file and loaded again
-- Online update: the clock finds new versions on GitHub and installs them with one click, or from Home Assistant; if the new version does not start properly, the clock returns to the old one
+- Online update: the clock finds new versions on GitHub and installs them with one click, from Home Assistant or, if you like, by itself at night; if the new version does not start properly, the clock returns to the old one
 
 ## Installation
 

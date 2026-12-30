@@ -81,6 +81,8 @@ struct Settings {
     char schedule[400];     // see schedule.h
     uint32_t scheduleDone;  // minutes since 1970, local time; everything before has been carried out
     bool updates;           // look for a new version once a day
+    bool autoUpdate;        // and install it at night
+    char triedVersion[12];  // the last one that was installed from GitHub, see installsItself()
 
     char ntp[64], tz[64];
     bool offline;  // own access point instead of a router

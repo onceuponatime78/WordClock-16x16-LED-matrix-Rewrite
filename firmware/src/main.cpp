@@ -370,7 +370,9 @@ static void step(uint32_t now) {
     draw(moment);
     followSchedule(moment);
     keepScore();
-    watchUpdates(settings.updates, network.online(), now);
+    // A restart must not end a timer, an alarm, the wake-up light or a game.
+    const bool busy = !moment.timeValid || renderer.timerLeft() || renderer.alarm() || renderer.wakes() || *renderer.currentGame().name();
+    watchUpdates(settings, network.online(), busy ? -1 : moment.hour, now);
     if (now - reportAt >= REPORT_MS) {
         reportAt = now;
         report(moment);

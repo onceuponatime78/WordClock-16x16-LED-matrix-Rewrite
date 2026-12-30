@@ -1406,6 +1406,9 @@ static void testUpdates() {
     auto with = [&](const std::string &from, const std::string &to) { std::string text = good; return text.replace(text.find(from), from.size(), to); };
     for (const std::string &wrong : {std::string(), std::string("<html>"), with("1.10.0", "1.10"), with("1.10.0", "../../a"), with("1.10.0", "1.1.0\\n"), with("1660960", "5"), with("1660960", "99999999"), with("\"notes\"", "\"other\""), good.substr(0, good.size() - 5)})
         check(!parseRelease(wrong, release) && release.version == "1.10.0", "wrong answer: " + wrong);
+    check(installsItself("1.15.0", "1.14.1", "", 3) && installsItself("1.15.0", "1.14.1", "1.14.1", 4), "installs itself at night");
+    check(!installsItself("1.15.0", "1.14.1", "", 2) && !installsItself("1.15.0", "1.14.1", "", 5) && !installsItself("1.15.0", "1.14.1", "", -1), "not by day, not while busy");
+    check(!installsItself("1.15.0", "1.14.1", "1.15.0", 3) && !installsItself("1.14.1", "1.14.1", "", 3) && !installsItself("", "1.14.1", "", 3), "each version once, only newer ones");
     check(isNewer("1.10.0", "1.9.2") && isNewer("2.0.0", "1.9.9") && isNewer("1.9.1", "1.9.0") && !isNewer("1.9.0", "1.9.0") && !isNewer("1.8.9", "1.9.0") && !isNewer("", "1.0.0") && !isNewer("1.x.0", "1.0.0"), "newer versions");
     check(updateFile("1.9.0") == "wordclock-1.9.0-update.bin", "name of the file");
 }

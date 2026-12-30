@@ -52,7 +52,8 @@ The backup contains your WiFi password, so do not share it.
 
 Open *Settings → Firmware*. The page shows whether there is a newer version, *Install now* does the rest: the clock downloads the
 file from the installation page on GitHub over an encrypted connection, which takes about half a minute. With *Look for new versions every day*
-the clock asks by itself, but it never installs anything by itself. With MQTT, Home Assistant shows the update too and can start it.
+the clock asks by itself. With *Install updates automatically* it also installs them, at night between 3 and 5 o'clock, and each version only once:
+one that did not start properly has to be installed by hand. Both are off by default. With MQTT, Home Assistant shows the update too and can start it.
 
 Without internet, or for your own build, choose the update file or `firmware.bin` there yourself. This needs a password (*Settings → Password*);
 without one, uploads are refused.

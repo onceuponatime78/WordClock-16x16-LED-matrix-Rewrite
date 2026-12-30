@@ -51,7 +51,7 @@ cd .. && python letters.py en2026-2           # the design in source/ shows the 
 python letters.py                             # and brings the original back
 ```
 
-- `"OLD=NEW"` replaces a phrase, `"OLD="` removes one, `"=NEW"` adds one; several at once are possible. A plate has at most 24 phrases.
+- `"OLD=NEW"` replaces a phrase, `"OLD="` removes one, `"=NEW"` adds one; several at once are possible. A plate has at most 25 phrases.
 - Plates are called language + `2026` (Bottom Half Clock), `2026full` or `2026office`, for example `de2026full`. An adapted plate can be adapted again.
 - The words of the time never move. Of the other words, as few as possible move, and the filler letters stay as well. The same change always gives the same result.
 - If the words do not fit, the script says so after about a minute. Take shorter words or remove a phrase.
