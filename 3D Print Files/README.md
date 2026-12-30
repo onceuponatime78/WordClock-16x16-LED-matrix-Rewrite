@@ -3,13 +3,15 @@
 ![The clock in its stand](../docs/images/clock.jpg)
 
 <p>
-  <img src="../docs/images/photo-front.jpg" width="24%" alt="Photo of the printed clock in its stand, showing IT IS TWENTY TO TWELVE + 4 MINUTES in red">
-  <img src="../docs/images/photo-full-front.jpg" width="24%" alt="Photo of the clock with the front Full Front English, showing IT IS TWENTY PAST TWELVE in warm white over a blue effect">
-  <img src="../docs/images/photo-back.jpg" width="24%" alt="Photo of the back with the cable, the holes for the wall and the slots for air">
-  <img src="../docs/images/photo-side.jpg" width="24%" alt="Photo of the flat clock from the side">
+  <img src="../docs/images/photo-front.jpg" width="32%" alt="Photo of the printed clock in its stand, showing IT IS TWENTY TO TWELVE + 4 MINUTES in red">
+  <img src="../docs/images/photo-full-front.jpg" width="32%" alt="Photo of the clock with the front Full Front English, showing IT IS TWENTY PAST TWELVE in warm white over a blue effect">
+  <img src="../docs/images/photo-office.jpg" width="32%" alt="Photo of the clock with the front Office English, showing IT IS HALF PAST EIGHT + 2 MINUTES and SEND MORE COFFEE">
+  <img src="../docs/images/photo-back.jpg" width="32%" alt="Photo of the back with the cable, the holes for the wall and the slots for air">
+  <img src="../docs/images/photo-side.jpg" width="32%" alt="Photo of the flat clock from the side">
+  <img src="../docs/images/photo-inside.jpg" width="32%" alt="Photo of the wired carrier with the ESP32, the three clamps and the USB-C socket">
 </p>
 
-*Photos of the printed clock: Bottom Half Clock English on the left, Full Front English next to it*
+*Photos of the printed clock. Top: Bottom Half Clock, Full Front and Office in English. Below: the back, the side and the inside*
 
 A flat clock, 184 x 184 x 36 mm, with three word fields in eight languages. It is not a copy of the AWSW
 case: the parts do not fit the AWSW parts, but the firmware runs on both.
@@ -21,10 +23,8 @@ case: the parts do not fit the AWSW parts, but the firmware runs on both.
 - The front can be changed without soldering
 - Stands in its stand or hangs on the wall
 
-> **Status:** built and running with the fronts Bottom Half Clock English and Full Front English, and with the carrier, lid and stand
-> from this folder. The other fronts have the same geometry apart from the letters. They are checked in the slicer and against the
-> firmware, not printed. Since then the lid has got one more bar, over the small
-> clamp. This version is checked in the design and the slicer, not printed. The lid without the bar fits too.
+> **Status:** built and running with all three fronts in English, and with the carrier, lid and stand from this folder. The fronts in the
+> other languages have the same geometry apart from the letters. They are checked in the slicer and against the firmware, not printed.
 
 ## Folders
 
