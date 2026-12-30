@@ -8,10 +8,12 @@
 #include <algorithm>
 
 #include "font.h"
+#include "own_texts.h"
 
 constexpr uint32_t FADE_MS = 300, DISSOLVE_MS = 900, OLD_LETTERS_MS = 250, TYPE_MS = 70, FALL_ROW_MS = 55, FALL_DELAY_MS = 500;
 constexpr int TRAIL_ROWS = 5;
-constexpr uint32_t TEXT_STEP_MS = 60, DIGITAL_MS = 15000, ALARM_MS = 60000, BLINK_MS = 500;
+constexpr int STEP_MS[] = {160, 130, 100, 80, 60, 50, 42, 35, 29, 24};  // of a text by one column, for textSpeed 1..10
+constexpr uint32_t DIGITAL_MS = 15000, ALARM_MS = 60000, BLINK_MS = 500;
 constexpr uint8_t EDGE_OPACITY = 225;
 constexpr uint32_t LETTERS_MS = 180000;
 constexpr int OWN_SIGNAL_S = 10, MAX_SIGNALS = 8, WAKE_AFTER = 10 /* minutes */, RAIN_PERCENT = 50;
@@ -28,11 +30,29 @@ static bool reached(uint32_t now, uint32_t time) { return int32_t(now - time) >=
 void Renderer::configure(const Settings &changed) {
     if (changed.transition != settings.transition && mode == Mode::Time) preview = true;
     if (strcmp(changed.reminders, settings.reminders)) dismissed = 0;  // a new calendar counts afresh
+    const bool samePlate = changed.plate == settings.plate;
+    const uint32_t before = settings.words;
     settings = changed;
     parseReminders(settings.reminders, reminders);
     parseComments(settings.comments, comments);
     timesMinute = -1;
     dirty = true;
+    // A text that has just been switched on does not wait for its turn; after a restart all of them do.
+    const uint32_t added = settings.words & ~before & ownPlaces(settings.ownTexts, plates[settings.plate]);
+    if (added && samePlate && settings.on && lastMinute >= 0) showOwnText(__builtin_ctz(added));
+}
+
+void Renderer::showOwnText(int place) {
+    const bool due = remindedWords() >> place & 1 && !reminderColors[place].empty();
+    showText(ownText(settings.ownTexts, plates[settings.plate], place), due ? reminderColors[place].front() : settings.wordColor[place], textLight());
+}
+
+bool Renderer::showNextOwnText(int turn) {
+    uint32_t places = (settings.words | remindedWords()) & ownPlaces(settings.ownTexts, plates[settings.plate]);
+    if (!places) return false;
+    for (turn %= __builtin_popcount(places); turn > 0; turn--) places &= ~(1u << (31 - __builtin_clz(places)));  // from the first line on
+    showOwnText(31 - __builtin_clz(places));
+    return true;
 }
 
 void Renderer::showText(const std::string &message, uint32_t color, int brightness) {
@@ -184,7 +204,7 @@ void Renderer::updateActs(const Moment &moment, bool onTime) {
     }
 
     if (act != Act::None && int32_t(now - actStart) >= int32_t(actMs())) {
-        if (act == Act::Image && !signal.text.empty()) showText(signal.text, signal.color, night ? std::min(settings.textBri, settings.wordNightBri) : settings.textBri);
+        if (act == Act::Image && !signal.text.empty()) showText(signal.text, signal.color, textLight());
         if (act == Act::Oracle && spelling.empty()) showText(oracleText, 0xb98cff, settings.textBri);
         act = Act::None;
         hungry = false;
@@ -259,7 +279,7 @@ void Renderer::actByItself(const Moment &moment, bool onTime) {
     if (act != Act::None || !text.empty() || timer || ringing || digital || show || temperature) return;
     if (onTime) {
         const std::string comment = settings.moody ? commentFor(comments, moment.day, minuteOfDay, moment.random) : "";
-        if (!comment.empty()) showText(comment, settings.textColor, night ? std::min(settings.textBri, settings.wordNightBri) : settings.textBri);
+        if (!comment.empty()) showText(comment, settings.textColor, textLight());
         const bool halloween = (month == 10 && day >= 25) || (month == 11 && day == 1);
         const bool sharp = !moment.minute, late = moment.hour >= 18 || moment.hour < 6;
         if (settings.ghost && sharp && (!moment.hour || (halloween && late))) begin(Act::Ghost);
@@ -278,6 +298,7 @@ void Renderer::actByItself(const Moment &moment, bool onTime) {
     else if (quarter == 1 && festival >= 0 && !night && half == 22) beginSignal({festival, OWN_SIGNAL_S});
     else if (quarter == 1 && settings.moon && night && half == 27) beginSignal({iconByName("moon"), OWN_SIGNAL_S});
     else if (quarter == 3 && settings.energy && !night && energy.count() && minuteOfDay % settings.energyEvery == 0) begin(Act::Energy);
+    else if (quarter == 1 && minuteOfDay % settings.ownEvery == 0 && showNextOwnText(minuteOfDay / settings.ownEvery)) {}
     else return;
     actSlot = slot;
 }
@@ -318,7 +339,7 @@ void Renderer::setProgress(int percent, uint32_t color) {
 }
 
 void Renderer::dismissReminder(int word) {
-    dismissed |= 1 << word;
+    dismissed |= 1u << word;
     dirty = true;
 }
 
@@ -330,10 +351,11 @@ void Renderer::collectReminders(const Moment &moment) {
     for (const Reminder &reminder : reminders) {
         const int minute = moment.hour * 60 + moment.minute;
         if (!reminder.activeAt(moment.day, minute)) continue;
-        for (int i = 0; i < extraWordCount(plate); i++) {
-            if (reminder.word != plate.extra[i].name) continue;
-            reminded |= 1 << i;
-            if (plate.extra[i].dated) (reminder.forToday(moment.day, minute) ? dueToday : dueTomorrow) |= 1 << i;
+        for (int i = 0; i < WORD_PLACES; i++) {
+            const bool own = i >= extraWordCount(plate);
+            if (reminder.word != (own ? ownKey(i) : plate.extra[i].name)) continue;
+            reminded |= 1u << i;
+            if (!own && plate.extra[i].dated) (reminder.forToday(moment.day, minute) ? dueToday : dueTomorrow) |= 1u << i;
             reminderColors[i].push_back(reminder.color);
         }
     }
@@ -355,10 +377,11 @@ Renderer::Mode Renderer::chooseMode(const Moment &moment) {
     if (textPending && !busy) {
         textStart = now;
         textStep = -1;
+        textStepMs = STEP_MS[settings.textSpeed - 1];  // another speed counts from the next text on
         textPending = false;
     }
     if (!text.empty() && !textPending) {
-        const int step = (now - textStart) / TEXT_STEP_MS;
+        const int step = (now - textStart) / textStepMs;
         if (step >= int(text.size()) + SIZE) {
             if (setupText) textStart = now;  // again
             else text.clear();
@@ -393,7 +416,7 @@ Renderer::Mode Renderer::chooseMode(const Moment &moment) {
         temperatureMinute = minuteOfDay;
         temperaturePending = true;
     }
-    if (temperaturePending && !performing) {
+    if (temperaturePending && !performing && (text.empty() || setupText)) {
         temperaturePending = false;
         temperature = true;
         temperatureUntil = tomorrowFrom = now + settings.weatherShow * 1000;
@@ -622,14 +645,15 @@ void Renderer::buildScene(const Moment &moment) {
             }
             const Mask time = timeMask(plate, moment.hour, moment.minute, settings.minutes);
             collectReminders(moment);
-            uint16_t lit = settings.words | remindedWords();
+            const uint32_t phrases = (1u << extraWordCount(plate)) - 1, due = remindedWords() & phrases;  // own texts scroll instead
+            uint32_t lit = (settings.words & phrases) | due;
             for (int i = 0; waking && wakeRings && i < extraWordCount(plate); i++)
-                if (!strncmp(plate.extra[i].name, "ALARM", 5)) lit |= 1 << i;
+                if (!strncmp(plate.extra[i].name, "ALARM", 5)) lit |= 1u << i;
             if (plate.single) {  // the calendar goes first
-                if (remindedWords()) lit = remindedWords();
+                if (due) lit = due;
                 lit &= -lit;
             }
-            Mask extra[16], date, all = time;
+            Mask extra[MAX_PHRASES], date, all = time;
             const bool today = dueToday & remindedWords(), next = dueTomorrow & remindedWords();
             if (today != next && plate.today) findWords(plate, today ? plate.today : plate.tomorrow, date);  // with both it would be unclear
             all |= date;
@@ -645,7 +669,7 @@ void Renderer::buildScene(const Moment &moment) {
                     if (edge.test(i / SIZE, i % SIZE)) scene[i].opacity = EDGE_OPACITY;
             }
             letters = all;
-            for (int i = 0; i < 16; i++) {
+            for (int i = 0; i < extraWordCount(plate); i++) {
                 if (!(remindedWords() >> i & 1)) {
                     paint(extra[i], settings.wordColor[i], wordBrightness);
                     continue;

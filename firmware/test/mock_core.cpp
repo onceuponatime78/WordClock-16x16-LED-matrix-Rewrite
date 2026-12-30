@@ -4,6 +4,7 @@
 #include <Arduino.h>
 #include <esp_random.h>
 
+#include <algorithm>
 #include <iostream>
 #include <random>
 #include <sstream>
@@ -157,7 +158,7 @@ static std::string answer(const std::string &line) {
     } else if (command == "timer") {
         renderer.startTimer(atoi(rest.c_str()));
     } else if (command == "dismiss") {
-        renderer.dismissReminder(atoi(rest.c_str()) & 15);
+        renderer.dismissReminder(std::clamp(atoi(rest.c_str()), 0, WORD_PLACES - 1));
     } else if (command == "limit") {
         renderer.limitBrightness(atoi(rest.c_str()));
     } else if (command == "progress") {

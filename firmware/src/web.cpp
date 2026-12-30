@@ -24,7 +24,7 @@
 
 namespace {
 
-constexpr size_t MAX_BODY = 4096;
+constexpr size_t MAX_BODY = 6144;
 constexpr size_t MIN_FREE = 20 * 1024, MIN_BLOCK = 10 * 1024;  // below that a request is refused, the browser tries again
 constexpr size_t MIN_FREE_SMALL = 8 * 1024, MIN_BLOCK_SMALL = 4 * 1024;  // for the progress of an update, which itself needs a lot
 constexpr char FIRMWARE_URL[] = "/api/firmware", FILM_URL[] = "/api/film";
@@ -297,7 +297,7 @@ void handlePost(Request *request, const std::string &url, const Params &params) 
     if (url == "/api/temperature") return sendDone(request, sendCommand({Command::Temperature}));
     if (url == "/api/dismiss") {
         int word;
-        if (!parseNumber(value(params, "word"), 0, 15, word)) return sendError(request, 400, "word");
+        if (!parseNumber(value(params, "word"), 0, WORD_PLACES - 1, word)) return sendError(request, 400, "word");
         return sendDone(request, sendCommand({Command::Dismiss, word}));
     }
     if (url == "/api/brightness") {

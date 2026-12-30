@@ -5,6 +5,7 @@
 
 #include <algorithm>
 
+#include "own_texts.h"
 #include "pictures.h"
 #include "plates.h"
 #include "updates.h"
@@ -20,8 +21,9 @@ std::string mqttState(const Settings &s, const MqttStatus &status) {
     json.add("light", onOff(s.on)).add("brightness", brightness * 100 / MAX_BRIGHTNESS).add("color", rgb);
     json.add("effect", *status.sky ? std::string("Sky: ") + status.sky : s.fx ? status.effect : "off");  // WLED has an effect "Rain" too
     const Plate &plate = plates[s.plate];
-    for (int i = 0; i < extraWordCount(plate); i++)
-        json.add(("word" + std::to_string(i + 1)).c_str(), onOff((s.words | status.reminded) >> i & 1));
+    const uint32_t places = ((1u << extraWordCount(plate)) - 1) | ownPlaces(s.ownTexts, plate);
+    for (int i = 0; i < WORD_PLACES; i++)
+        if (places >> i & 1) json.add(("word" + std::to_string(i + 1)).c_str(), onOff((s.words | status.reminded) >> i & 1));
     json.add("timer", (status.timer + 59) / 60).add("alarm", onOff(status.alarm)).add("wake", onOff(s.wake));
     auto known = [&json](const char *name, int number) { json.raw(name, number < 0 ? "null" : std::to_string(number)); };
     known("solar", status.solar);
@@ -71,15 +73,17 @@ std::string mqttDiscovery(const Settings &s, const std::string &id, const std::s
         text += ',';
     };
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < WORD_PLACES; i++) {
+        const bool own = i >= extraWordCount(plate);
+        const std::string text = own ? ownText(s.ownTexts, plate, i) : plate.extra[i].name;
         const std::string name = "word" + std::to_string(i + 1);
         Json word;
-        if (i < extraWordCount(plate)) {
+        if (!text.empty()) {
             word = entity("switch", name);
-            word.add("name", plate.extra[i].name).add("icon", "mdi:format-letter-case");
+            word.add("name", text).add("icon", own ? "mdi:message-text" : "mdi:format-letter-case");
             word.add("command_topic", set + "word/" + std::to_string(i + 1)).add("value_template", value(name));
         } else {
-            word.add("platform", "switch");  // removes the word of another plate
+            word.add("platform", "switch");  // removes the word of another plate, or a text that was deleted
         }
         append(name, word);
     }
@@ -171,7 +175,7 @@ bool mqttCommand(const std::string &command, const std::string &payload, bool ni
         action = payload == "off" ? "effect/off" : "effect";
         params = {{"name", payload}};
     } else if (command.compare(0, 5, "word/") == 0) {
-        if (!parseNumber(command.substr(5), 1, 16, number)) return false;
+        if (!parseNumber(command.substr(5), 1, WORD_PLACES, number)) return false;
         if (!parseBool(payload == "ON" ? "on" : payload == "OFF" ? "off" : payload, on)) return false;
         action = "word";
         params = {{"name", std::to_string(number)}, {"on", on ? "1" : "0"}};

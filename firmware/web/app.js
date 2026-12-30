@@ -50,7 +50,7 @@ const TEXTS = {
     trash: 'Müllabfuhr', birthday: 'Geburtstag', otherDate: 'Anderer Termin', word: 'Wort', repeat: 'Wiederholung', repeats: { 0: 'Einmal', 1: 'Jede Woche', 2: 'Alle 2 Wochen', 3: 'Alle 3 Wochen', 4: 'Alle 4 Wochen', 12: 'Jedes Jahr' },
     weekday: 'Wochentag', nextDate: 'Nächster Termin', date: 'Datum', lightFrom: 'Leuchtet ab', dayBefore: 'Am Tag davor', sameDay: 'Am selben Tag', lightUntil: 'Bis, am Tag selbst', binColor: 'Farbe, zum Beispiel die der Tonne', remove: 'Löschen', add: 'Hinzufügen', edit: 'Bearbeiten',
     badTimes: 'Das Ende muss nach dem Anfang liegen.', badDate: 'Bitte wähle ein Datum.', full: 'Mehr Termine passen nicht in die Uhr.', notOnPlate: 'Dieses Wort gibt es auf deiner Frontplatte nicht.', next: 'nächster Termin {0}', past: 'vorbei', done: '{0} ist erledigt', reminded: 'Erinnerung',
-    wordsNote: 'Diese Wörter leuchten zusätzlich zur Uhrzeit.', singleWord: 'Auf dieser Frontplatte leuchtet immer nur ein Spruch. Der nächste löst ihn ab, ein Termin im Kalender geht vor.', boss: 'Boss oder Lady', bossNote: 'Wer in den Sprüchen gemeint ist', message: 'Nachricht', send: 'Über die Uhr schicken', sent: 'Läuft über die Uhr', textColor: 'Farbe', offNote: 'Die Anzeige ist ausgeschaltet.',
+    wordsNote: 'Diese Wörter leuchten zusätzlich zur Uhrzeit.', own: 'Eigene Laufschriften', ownNote: 'Freie Plätze: {0} von {1}. Eingeschaltet läuft ein Text sofort über die Uhr und dann immer wieder. Mehrere wechseln sich ab.', ownAdd: 'Text hinzufügen', ownFull: 'Dafür ist auf der Uhr kein Platz mehr. Kürze oder lösche einen Text.', ownText: 'Text', ownEvery: 'Abstand', textSpeed: 'Tempo der Laufschrift', textSpeeds: ['sehr langsam', 'langsam', 'mittel', 'schnell', 'sehr schnell'], singleWord: 'Auf dieser Frontplatte leuchtet immer nur ein Spruch. Der nächste löst ihn ab, ein Termin im Kalender geht vor.', boss: 'Boss oder Lady', bossNote: 'Wer in den Sprüchen gemeint ist', message: 'Nachricht', send: 'Über die Uhr schicken', sent: 'Läuft über die Uhr', textColor: 'Farbe', offNote: 'Die Anzeige ist ausgeschaltet.',
     smartNote: 'Jede Adresse ist ein einfacher Aufruf, zum Beispiel für Home Assistant, Shelly oder einen Kurzbefehl.', copy: 'Kopieren', copied: 'Kopiert', token: 'Schlüssel erneuern', tokenNote: 'Die Adressen enthalten einen geheimen Schlüssel, weil ein Passwort gesetzt ist. Nach dem Erneuern gelten die alten Adressen nicht mehr.', tokenDone: 'Neuer Schlüssel gilt',
     doOn: 'Anzeige ein', doOff: 'Anzeige aus', doBri: 'Helligkeit in Prozent begrenzen', doBriAuto: 'Begrenzung aufheben', doColor: 'Farbe der Wörter und des Hintergrunds', doWord: 'Zusatzwort einschalten', doWordOff: 'Zusatzwort ausschalten', doText: 'Lauftext', doEffect: 'Animation starten', doEffectOff: 'Animation beenden', doShow: 'Show in Sekunden', doTime: 'Uhrzeit in Ziffern', doStatus: 'Zustand als JSON', sampleText: 'Essen ist fertig',
     ledPin: 'Datenpin der LED-Matrix', ledPinNote: 'Nur ändern, wenn die Matrix an einem anderen Pin angeschlossen ist. Üblich ist GPIO 32.', ledPinAsk: 'Daten an GPIO {0} senden? Ist die Matrix dort nicht angeschlossen, bleibt sie dunkel. Diese Seite geht weiter, du kannst den Pin hier wieder zurückstellen.', ledPinYes: 'Umstellen',
@@ -111,7 +111,7 @@ const TEXTS = {
     trash: 'Trash day', birthday: 'Birthday', otherDate: 'Other date', word: 'Word', repeat: 'Repeat', repeats: { 0: 'Once', 1: 'Every week', 2: 'Every 2 weeks', 3: 'Every 3 weeks', 4: 'Every 4 weeks', 12: 'Every year' },
     weekday: 'Weekday', nextDate: 'Next date', date: 'Date', lightFrom: 'Lights up from', dayBefore: 'The day before', sameDay: 'The same day', lightUntil: 'Until, on the day itself', binColor: 'Colour, for example that of the bin', remove: 'Delete', add: 'Add', edit: 'Edit',
     badTimes: 'The end has to be after the beginning.', badDate: 'Please choose a date.', full: 'The clock has no room for more dates.', notOnPlate: 'Your front plate does not have this word.', next: 'next on {0}', past: 'over', done: '{0} is done', reminded: 'Reminder',
-    wordsNote: 'These words light up in addition to the time.', singleWord: 'On this front plate only one phrase lights up at a time. The next one replaces it, a date of the calendar goes first.', boss: 'Boss or lady', bossNote: 'Who is meant in the phrases', message: 'Message', send: 'Send across the clock', sent: 'On its way across the clock', textColor: 'Colour', offNote: 'The display is switched off.',
+    wordsNote: 'These words light up in addition to the time.', own: 'Own scrolling texts', ownNote: 'Free places: {0} of {1}. A text that is switched on scrolls across the clock at once and then again and again. Several take turns.', ownAdd: 'Add a text', ownFull: 'The clock has no room for that. Shorten or delete a text.', ownText: 'Text', ownEvery: 'Interval', textSpeed: 'Speed of scrolling texts', textSpeeds: ['very slow', 'slow', 'medium', 'fast', 'very fast'], singleWord: 'On this front plate only one phrase lights up at a time. The next one replaces it, a date of the calendar goes first.', boss: 'Boss or lady', bossNote: 'Who is meant in the phrases', message: 'Message', send: 'Send across the clock', sent: 'On its way across the clock', textColor: 'Colour', offNote: 'The display is switched off.',
     smartNote: 'Each address is a plain request, for example for Home Assistant, Shelly or a shortcut.', copy: 'Copy', copied: 'Copied', token: 'Renew the key', tokenNote: 'The addresses contain a secret key because a password is set. After renewing it the old addresses stop working.', tokenDone: 'The new key is valid',
     doOn: 'Display on', doOff: 'Display off', doBri: 'Limit the brightness in percent', doBriAuto: 'Remove the limit', doColor: 'Colour of the words and the background', doWord: 'Extra word on', doWordOff: 'Extra word off', doText: 'Scrolling text', doEffect: 'Start an animation', doEffectOff: 'End the animation', doShow: 'Show, in seconds', doTime: 'Time in digits', doStatus: 'Status as JSON', sampleText: 'Dinner is ready',
     ledPin: 'Data pin of the LED matrix', ledPinNote: 'Change this only if the matrix is connected to another pin. The usual one is GPIO 32.', ledPinAsk: 'Send the data to GPIO {0}? If the matrix is not connected there, it stays dark. This page goes on working, so you can change the pin back here.', ledPinYes: 'Change',
@@ -550,16 +550,27 @@ const facts = pairs => {
 
 const plate = () => plates[state.settings.plate];
 const wordOn = i => (state.settings.words >> i & 1) === 1;
-const switchWord = i => set({ words: (plate().single ? state.settings.words & 1 << i : state.settings.words) ^ 1 << i });
+// Phrases that share words go out when another one is switched on. Own texts scroll, so they are not in the way.
+function switchWord(i) {
+  const { words } = state.settings, phrases = (1 << plate().words.length) - 1;
+  set({ words: (plate().single && 1 << i & phrases ? words & (1 << i | ~phrases) : words) ^ 1 << i });
+}
 const BOSSES = ['BOSS', 'LADY', 'LADY BOSS'];
-const wordsKey = () => plate().id + state.settings.boss;
+const wordsKey = () => plate().id + state.settings.boss + state.settings.ownTexts;
 const wordName = word => plate().boss ? word.replace(/\bBOSS\b/, BOSSES[state.settings.boss]) : word;
+/* Own texts in the places that the plate leaves free: see src/own_texts.h. The first line has the last place. */
+const PLACES = 30;
+const ownPlace = line => PLACES - 1 - line;
+const ownLines = () => [...state.settings.ownTexts.split('\n'), ...Array(PLACES).fill('')].slice(0, PLACES - plate().words.length);
+const allWords = () => [
+  ...plate().words.map((key, place) => ({ place, key, name: wordName(key) })),
+  ...ownLines().map((name, line) => ({ place: ownPlace(line), key: `#${line + 1}`, name })).filter(word => word.name)];
 const reminded = i => (state.status.reminded >> i & 1) === 1;
 // A word that the calendar has switched on: the tap means "done".
 async function tapWord(i) {
   if (!reminded(i)) return switchWord(i);
   if (wordOn(i)) switchWord(i);
-  if (await post('/api/dismiss', { word: i })) toast(t('done', wordName(plate().words[i])));
+  if (await post('/api/dismiss', { word: i })) toast(t('done', allWords().find(word => word.place === i).name));
 }
 
 /* Dates of the calendar, stored as text: see src/reminders.h */
@@ -626,7 +637,7 @@ const HINTS = {
   energy: () => energyText().map(([, value]) => value).join(', ') || t('energyHint'),
   mqtt: () => t('mqttStates')[state.status.mqtt],
   calendar: () => { const count = reminders().length; return count ? t('entries')[count === 1 ? 0 : 1].replace('{0}', count) : t('calendarHint'); },
-  words: () => { const on = plate().words.filter((_, i) => wordOn(i)).length; return on ? t('wordsOn', on) : t('noWords'); },
+  words: () => { const on = allWords().filter(word => wordOn(word.place)).length; return on ? t('wordsOn', on) : t('noWords'); },
   animation: () => state.status.sky ? t('skies')[state.status.sky] : state.settings.fx ? (effectName(state.status.effect) || t('on')) : t('animationHint'),
   wifi: networkText,
   security: () => t(state.status.hasPassword ? 'isSet' : 'notSet'),
@@ -652,10 +663,12 @@ function homePage() {
   live(words, () => {
     if (words.known !== wordsKey()) {
       words.known = wordsKey();
-      words.replaceChildren(...plate().words.map((word, i) => h('button', { type: 'button', onclick: () => tapWord(i) }, wordName(word))));
+      words.shown = allWords();
+      words.replaceChildren(...words.shown.map(({ place, name }) => h('button', { type: 'button', onclick: () => tapWord(place) }, name)));
     }
-    [...words.children].forEach((element, i) => {
-      const reminder = reminded(i) && reminders().find(entry => entry.word === plate().words[i] && isDue(entry));
+    [...words.children].forEach((element, index) => {
+      const { place: i, key } = words.shown[index];
+      const reminder = reminded(i) && reminders().find(entry => entry.word === key && isDue(entry));
       element.setAttribute('aria-pressed', wordOn(i) || reminded(i));
       element.title = reminder ? t('reminded') : '';
       element.style.setProperty('--c', reminder ? reminder.color : state.settings[`wordColor${i}`]);
@@ -830,26 +843,65 @@ function animationPage() {
   ];
 }
 
+const speedText = value => t('textSpeeds')[Math.ceil(value / 2) - 1];
+const textSpeed = () => slider({ name: 'textSpeed', label: t('textSpeed'), min: 1, max: 10, format: value => `${value} · ${speedText(value)}` });
+
 function wordsPage() {
-  const list = h('div', { class: 'rows' });
+  const list = h('div', { class: 'rows' }), texts = h('div', { class: 'rows' }), form = h('form', { class: 'group', hidden: true }), ownNote = note('');
+  const add = button(t('ownAdd'), () => open(ownLines().indexOf('')));
   let shown;
   live(list, () => {
     if (shown === wordsKey()) return;
     shown = wordsKey();
-    list.replaceChildren(...plate().words.map(wordName).map((word, i) => {
+    const row = ({ place: i, name: word }, edit) => {
       const input = h('input', { type: 'checkbox', class: 'switch', role: 'switch', 'aria-label': word, onchange: () => switchWord(i) });
       const own = live(input, () => { input.checked = wordOn(i); });
       input.checked = wordOn(i);
       const color = colorInput(`wordColor${i}`, `${word}: ${t('textColor')}`);
       color.value = state.settings[`wordColor${i}`];
-      return h('div', { class: 'row' }, h('span', { class: 'letters' }, word), color, own);
-    }));
+      return h('div', { class: 'row' }, edit ? h('button', { type: 'button', class: 'owntext', 'aria-label': `${t('edit')}: ${word}`, onclick: edit }, word) : h('span', { class: 'letters' }, word), color, own);
+    };
+    const words = allWords(), count = plate().words.length;
+    list.replaceChildren(...words.slice(0, count).map(word => row(word)));
+    texts.replaceChildren(...words.slice(count).map(word => row(word, () => open(ownPlace(word.place)))));
+    texts.hidden = !texts.children.length;
+    const free = PLACES - words.length;
+    ownNote.textContent = t('ownNote', free, PLACES - count);
+    add.disabled = !free;
   });
+
+  async function save(line, text) {
+    const lines = ownLines();
+    lines[line] = text;
+    const all = lines.join('\n').replace(/\n+$/, '');
+    if (new TextEncoder().encode(all).length > 511) return toast(t('ownFull'));
+    form.hidden = true;
+    // Without the text its dates go, too: the next text in this place has nothing to do with them.
+    const dates = reminders(), left = text ? dates : dates.filter(entry => entry.word !== `#${line + 1}`);
+    set({ ownTexts: all, ...left.length < dates.length && { reminders: reminderText(left) } });
+  }
+  function open(line) {
+    const [field, input] = textField(t('ownText'), { maxlength: '120', autocapitalize: 'sentences', required: true });
+    const old = ownLines()[line];
+    input.value = old;
+    form.onsubmit = event => {
+      event.preventDefault();
+      const text = input.value.replace(/\s+/g, ' ').trim();
+      if (text) save(line, text);
+    };
+    form.replaceChildren(h('h2', {}, t(old ? 'edit' : 'ownAdd')), field, h('div', { class: 'actions' }, h('button', { class: 'button main' }, t('save')),
+      button(t('cancel'), () => { form.hidden = true; }), old && button(t('remove'), () => save(line, ''), 'danger')));
+    form.hidden = false;
+    form.scrollIntoView({ block: 'nearest' });
+    input.focus({ preventScroll: true });
+  }
   const boss = h('div', { class: 'group' }, segments(BOSSES.map((name, i) => [i, name]), () => state.settings.boss, value => set({ boss: value }), t('boss')), note(t('bossNote')));
   live(boss, () => { boss.hidden = !plate().boss; });
   const single = note(t('singleWord'));
   live(single, () => { single.hidden = !plate().single; });
-  return [note(t('wordsNote')), single, boss, list];
+  return [note(t('wordsNote')), single, boss, list,
+    group(t('own'), ownNote, texts, h('div', { class: 'actions' }, add), form,
+      slider({ name: 'ownEvery', label: t('ownEvery'), min: 1, max: 60, format: value => t('minutes', value) }), textSpeed())];
 }
 
 const BINS = ['#ffd400', '#2f7bff', '#2fd05a', '#c8692c', '#ff3b30', '#ffffff'];
@@ -858,15 +910,16 @@ function calendarPage() {
   const list = h('div', { class: 'rows' }), form = h('form', { class: 'group', hidden: true });
   let shown;
   live(list, () => {
-    const key = `${state.settings.reminders}|${plate().id}|${state.status.time}`;
+    const words = allWords(), nameOf = key => words.find(word => word.key === key)?.name;
+    const key = `${state.settings.reminders}|${wordsKey()}|${state.status.time}`;
     if (key === shown) return;
     shown = key;
     list.replaceChildren(...reminders().map((entry, i) => {
       const day = nextDay(entry), swatch = h('i', { class: 'dot' });
       swatch.style.setProperty('--c', entry.color);
       const when = day === null ? t('past') : t('next', showDate(day, { weekday: 'long', day: 'numeric', month: 'long' }));
-      return h('button', { type: 'button', class: 'row entry', 'aria-label': `${t('edit')}: ${entry.word}`, onclick: () => open(entry, i) }, swatch,
-        h('span', {}, h('span', { class: 'letters' }, wordName(entry.word)), h('small', {}, plate().words.includes(entry.word) ? `${t('repeats')[entry.every]}, ${when}` : t('notOnPlate'))), icon('next'));
+      return h('button', { type: 'button', class: 'row entry', 'aria-label': `${t('edit')}: ${nameOf(entry.word) ?? entry.word}`, onclick: () => open(entry, i) }, swatch,
+        h('span', {}, h('span', { class: 'letters' }, nameOf(entry.word) ?? wordName(entry.word)), h('small', {}, nameOf(entry.word) ? `${t('repeats')[entry.every]}, ${when}` : t('notOnPlate'))), icon('next'));
     }));
     list.hidden = !list.children.length;
   });
@@ -886,8 +939,9 @@ function calendarPage() {
       element.value = `${value}`;
       return element;
     };
-    const words = plate().words.includes(entry.word) ? plate().words : [entry.word, ...plate().words];
-    const word = options(words.map(name => [name, wordName(name)]), entry.word);
+    const words = allWords().map(({ key, name }) => [key, name]);
+    if (!words.some(([key]) => key === entry.word)) words.unshift([entry.word, wordName(entry.word)]);
+    const word = options(words, entry.word);
     const every = options(Object.entries(t('repeats')), entry.every, () => arrange());
     // 5 January 1970 was a Monday.
     const weekday = options([4, 5, 6, 7, 8, 9, 10].map(day => [day % 7, showDate(day, { weekday: 'long' })]), dayOf(entry.date) % 7);
@@ -956,7 +1010,7 @@ function textPage() {
       event.preventDefault();
       if (input.value.trim() && await post('/api/text', { text: input.value.trim() })) toast(t('sent'));
     } }, field, off, submit),
-    group('', rows(colorRow('textColor', t('textColor'))), swatches('textColor'), brightness('textBri', t('brightness'))),
+    group('', rows(colorRow('textColor', t('textColor'))), swatches('textColor'), brightness('textBri', t('brightness')), textSpeed()),
   ];
 }
 

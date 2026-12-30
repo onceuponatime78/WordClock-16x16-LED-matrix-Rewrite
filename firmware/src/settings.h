@@ -6,6 +6,7 @@
 
 #include <string>
 
+#include "plates.h"
 #include "text_tools.h"
 
 constexpr char AP_NAME[] = "WordClock";  // the clock's own WiFi
@@ -30,9 +31,11 @@ struct Settings {
     uint8_t sunDelay;           // the night begins so many minutes after sunset
     bool random;
 
-    uint16_t words;  // extra words of the plate, one bit each
-    uint32_t wordColor[16];
+    uint32_t words;  // the places that are switched on, one bit each: extra words of the plate, then own texts
+    uint32_t wordColor[WORD_PLACES];
     uint8_t boss;  // see Plate::boss
+    char ownTexts[512];  // see own_texts.h
+    uint8_t ownEvery;    // minutes
     char reminders[640];  // see reminders.h
 
     bool fx;
@@ -48,6 +51,7 @@ struct Settings {
 
     uint32_t textColor;
     uint8_t textBri;
+    uint8_t textSpeed;  // 1..10, see STEP_MS in renderer.cpp
     bool digital, showIp;
     bool sandglass;  // the timer as an hourglass instead of digits
 

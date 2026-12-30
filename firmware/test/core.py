@@ -7,7 +7,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-NAMES = ("plates", "font", "settings", "reminders", "sun", "renderer", "text_tools", "animation", "acts", "led_colors", "pictures", "scores", "comments", "games", "films", "schedule")
+NAMES = ("plates", "font", "settings", "reminders", "sun", "renderer", "text_tools", "animation", "acts", "led_colors", "pictures", "scores", "comments", "own_texts", "games", "films", "schedule")
 
 
 def build_core(compiler, target, flags, link_flags):

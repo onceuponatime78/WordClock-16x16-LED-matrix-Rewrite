@@ -4,6 +4,7 @@
 #pragma once
 #include <stdint.h>
 
+#include <algorithm>
 #include <deque>
 #include <string>
 #include <vector>
@@ -84,13 +85,14 @@ public:
 
     const Rgb *frame() const { return pixels; }
     bool moving() const { return animated || fading || mode == Mode::Text || mode == Mode::Timer || act != Act::None || game.running(); }
+    bool scrolling() const { return mode == Mode::Text; }
     bool isNight() const { return night; }
     const DayTimes &day() const { return times; }
     int timerLeft() const { return timer ? secondsLeft : 0; }
     uint32_t timerEndsAt() const { return timer ? timerEnd : 0; }
     bool alarm() const { return ringing; }
     int brightnessLimit() const { return limit; }
-    uint16_t remindedWords() const { return reminded & ~dismissed; }  // one bit per extra word
+    uint32_t remindedWords() const { return reminded & ~dismissed; }  // one bit per extra word
     const std::string &sentence() const { return spoken; }
 
 private:
@@ -116,6 +118,9 @@ private:
     Mode chooseMode(const Moment &moment);
     void buildScene(const Moment &moment);
     void collectReminders(const Moment &moment);
+    void showOwnText(int place);
+    bool showNextOwnText(int turn);  // false: none is switched on
+    int textLight() const { return night ? std::min(settings.textBri, settings.wordNightBri) : settings.textBri; }
     void startTransition(Transition style, uint32_t random);
     int transitionAt(int pixel, uint32_t passed) const;  // 0 = still the old scene ... 255 = the new one
     int trailAt(int pixel, uint32_t passed) const;       // light of a falling letter, 0..255
@@ -131,7 +136,7 @@ private:
 
     std::vector<uint16_t> text;
     uint32_t textColor = 0, textStart = 0;
-    int textBrightness = 0, textStep = 0;
+    int textBrightness = 0, textStep = 0, textStepMs = 0;
     bool textPending = false, setupText = false;
 
     bool digitalPending = false, digital = false, showPending = false, show = false;
@@ -180,9 +185,9 @@ private:
     int timesMinute = -1;  // for which they were calculated
 
     std::vector<Reminder> reminders;
-    std::vector<uint32_t> reminderColors[16];  // of the active ones, for each extra word
-    uint16_t reminded = 0, dismissed = 0;
-    uint16_t dueToday = 0, dueTomorrow = 0;    // those that TODAY and TOMORROW belong to
+    std::vector<uint32_t> reminderColors[WORD_PLACES];  // of the active ones, for each extra word
+    uint32_t reminded = 0, dismissed = 0;
+    uint32_t dueToday = 0, dueTomorrow = 0;    // those that TODAY and TOMORROW belong to
 
     Transition transition = Transition::Fade;  // the one that runs or ran last
     uint32_t transitionMs = 0, transitionSeed = 0;

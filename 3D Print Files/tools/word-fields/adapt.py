@@ -32,7 +32,7 @@ def change(p,wishes):
         i=names.index(old) if old else len(ex)
         ex[i:i+1]=[(new,ex[i][1] if old else False,bool(p['single']) and 'BOSS' in new.split())] if new else []
         names=[e[0] for e in ex]
-    if len(ex)>16: sys.exit(f'{len(ex)} phrases, but a plate has at most 16. Remove one with "PHRASE="')
+    if len(ex)>24: sys.exit(f'{len(ex)} phrases, but a plate has at most 24. Remove one with "PHRASE="')
     return ex
 
 def solve(p,ex,time,info):

@@ -14,6 +14,7 @@
 #include "games.h"
 #include "led_colors.h"
 #include "mqtt_messages.h"
+#include "own_texts.h"
 #include "plates.h"
 #include "renderer.h"
 #include "schedule.h"
@@ -637,6 +638,73 @@ static void testOffice() {
     check(shows("10:COFFEE 14:TIME"), "and then the chosen phrase again");
 }
 
+// Texts of the owner in the places that the phrases leave free
+static void testOwnTexts() {
+    const Plate &plate = plateById("en2026office");
+    const int number = &plate - plates, count = extraWordCount(plate), tuesday = dayNumber(2026, 12, 29);
+    for (const Plate &other : plates) check(extraWordCount(other) <= MAX_PHRASES && MAX_PHRASES < WORD_PLACES, "free places");
+    check(ownText("ONE\n\nTHREE", plate, 29) == "ONE" && ownText("ONE\n\nTHREE", plate, 28).empty() && ownText("ONE\n\nTHREE", plate, 27) == "THREE" && ownText("ONE", plate, 28).empty(), "one line for each place, from the end");
+    check(ownText("A\nB\nC\nD\nE\nF\nG", plate, count).size() == 1 && ownText("A\nB\nC\nD\nE\nF\nG", plate, count - 1).empty(), "phrases go first");
+    check(ownPlaces("ONE\n\nTHREE", plate) == (1u << 29 | 1u << 27) && ownKey(29) == "#1" && ownKey(27) == "#3", "places");
+    check(validOwnTexts("") && validOwnTexts("Käse, bitte;\n") && !validOwnTexts("a\tb") && validOwnTexts(std::string(29, '\n')) && !validOwnTexts(std::string(30, '\n')), "valid texts");
+
+    Settings s = defaultSettings();
+    std::string wrong;
+    const std::string change = "plate=" + std::to_string(number) + "&ownTexts=ONE%0ATWO&words=" + std::to_string(1u << 29 | 1u << 28 | 1u << 27 | 1);
+    check(changeSettings(s, parseForm(change), wrong) && s.words == (1u << 29 | 1u << 28 | 1), "a place without text cannot be on " + wrong);
+    check(changeSettings(s, parseForm("ownTexts=ONE"), wrong) && s.words == (1u << 29 | 1), "a deleted text is off");
+    check(!changeSettings(s, parseForm("words=1073741824"), wrong) && !changeSettings(s, parseForm("textSpeed=0"), wrong) && !changeSettings(s, parseForm("textSpeed=11"), wrong), "limits");
+
+    // Counts how long a text is on the clock and when the next one begins.
+    auto run = [&](Settings wanted, int from, int seconds) {
+        static Renderer clock;
+        clock = Renderer();
+        Settings off = wanted;
+        off.words = 0;
+        clock.configure(off);
+        std::vector<int> starts;
+        int length = 0;
+        for (int ms = 0; ms < seconds * 1000; ms += 20) {
+            const int second = from + ms / 1000;
+            Moment m{uint32_t(ms) + 1000, true, 10 + second / 3600, second / 60 % 60, second % 60, 1, tuesday};
+            if (ms == 2000) clock.configure(wanted);
+            clock.update(m), clock.compose(nullptr);
+            const bool scrolls = clock.scrolling();
+            if (scrolls && !length) starts.push_back(second);
+            length = scrolls ? length + 1 : 0;
+        }
+        return starts;
+    };
+    s.transition = 0, s.words = 1u << 29, s.ownEvery = 5;
+    check(run(s, 120, 700) == std::vector<int>({122, 315, 615}), "at once, then every five minutes");
+    s.on = false;
+    check(run(s, 120, 700).empty(), "not with the display switched off");
+    s.on = true, s.words = 0;
+    check(run(s, 120, 700).empty(), "not without being switched on");
+    copyText(s.reminders, "#1,1,20261229,0,1440,00ff00");
+    check(run(s, 120, 700) == std::vector<int>({315, 615}), "the calendar switches it on");
+}
+
+// Another speed changes how long the same text takes.
+static void testTextSpeed() {
+    auto length = [](int speed) {
+        static Renderer clock;
+        clock = Renderer();
+        Settings s = defaultSettings();
+        s.textSpeed = speed;
+        clock.configure(s);
+        clock.showText("HELLO", 0xffffff, 20);
+        int ms = 0;
+        for (; !ms || clock.scrolling(); ms += 10) {
+            Moment m{uint32_t(ms) + 1000, true, 10, 0, 10, 1, 20000};
+            clock.update(m), clock.compose(nullptr);
+        }
+        return ms;
+    };
+    const int usual = length(5);
+    check(length(1) > 2 * usual && length(10) < usual / 2, "speed of texts");
+}
+
 // The plate with TODAY and TOMORROW: they belong to the dates of the calendar and to the temperature.
 static void testDatedWords() {
     const int tuesday = dayNumber(2026, 12, 29);
@@ -866,12 +934,17 @@ static void testMqtt() {
         for (const auto &p : params) text += " " + p.first + "=" + p.second;
         return text;
     };
+    Settings texts = s;
+    copyText(texts.ownTexts, "Fika?");
+    texts.words = 1u << 29;
+    check(mqttState(texts, status).find("\"word16\":\"OFF\"") != std::string::npos && mqttState(texts, status).find("\"word30\":\"ON\"") != std::string::npos && mqttState(texts, status).find("\"word29\"") == std::string::npos, "state of own texts");
+    check(run("word/30", "ON") == "word name=30 on=1" && run("word/31", "ON") == "-", "thirty places");
     check(run("light", "ON") == "on" && run("light", "OFF") == "off" && run("light", "x") == "-", "light");
     check(run("brightness", "40") == " wordDayBri=20" && run("brightness", "1", true) == " wordNightBri=1" && run("brightness", "101") == "-", "brightness");
     check(run("color", "255,128,0") == " wordDay=#ff8000 random=0" && run("color", "1,2,3", true) == " wordNight=#010203", "colour");
     check(run("color", "1,2") == "-" && run("color", "1,2,300") == "-" && run("color", "") == "-", "wrong colours");
     check(run("effect", "Polar Lights") == "effect name=Polar Lights" && run("effect", "off").find("effect/off") == 0, "effect");
-    check(run("word/3", "ON") == "word name=3 on=1" && run("word/17", "ON") == "-" && run("word/", "ON") == "-", "word");
+    check(run("word/3", "ON") == "word name=3 on=1" && run("word/0", "ON") == "-" && run("word/", "ON") == "-", "word");
     check(run("text", "Hi") == "text text=Hi" && run("timer", "5") == "timer minutes=5" && run("show", "PRESS") == "show" && run("digits", "PRESS") == "time" && run("temperature", "PRESS") == "temperature" && run("spell", "HI") == "spell text=HI" && run("reset", "1") == "-", "others");
     for (int brightness = 0; brightness <= MAX_BRIGHTNESS; brightness++) {
         s.wordDayBri = brightness;
@@ -886,6 +959,9 @@ static void testMqtt() {
     check(news.find("\"latest_version\":\"1.10.0\"") != std::string::npos && news.find("xxx...\"") != std::string::npos && news.find("\"in_progress\":true,\"update_percentage\":40") != std::string::npos, news);
     // For the check with a real JSON parser in run.sh
     FILE *file = fopen("build/discovery.jsonl", "w");
+    std::string full;
+    for (int i = 0; i < WORD_PLACES; i++) full += (i ? "\n" : "") + std::string("\"Text\" number ") + std::to_string(i + 1);
+    check(copyText(s.ownTexts, full), "thirty texts fit");
     for (int i = 0; i < PLATE_COUNT; i++) {
         s.plate = i;
         fprintf(file, "%s\n", mqttDiscovery(s, "wordclock-a1b2c3", "wordclock/a1b2c3", "1.2.0", "192.168.1.2", 209, [](int i) { return i == 5 ? "" : "\"FX\" " + std::to_string(i); }).c_str());
@@ -1527,6 +1603,8 @@ int main(int, char **arguments) {
     testSpreadPlates();
     testSameSentences();
     testOffice();
+    testOwnTexts();
+    testTextSpeed();
     testTransitions();
     testFavorites();
     testTimer();

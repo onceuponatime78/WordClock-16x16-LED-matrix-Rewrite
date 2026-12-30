@@ -27,6 +27,9 @@ struct ExtraWord {
     bool boss = false;   // the words of Plate::boss follow
 };
 
+constexpr int WORD_PLACES = 30;  // that can be switched on: the phrases of the plate, then texts of the owner, see own_texts.h
+constexpr int MAX_PHRASES = 24;  // of a plate, so that some places are always left
+
 struct Plate {
     const char *id, *name;
     int letterRows;           // 16, or 8 when a letter covers two LEDs
@@ -37,7 +40,7 @@ struct Plate {
     const char *steps[12];    // every 5 minutes; with '*' = this hour or '+' = next hour
     const char *minutes[4];   // "+ 1 minute" ... "+ 4 minutes"
     const char *wifi;         // status word while there is no connection
-    ExtraWord extra[16];
+    ExtraWord extra[MAX_PHRASES];
     const char *today = nullptr, *tomorrow = nullptr;  // if the plate has them
     bool single = false;       // the phrases share words, so only one at a time can be read
     const char *boss[3] = {};  // whom the setting `boss` means: BOSS, LADY or LADY BOSS

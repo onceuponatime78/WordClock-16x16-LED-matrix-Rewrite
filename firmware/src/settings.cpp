@@ -6,6 +6,7 @@
 #include <memory>
 
 #include "comments.h"
+#include "own_texts.h"
 #include "plates.h"
 #include "reminders.h"
 #include "schedule.h"
@@ -88,12 +89,16 @@ const Field fields[] = {
     FIELD(sunDelay, U8, User, 0, 240, 0),
     SWITCH(random, false),
 
-    FIELD(words, U16, User, 0, 0xffff, 0),
+    FIELD(words, U32, User, 0, (1u << WORD_PLACES) - 1, 0),
     WORD_COLOR(0), WORD_COLOR(1), WORD_COLOR(2), WORD_COLOR(3), WORD_COLOR(4), WORD_COLOR(5),
     WORD_COLOR(6), WORD_COLOR(7), WORD_COLOR(8), WORD_COLOR(9), WORD_COLOR(10), WORD_COLOR(11),
-    WORD_COLOR(12), WORD_COLOR(13), WORD_COLOR(14), WORD_COLOR(15),
+    WORD_COLOR(12), WORD_COLOR(13), WORD_COLOR(14), WORD_COLOR(15), WORD_COLOR(16), WORD_COLOR(17),
+    WORD_COLOR(18), WORD_COLOR(19), WORD_COLOR(20), WORD_COLOR(21), WORD_COLOR(22), WORD_COLOR(23),
+    WORD_COLOR(24), WORD_COLOR(25), WORD_COLOR(26), WORD_COLOR(27), WORD_COLOR(28), WORD_COLOR(29),
     FIELD(boss, U8, User, 0, 2, 0),
 
+    TEXT(ownTexts, User, "", validOwnTexts),
+    FIELD(ownEvery, U8, User, 1, 60, 5),
     TEXT(reminders, User, "", validReminders),
 
     // Effect and palette: WLED's numbers for "Polar Lights" in the colours of "Aurora"
@@ -121,6 +126,7 @@ const Field fields[] = {
 
     COLOR(textColor, 0x7fd4ff),
     BRIGHTNESS(textBri, 25),
+    FIELD(textSpeed, U8, User, 1, 10, 5),
     SWITCH(digital, false),
     SWITCH(showIp, true),
     SWITCH(sandglass, false),
@@ -247,6 +253,8 @@ bool changeSettings(Settings &s, const Params &params, std::string &wrong) {
         }
     }
     if (changed.plate != s.plate && !findParam(params, "words")) changed.words = 0;  // the bits mean other words now
+    const Plate &plate = plates[changed.plate];
+    changed.words &= ((1u << extraWordCount(plate)) - 1) | ownPlaces(changed.ownTexts, plate);  // a deleted text is off
     s = changed;
     return true;
 }

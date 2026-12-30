@@ -23,12 +23,12 @@ struct MqttStatus {
 // For the update entity. `latest` is empty while it is not known; percent: of the installation, -1 = none.
 std::string mqttUpdate(const std::string &version, const std::string &latest, const std::string &notes, int percent);
 
-constexpr size_t MAX_DISCOVERY = 11000;
+constexpr size_t MAX_DISCOVERY = 15000;
 
 std::string mqttState(const Settings &settings, const MqttStatus &status);
 
 // Tells Home Assistant about all entities. `effect` gives the name of an effect or "", for the numbers below `effects`.
-// The message has about 10 KB. It is written into one block of memory, because the clock has little to spare.
+// The message has 10 to 15 KB. It is written into one block of memory, because the clock has little to spare.
 std::string mqttDiscovery(const Settings &settings, const std::string &id, const std::string &base, const std::string &version,
                           const std::string &address, int effects, std::string (*effect)(int));
 

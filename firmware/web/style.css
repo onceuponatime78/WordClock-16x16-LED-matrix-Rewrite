@@ -135,6 +135,7 @@ select.input option { background: var(--panel); color: var(--ink); }
 .star[aria-pressed=true] .icon { fill: currentColor; }
 .list small { font-size: 14px; opacity: .75; }
 
+.owntext { flex: 1; min-height: 44px; padding: 0; background: none; color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; }
 .entry { width: 100%; text-align: left; }
 .entry > span { flex: 1; }
 .entry .icon { width: 18px; color: var(--soft); }

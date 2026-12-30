@@ -28,6 +28,7 @@ Python 3 with `pip install -r requirements.txt`. All commands run in this folder
 | Script | Does |
 |---|---|
 | `word-fields/adapt.py` | Makes a new front from an existing one, with other words |
+| `word-fields/add_phrases.py` | Adds phrases to existing fronts from words that are on them already, without a new print |
 | `letters.py` | Transfers the word fields of the firmware to `source/` |
 | `prusaslicer_project.py export.3mf result.3mf 3 100 front` | Makes a PrusaSlicer project from a 3MF of 3D Builds: walls, infill and, for a front, the pause for the filament change |
 | `stl_from_3mf.py` | Writes `stl/` from the projects in `prusaslicer/` |
@@ -50,7 +51,7 @@ cd .. && python letters.py en2026-2           # the design in source/ shows the 
 python letters.py                             # and brings the original back
 ```
 
-- `"OLD=NEW"` replaces a phrase, `"OLD="` removes one, `"=NEW"` adds one; several at once are possible. A plate has at most 16 phrases.
+- `"OLD=NEW"` replaces a phrase, `"OLD="` removes one, `"=NEW"` adds one; several at once are possible. A plate has at most 24 phrases.
 - Plates are called language + `2026` (Bottom Half Clock), `2026full` or `2026office`, for example `de2026full`. An adapted plate can be adapted again.
 - The words of the time never move. Of the other words, as few as possible move, and the filler letters stay as well. The same change always gives the same result.
 - If the words do not fit, the script says so after about a minute. Take shorter words or remove a phrase.
@@ -59,7 +60,7 @@ python letters.py                             # and brings the original back
 ### A whole new word field
 
 `solve.py` makes a word field from a word list in `vocab.py`, for another language or layout; `finish.py` adds the filler letters and `write_firmware.py`
-writes the seven languages to the firmware. They made the present fronts, and they refuse to replace them. `english_full.py` and `english_office.py` hold the
+writes the seven languages to the firmware. They made the present fronts, and they refuse to replace them. Run `add_phrases.py --write` afterwards: it holds the phrases that were added later. `english_full.py` and `english_office.py` hold the
 places of the words that were set by hand for these two English fronts (they need the word list `/usr/share/dict/words`).
 
 ### Pictures and film

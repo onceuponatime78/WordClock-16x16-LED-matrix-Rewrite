@@ -52,7 +52,7 @@ Where the 2023 GPL code phrases a language differently on its own plate, keep it
 HEURE is singular for UNE; no HEURES after MIDI and MINUIT. Swedish "I" must stand between the minute word and HALV or the hour.
 
 Extra words: every meaningful additional word of a plate (for example ALARM, GEBURTSTAG, URLAUB, UPDATE, WLAN, WORDCLOCK; "GELBER SACK" spans two rows)
-can be switched on with its own colour. Time words are drawn on top. Up to 16 per plate.
+can be switched on with its own colour. Time words are drawn on top. Up to 24 per plate. The places up to 30 take own scrolling texts, counted from the last one (`src/own_texts.h`).
 On plates with TODAY and TOMORROW the calendar adds one of them to words marked as `dated`, but none if both would apply.
 On plates marked as `single` (Office) the phrases share words, so only one lights up; the calendar goes first. The setting `boss` completes phrases about BOSS, LADY or LADY BOSS.
 

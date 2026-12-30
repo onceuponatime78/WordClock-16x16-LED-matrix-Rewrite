@@ -4,6 +4,13 @@ This firmware has its own version numbers. They have nothing to do with the V1 t
 The last number stands for corrections, the middle one for new functions, the first one for changes after which the
 clock has to be set up again.
 
+## 1.14.0
+
+- 192 more phrases on the 24 fronts to print and on eight older plates, from words that they have already, such as GOOD DAY, CAR DOOR OPEN, NOT NOW or READY FOR THE LADY. Printed fronts get them with the update, no letter changes
+- Every plate now has 30 places. Those that its phrases leave free take own scrolling texts, under *Words*: with a colour, a switch in Home Assistant and dates in the calendar. While one is on, it scrolls again and again; the interval can be chosen
+- The speed of scrolling texts can be chosen, under *Text* and *Words*
+- The outside temperature waits for the end of a scrolling text
+
 ## 1.13.1
 
 - The project is now called WordClock 16x16 Studio instead of WordClock 16x16 Rewrite, also in Home Assistant. Its address on GitHub stays, so clocks go on finding updates

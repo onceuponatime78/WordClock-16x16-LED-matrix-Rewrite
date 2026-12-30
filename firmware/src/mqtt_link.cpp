@@ -218,7 +218,7 @@ void step() {
         sentUpdate.clear();
     }
     runCommands(status.night);
-    const std::string about = std::to_string(settings.plate) + address;
+    const std::string about = std::to_string(settings.plate) + address + '\n' + settings.ownTexts;
     if (about != sentDiscovery && largestBlock() >= MEMORY_FOR_DISCOVERY) {  // otherwise a little later
         publish(discoveryTopic(), mqttDiscovery(settings, id, base, VERSION, address, WledFx::effectCount(), effectName));
         publish(base + "/available", "online");

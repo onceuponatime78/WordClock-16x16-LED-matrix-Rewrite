@@ -10,6 +10,7 @@
 
 #include "animation.h"
 #include "film_store.h"
+#include "own_texts.h"
 #include "scores.h"
 #include "shared.h"
 #include "update_link.h"
@@ -43,9 +44,12 @@ std::string switchWord(const Params &params) {
     int found = -1;
     change([&](Settings &s) {
         const Plate &plate = plates[s.plate];
-        for (int i = 0; i < extraWordCount(plate); i++) {
-            if (strcasecmp(plate.extra[i].name, name.c_str()) && name != std::to_string(i + 1)) continue;
-            s.words = !on ? s.words & ~(1 << i) : plate.single ? 1 << i : s.words | 1 << i;
+        const uint32_t phrases = (1u << extraWordCount(plate)) - 1;
+        for (int i = 0; i < WORD_PLACES; i++) {
+            const std::string text = 1u << i & phrases ? plate.extra[i].name : ownText(s.ownTexts, plate, i);
+            if (text.empty() || (strcasecmp(text.c_str(), name.c_str()) && name != std::to_string(i + 1))) continue;
+            if (on && plate.single && 1u << i & phrases) s.words &= ~phrases;  // they share words
+            s.words = on ? s.words | 1u << i : s.words & ~(1u << i);
             if (newColor) s.wordColor[i] = color;
             error.clear();
             found = i;
