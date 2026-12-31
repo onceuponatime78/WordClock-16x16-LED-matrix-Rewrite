@@ -32,6 +32,7 @@ The screws cut their own thread into the plastic; no inserts, no nuts.
 **Only if needed**
 - 1 adhesive pad, 1 mm, not conductive: lifts the ESP32 if its USB plug is thicker than 6 mm
 - 1 resistor 330 to 470 Ω in the data line close to the matrix, if the LEDs flicker
+- 1 electrolytic capacitor 680 µF, at least 10 V, between 5 V and ground at the matrix, if the clock hangs with all LEDs white when you plug it in ([how to](ASSEMBLY.md#all-leds-stay-white))
 - 2 resistors 5.1 kΩ, only if a cable from USB-C to USB-C should work and the socket has none
 - 2 screws with a 4 mm shank, head 7 to 8.5 mm wide, and wall plugs, to hang the clock on the wall
 

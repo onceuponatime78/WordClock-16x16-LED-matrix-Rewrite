@@ -49,6 +49,18 @@ Strip 11 mm, close the lever, pull at every wire.
 13. **Put on the lid**, cable channel down, with no wire at the edge, and close it with 4 screws M3 x 12, hand-tight.
 14. **Set it in the stand** with the cable through the gap at the back, or hang it on two screws, level, 100 mm apart, with the heads about 4 mm from the wall.
 
+## All LEDs stay white
+
+If all LEDs light up white when you plug the clock in, and it only starts the second time, unplug it soon: the cables and the power supply can get hot.
+Probably the voltage drops for a moment and the ESP32 does not start. Of two clocks built so far one did this, so it may depend on the ESP32 board or the power supply.
+
+What cured it: an electrolytic capacitor, 680 µF and at least 10 V, soldered directly to the matrix between 5V and GND.
+
+- Unplug the clock first and pull at every wire in the clamps; a loose one can cause the same.
+- **Mind the polarity:** the leg on the side with the stripe is minus and goes to GND. The wrong way round the capacitor can burst.
+- Insulate the legs. The capacitor must not press on the matrix or the lid.
+- When you measure between clamp 1 and clamp 2 afterwards, the multimeter may beep for a moment while the capacitor charges. It must not keep beeping.
+
 ## Changing the front
 
 No soldering needed: unplug the clock, take off the lid, take the three wires of the matrix out of clamps 1, 2 and 3, unscrew the carrier.
